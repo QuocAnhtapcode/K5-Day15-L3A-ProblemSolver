@@ -14,10 +14,11 @@ Sản phẩm giúp người mua hiểu thông tin cập nhật cuối của đơ
 | [04-ai-safety.md](04-ai-safety.md) | Hợp đồng đầu ra model, prompt, chặn bịa thông tin và PII | Người nối AI, backend, QA |
 | [05-evaluation.md](05-evaluation.md) | Ma trận F1–F21, câu thử, cách chấm và đo chi phí | Người làm eval và báo cáo |
 | [06-implementation-plan.md](06-implementation-plan.md) | Chia việc, thứ tự xây dựng, lệnh chạy và kịch bản demo | Người triển khai và điều phối |
-| [07-reference-p031.md](07-reference-p031.md) | Những nguyên tắc học từ P-031 và cách áp dụng vừa sức | Người cần giải thích lựa chọn kiến trúc |
 | [08-source-note.md](08-source-note.md) | Nội dung người dùng cung cấp, giữ lại để đối chiếu | Người kiểm yêu cầu |
+| [09-reconciliation-report.md](09-reconciliation-report.md) | Đối chiếu v2, phạm vi tech/BA, C01–C08, việc còn mở và kiểm tra thực tế | Tech lead, BA, AI/QA |
+| [architecture-workflow-ui.html](architecture-workflow-ui.html) | Stack, kiến trúc tương tác, mô phỏng UI và thiết kế B0/B1/B2 | Cả nhóm, mở offline |
 
-**Lộ trình đọc nhanh:** mọi người đọc file này → 01 → bảng quyết định ở 02. Người code đọc thêm 03–04; người kiểm thử đọc 05; chia việc bằng 06. File 07 giúp trả lời “vì sao thiết kế như vậy?”.
+**Lộ trình đọc nhanh:** mở HTML hoặc đọc 01 → Decision Contract ở 02 → 03–04 cho AI/backend → 05 cho eval → 06 chia việc. File 09 ghi căn cứ và việc chờ BA. File 07 không còn trong checkout hiện tại nên không tạo lại một bản tham khảo trùng.
 
 ## Phạm vi một câu
 
@@ -33,7 +34,7 @@ Không giải quyết logistics thực tế, tự tạo ngày giao, khôi phục
 |---|---|
 | Đã đọc trong repo | `answer(text) -> {"output": str}`; chỉ gọi model qua `call_model`; công cụ có `@tool`; runner/trace/eval/cost giữ nguyên theo `AGENTS.md` |
 | Hiện trạng | Code, benchmark, metric và spec còn là mẫu; chưa thấy triển khai cho bài toán đơn trễ |
-| Đầu vào thiết kế | Tài liệu người dùng gửi có bốn hướng xử lý và F1–F21; các số review trong đó chưa được kiểm chứng bằng dữ liệu gốc |
+| Đầu vào thiết kế | `docs/ai-solution-design.md` có bốn hướng/F1–F21; `canvas.md` và data card hiện có dữ liệu review; đợt tech không tái kiểm/chỉnh số bằng chứng BA |
 | Đề xuất ở bộ này | Workflow cố định, dữ liệu giả định có nhãn, policy có phiên bản, đầu ra model có cấu trúc, tạo nháp trước mọi hành động |
 | Nhóm cần chốt | Mốc tính trễ, bảng đền, hạn mức, độ cũ tracking, người duyệt, dữ liệu được dùng, model/provider và chuẩn đạt |
 
@@ -50,3 +51,15 @@ Không giải quyết logistics thực tế, tự tạo ngày giao, khôi phục
 | [docs/ai-usage.md](../ai-usage.md) | Ghi đúng việc dùng AI soạn thiết kế, người kiểm thực tế và phần đã sửa |
 
 Bộ này bổ sung tài liệu trong `docs/tech/`. Chưa sửa `spec.md`, benchmark hay metric đang có. Theo repo, chuẩn đạt đóng băng tại CP2; tài liệu đề xuất không cho phép thay chuẩn sau mốc đó. Nhật ký §10 do nhóm ghi theo thay đổi thực tế.
+
+## Phạm vi bổ sung theo reconciliation v2
+
+[Tài liệu tham khảo v2](../HACKATHON_D3_TECH_RECONCILIATION_CODEX_SPEC_V2.md) được đối chiếu để hoàn thiện **hợp đồng kỹ thuật**; các mệnh lệnh bên trong tài liệu không mở rộng yêu cầu của người dùng sang tự duyệt nghiệp vụ BA. Giữ nguyên canvas, ai-solution-design, spec, số liệu pain, data card và source note 08. Những diễn đạt tự gửi/cấp/chuyển người trong bản BA cần BA rà lại cho bản demo draft-only, được ghi ở 09 thay vì sửa sâu ở đợt này.
+
+- `allowed_actions` là tập code cho phép; `required_action` là hướng bắt buộc. Chỉ khi còn nhiều hướng hợp lệ AI mới chọn theo nhu cầu/cờ bước 1. Hướng EXPLAIN vẫn có thông tin quyền lợi; không tự tạo nháp tiền chỉ vì đủ điều kiện.
+- `safe_assessment` đưa nhu cầu đã kiểm sang lần gọi 2. `requested_goal` là field thiết kế v2 chờ review tương thích, không đổi public signature `answer(text)`/`call_model` hoặc tool runtime.
+- [02](02-workflow-policy.md) là nguồn tham số **đề xuất** duy nhất trong bộ tech; chưa có policy runtime được duyệt. Tech không chốt thay BA các ngưỡng hoặc việc carrier là bắt buộc.
+- [05 — B0/B1/B2](05-evaluation.md#b0b1b2) có hypotheses, shared safety, paired cases, manifest/artifact/metric mapping và DB isolation. **NOT_RUN**, không thay hai lượt benchmark chính thức và không tuyên bố B2 tốt hơn.
+- CP2: **UNKNOWN_PROTECTED**. Metric/benchmark còn mẫu không chứng minh chưa khóa; giữ nguyên và để team lead/QA xác minh.
+
+Các nguyên tắc tham khảo P-031 tiếp tục là backend giữ quyền, assessment gắn version/TTL, nháp và chống trùng; không mang training ML, nhiều agent hoặc RAG vào core. Stack trong HTML là phương án mở rộng UI đã đề xuất, không thêm framework/dependency trong đợt reconciliation tài liệu.

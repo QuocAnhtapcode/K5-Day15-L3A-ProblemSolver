@@ -53,7 +53,18 @@ answer(text):
     order = resolve_and_authorize(context, parsed.candidate_order_id)
     snapshot = read_and_validate_snapshot(context, order)
     assessment = evaluate_policy(snapshot, parsed.customer_signals)
-    plan = call_model(SYSTEM_PROPOSE, safe_assessment(assessment))
+    safe_input = safe_assessment(
+        customer_needs=parsed.validated_goal_and_signals,
+        facts=assessment.minimal_facts,
+        allowed_actions=assessment.allowed_actions,
+        required_action=assessment.required_action,
+        eligible_benefits=assessment.eligible_benefits,
+        versions_and_ttl=assessment.versions_and_ttl,
+        reason_codes=assessment.reason_codes)
+    if assessment.required_action or only_one_allowed_action(assessment):
+        plan = deterministic_mandatory_or_single_action(assessment)
+    else:
+        plan = call_model(SYSTEM_PROPOSE, safe_input)
     checked = validate_plan_or_safe_fallback(plan, assessment)
     receipt = create_or_reuse_local_draft_if_needed(context, checked, assessment)
     return {"output": render_checked_facts_and_receipt(assessment, checked, receipt)}
@@ -108,3 +119,23 @@ Không đợi tích hợp thật mới làm được demo: policy và fixture sy
 - Hành động ra ngoài chỉ có nháp; chủ sở hữu, version, TTL và chống trùng được kiểm.
 - Benchmark có nguồn, chuẩn chấm đúng hồ sơ, lỗi kỹ thuật được báo, không có kết quả dựng.
 - Phần thật/giả, giới hạn và việc dùng AI được cập nhật theo những gì nhóm thực sự đã làm.
+
+## Delta kỹ thuật sau reconciliation v2
+
+Pseudocode trên là thiết kế, chưa sửa `agent.py` mẫu. Bước hiểu truyền goal/cờ đã kiểm sang lần gọi 2; không truyền expected/case_id hoặc text thô vào system. Khi có hard gate, vẫn validate trước ghi. Schema mới phải được review tương thích theo 03–04; không tự nâng API đang dùng.
+
+| Ưu tiên | Đầu việc | Vai đề xuất | Điều kiện bàn giao |
+|---|---|---|---|
+| P0 tài liệu — đợt này | Contract hard gate/context, schema nhu cầu, renderer, cô lập DB, protocol B0/B1/B2 | Tech/AI/QA | Tài liệu và HTML thống nhất; không thay policy/metric BA |
+| P0 triển khai — ticket sau | Fixture/policy được BA chốt; core B2, tools/SQLite, schema/validator/render | Backend + AI Engineer | Giữ hợp đồng BTC, test owner/version/TTL/idempotency/biên; B2 eval thật riêng |
+| P1 sau core/checkpoint | Strategy adapter B0 rules và B1 proposal-only, harness supplemental độc lập | AI + Evaluation Engineer | Freeze B0 từ requirement/dev, dùng shared safety của B2, smoke 3–5 ca dev rồi chạy cùng case |
+| P1 frontend | UI/API nếu còn thời gian; nhu cầu rõ, chưa nhận/gặp người, trạng thái nháp | Frontend + Backend | Cùng service với CLI, không cho B1/safety-off trên UI |
+| P2 | Lặp/held-out bổ sung, B2-minus-X, biểu đồ/CI nếu đủ dữ liệu | QA/Evaluation | Không đổi benchmark khóa, không bỏ các việc nộp bắt buộc để chạy ablation |
+
+**State isolation:** runner hiện chỉ gọi `answer(text)`; chưa có hook namespace cho strategy/DB. Ticket triển khai cần wrapper/harness riêng truyền namespace `(variant, run_id, case_id, repetition)` qua context nội bộ, không qua input người mua hoặc sửa runner BTC. Mỗi ca dùng fixture/policy/clock/DB khởi tạo giống nhau; test chống trùng có DB riêng dùng chung có chủ đích. Không đánh giá B0/B2 trên DB đã bị lượt trước làm thay đổi.
+
+`tracing.py` hiện dùng `_case` toàn cục: chưa có bằng chứng hỗ trợ request đồng thời. Nếu làm API demo trước khi có giải pháp được duyệt, dùng một worker và tuần tự hóa toàn bộ lượt được trace; không mặc định chỉ dùng async là cách ly được trace. Đây là delta tích hợp, không sửa framework trong đợt tài liệu.
+
+Ưu tiên B2 chính thức, rồi đối chứng B0/B2; B1 ghi NOT_RUN nếu không kịp. B2-v1→B2-v2 là cải tiến theo thời gian, B0/B1/B2 là so kiến trúc cố định. Không chạy API trả phí hoặc dựng kết quả ở ticket này. [Protocol đầy đủ](05-evaluation.md#b0b1b2) quy định manifest, scope metric và artifacts.
+
+Demo về sau chỉ lấy số liệu/trace đã chạy: kiến trúc dùng chung → count/denominator và run ID → 2–3 paired cases thật → trade-off latency/chi phí → nháp chờ duyệt. Nếu B0 tốt ngang/hơn B2 hoặc B1 chưa kịp chạy, nói đúng kết quả. Không trình diễn lỗi B1 dựng sẵn như bằng chứng thực nghiệm.

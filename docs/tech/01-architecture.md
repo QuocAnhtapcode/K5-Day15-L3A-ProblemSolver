@@ -8,6 +8,8 @@ Chọn **workflow cố định có AI trong bước hiểu yêu cầu và đề 
 
 Model phải thực sự phân tích câu hỏi, nhận diện khách phủ nhận nhận hàng hoặc muốn gặp nhân viên, và đề xuất hành động trong danh sách được code cho phép. Code luôn có quyền bác bỏ. Như vậy AI có quyết định thực chất để đánh giá, trong khi quyền nghiệp vụ vẫn nằm ở chương trình.
 
+Reconciliation v2: phần kỹ thuật cụ thể hóa quyết định của BA, không phê duyệt thêm policy. Nguồn tham số duy nhất trong tài liệu là [02 — policy demo đề xuất](02-workflow-policy.md); các điều cần BA xác nhận nằm ở [09 — báo cáo đối chiếu](09-reconciliation-report.md).
+
 ## Sơ đồ thành phần
 
 ```mermaid
@@ -18,7 +20,9 @@ flowchart TD
     I --> T["tools.py · đọc dữ liệu đúng chủ sở hữu"]
     T --> D[("Fixture đơn / tracking / ETA / policy")]
     T --> P["policy.py · phân loại, tính toán, danh sách được phép"]
-    P --> M["AI đề xuất hướng và chọn fact_id"]
+    P --> Q{"Có required_action hoặc chỉ một hướng?"}
+    Q -->|"Có"| G
+    Q -->|"Không"| M["AI nhận nhu cầu đã kiểm + facts, chọn hướng và fact_id"]
     M --> G["Code kiểm schema, nguồn, quyền và ưu tiên"]
     G --> N["drafts.py · lưu bản nháp nội bộ"]
     G --> R["render.py · câu trả lời từ dữ liệu đã kiểm"]
@@ -44,6 +48,14 @@ flowchart TD
 | Trace sẵn có | Đếm lời gọi, usage, độ trễ, lỗi; `note` ghi quyết định ngắn | Bị sửa để che lỗi hoặc tự dựng bằng chứng |
 
 Các module mới trong bảng là **đề xuất**, hiện chưa tồn tại. Hợp đồng hiện hữu `answer(text)` và các decorator được giữ nguyên.
+
+## Decision Contract và đối chứng
+
+- Code tạo `allowed_actions`, `required_action`, `eligible_benefits` và reason codes từ snapshot/policy. `required_action=HUMAN` ràng buộc tập được phép chỉ còn HUMAN khi đủ dữ liệu tạo nháp.
+- Khi còn nhiều hướng hợp lệ và không có hướng bắt buộc, AI chọn theo nhu cầu/cờ khách đã kiểm ở bước 1. Đủ quyền lợi không có nghĩa mọi câu hỏi đều phải chọn COMPENSATION. Quyền lợi được renderer bổ sung độc lập với hướng chính.
+- Nhánh bắt buộc hoặc chỉ một action không cần gọi model lần 2. Nhánh mơ hồ dừng hỏi lại; tổng vẫn tối đa hai lần gọi, không có lượt sửa JSON bằng AI.
+- B0 dùng rule/heuristic thay phần hiểu/chọn của AI; B2 dùng LLM và chia sẻ tools, facts, policy, validator, renderer, nháp để so sánh công bằng. B1 là LLM baseline chỉ offline/read-only, chấm đề xuất trước lớp reliability; không có quyền ghi.
+- Thiết kế B0/B1/B2 là P0 tài liệu, trạng thái **NOT_RUN**; adapter và thí nghiệm là P1 sau core. Không có nút tắt safety hoặc chuyển B1 lên luồng người dùng. Xem [protocol và giới hạn kết luận](05-evaluation.md#b0b1b2).
 
 ## Stack vừa đủ cho hackathon
 

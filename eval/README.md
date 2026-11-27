@@ -42,3 +42,9 @@ Lượt chạy lại vì lỗi kỹ thuật, lượt sau CP4: ghi thêm dòng, k
 ## 6. Lỗi chính
 
 Tóm 2–3 dòng từ `eval/report.md`: nhóm lỗi lớn nhất · đã sửa gì · còn lại gì.
+
+## Tham chiếu kỹ thuật bổ sung — chưa chạy
+
+Đợt reconciliation chỉ bổ sung [protocol B0/B1/B2 và suite S01–S18](../docs/tech/05-evaluation.md#b0b1b2), [báo cáo phạm vi/checkpoint](../docs/tech/09-reconciliation-report.md). Trạng thái **NOT_RUN / supplemental**; thiết kế phân biệt proposal-only B1 và end-to-end B0/B2, có manifest/DB isolation. Đây không phải các lượt chính thức 1–2 và không có số liệu để điền vào bảng trên.
+
+Không sửa `metric_spec.yaml`, `benchmark.csv`, expected, threshold hoặc denominator chính thức trong đợt này. Chưa có căn cứ xác nhận CP2 đã khóa hay chưa, mặc định bảo vệ nguyên trạng; template còn trống không là xác nhận chưa khóa. Metric/case bổ sung cần BA/QA review độc lập, không cộng vào điểm chính thức.

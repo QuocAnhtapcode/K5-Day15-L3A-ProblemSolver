@@ -14,5 +14,6 @@ README của nhóm có mục "Dùng AI vào việc gì" (2–3 dòng, bắt bu�
 | Sinh data `synthetic` (nếu có) | | | Seed __ · kiểm tay __ dòng | |
 | Chấm cột `pass` bằng LLM (nếu có) | | | Kiểm tra thủ công __ câu thử, khớp __/__ | |
 | Slide, văn bản | | | | |
+| Reconciliation tài liệu kỹ thuật v2 (27/11/2026) | Codex | Đọc bản v2 và repo; bổ sung Decision Contract, payload nhu cầu, protocol B0/B1/B2, DB isolation, cập nhật HTML và báo cáo 09 | Kiểm tra tự động/giới hạn ghi thực tế ở báo cáo 09; chưa ghi nhận người duyệt BA hoặc người kiểm tay | Chưa phân công người duyệt |
 
 **Không dùng AI để:** tạo người được phỏng vấn, trích dẫn, câu trả lời khảo sát; sửa kết quả các lượt đã chạy (`eval/run-*.csv`, `cost/simulate-*.csv`, `traces/`).

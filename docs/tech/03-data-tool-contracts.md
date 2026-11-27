@@ -13,6 +13,7 @@ Tất cả schema dưới đây là hợp đồng đề xuất để nhóm thố
 | Policy | `policy_version`, `effective_at`, `parameters`, `compensation_bands` | Cấu hình tin cậy do nhóm chốt, không cho model sửa |
 | Quyền lợi trước đó | `order_id`, `incident_id`, `status`, `amount_vnd` | Phải đọc cả `PENDING`/`UNKNOWN`, không chỉ các khoản đã cấp |
 | Snapshot đánh giá | `assessment_id`, owner, phiên bản, `created_at`, `expires_at`, `facts`, `allowed_actions`, `required_action`, `eligible_benefits` | Gắn toàn bộ quyết định với cùng một ảnh chụp dữ liệu |
+| Nhu cầu/cờ đã kiểm | `requested_goal`, `customer_reports_not_received`, `suspected_loss_or_misappropriation`, `customer_requests_human` | Dữ liệu ngữ nghĩa từ bước 1, không là quyền hoặc sự thật tracking; field mới ở mức thiết kế v2 |
 | Nháp hành động | `draft_id`, `assessment_id`, `order_id`, `incident_id`, `type`, `status`, `reason_codes`, `amount_vnd` | Chỉ lưu nội bộ; idempotency do backend tính |
 
 `status`: `IN_TRANSIT`, `DELIVERY_FAILED`, `DELIVERED`, `CANCELLED_SYSTEM`, `CANCELLED_OTHER`, `UNKNOWN`. Trạng thái vận chuyển không thay cho lời khai của khách: lưu riêng `customer_reports_not_received` và `customer_requests_human`.
@@ -60,6 +61,13 @@ Lưu mô tả nguồn và giới hạn trong `data/DATA_CARD.md`. Review ngườ
   "order_id": "DEMO-1001",
   "order_version": 3,
   "policy_version": "delay-demo-v1",
+  "decision_contract_version": "delivery-decision-v2-draft",
+  "customer_needs": {
+    "requested_goal": "STATUS_ETA",
+    "customer_reports_not_received": false,
+    "suspected_loss_or_misappropriation": false,
+    "customer_requests_human": false
+  },
   "facts": [
     {"fact_id": "F-LAST", "kind": "last_event", "source_ref": "tracking:EV-03"},
     {"fact_id": "F-DELAY", "kind": "delay_hours", "value": 72, "source_ref": "calc:original_promise+now"},
@@ -74,6 +82,22 @@ Lưu mô tả nguồn và giới hạn trong `data/DATA_CARD.md`. Review ngườ
 ```
 
 Ứng dụng giữ snapshot đầy đủ để render; chỉ gửi model dữ liệu đã giảm nhạy cảm. Một `fact_id` có thể đúng nhưng không được dùng sai vai trò: ETA cũ không làm ETA mới; thời điểm tracking không làm ngày hứa giao. Validator kiểm cả ID lẫn `kind` và tính hiện hành.
+
+Tập `EXPLAIN/COMPENSATION/HUMAN` trên là ví dụ hợp đồng chờ BA/QA xác nhận, không phải policy đã duyệt. Cùng facts nhưng nhu cầu STATUS_ETA có thể chọn EXPLAIN và vẫn thông báo F-BENEFIT. Không tự tạo nháp voucher chỉ vì F-BENEFIT xuất hiện. Nếu `required_action=HUMAN`, code thay tập trên bằng `[HUMAN]`, không giữ action thay thế.
+
+### Payload `safe_assessment` của lần gọi 2
+
+| Field | Nguồn và kiểm tra |
+|---|---|
+| `decision_contract_version` | Version schema do chương trình pin; đây là đề xuất v2, không tự nâng API đang tích hợp |
+| `customer_needs` | Nhu cầu enum và cờ bước 1 đã validate; không gửi nguyên tin nhắn/PII hoặc xem lời khai là xác nhận giao hàng |
+| `facts`, `eligible_benefits` | Code tính từ snapshot cùng policy, có kind/source_ref; quyền lợi hiển thị độc lập với hướng chính |
+| `allowed_actions`, `required_action`, `reason_codes` | Code quyết, không nhận sửa từ model; tập rỗng thì dừng mẫu an toàn |
+| `assessment_id`, order/policy version, `created_at`, `expires_at` | Gắn đề xuất đúng snapshot và hạn dùng; owner kiểm ở context, không cho model lựa chọn |
+
+Payload trên chỉ đi qua message dữ liệu của lần gọi 2, không chèn text tracking hoặc lời khách vào system prompt. Không cần lần 2 nếu đã có mandatory action/chỉ một lựa chọn. Sơ đồ/pseudocode tương ứng ở [01](01-architecture.md) và [06](06-implementation-plan.md).
+
+`requested_goal` là field **đề xuất bổ sung**, enum được mô tả tại [04](04-ai-safety.md). Chưa có field tương đương trong code mẫu đã đọc. Khi triển khai phải pin schema v2; consumer v1 được adapter gán UNCLEAR hoặc hỏi lại theo khả năng, không tự suy ra nhu cầu từ trạng thái đơn. Giữ nguyên `answer(text)`, `call_model` và tên tool đã tích hợp; ticket tài liệu này không đổi signature runtime.
 
 ## Hợp đồng hàm
 
@@ -128,3 +152,11 @@ Khi lỗi dự kiến: `{"ok": false, "data": null, "error": {"code": "STALE_ASS
 Code lập tóm tắt theo mẫu: mã đơn được phép xem; trạng thái hệ thống; lời khai khách (đánh dấu chưa xác minh); mốc và độ trễ; dữ liệu thiếu/cũ; đã tạo nháp gì và trạng thái; quyền lợi tính được; khách muốn gì; reason code; policy/snapshot version.
 
 Không có dữ liệu thật về thời gian chờ thì ghi “chưa có thời gian tiếp nhận được xác nhận”. Không tạo số phút chờ hoặc tên nhân viên giả.
+
+## Cô lập trạng thái và hợp đồng thí nghiệm
+
+Mỗi ca eval độc lập có namespace `(variant, run_id, case_id, repetition)`: nạp cùng fixture/policy/now và tạo DB sạch từ bản khởi tạo có checksum. Không dùng chung `.runtime/demo.db` của UI; không chạy song song các case trên cùng DB. Riêng test chống trùng/concurrency chia sẻ một namespace có chủ đích; sau test đóng tài nguyên riêng, không xóa DB người dùng đang làm việc.
+
+`case_id`/expected chỉ nằm ở harness, tuyệt đối không đi vào model, công cụ quyết định hoặc logic trả lời. Chỉ truyền dữ liệu của case và context tin cậy. Việc cô lập phải ghi được manifest/DB seed hash; không chỉ “xóa nháp trước khi chạy lại”.
+
+B0/B2 chia sẻ cùng tools/facts/policy/validator/renderer/draft store. B1 nhận cùng nguồn dữ liệu được cấp nhưng chỉ trả proposal trong sandbox; `final_action`, `draft_id`, `draft_status` là null khi không áp dụng, không tạo receipt để giả tương đương end-to-end. Các trường artifact, scope metric và manifest ở [05 — B0/B1/B2](05-evaluation.md#b0b1b2); hiện **NOT_RUN**, chưa tạo suite kết quả.
