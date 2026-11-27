@@ -21,6 +21,46 @@ Mở Ollama trước nếu server local chưa chạy. Nếu đã có `.env`, ch�
 
 Nháp lưu trong `.demo-state/drafts.sqlite`. Khi chạy lại eval/chi phí có thể đặt `DRAFT_DB` đến một file SQLite trống để biệt lập nháp. Mỗi lượt gọi chỉ nhập câu hỏi và mã đơn giả.
 
+## Demo web · Trợ lý minh bạch đơn hàng
+
+Khởi động API và giao diện ở hai cửa sổ terminal từ thư mục gốc.
+
+```powershell
+# Terminal 1
+python -m codebase.order_api
+
+# Terminal 2
+npm ci --prefix frontend
+npm run dev
+```
+
+Mở [http://localhost:5173](http://localhost:5173). Chat web hỗ trợ Ollama và Claude Haiku. Để dùng Haiku, đặt các biến sau trong tệp `.env` ở thư mục gốc, rồi khởi động lại API.
+
+```dotenv
+MODEL_PROVIDER=anthropic
+ANTHROPIC_MODEL=claude-haiku-5-5
+ANTHROPIC_API_KEY=your-new-key
+```
+
+Với cấu hình này, câu hỏi, lịch sử gần đây và dữ liệu đơn dùng để trả lời được gửi đến Anthropic. Agent tự soạn phản hồi dựa trên câu hỏi, lịch sử và dữ liệu đơn. Rule Engine kiểm soát các thao tác của người mua.
+
+- **ORD-01** · Chat với Mekids, mở ghim KidPlaza, đi qua hộp thoại hủy và xem xác nhận hoàn tiền mô phỏng. Nút đặt lại lưu bản nháp chờ duyệt.
+- **ORD-02** · Xem tuyến đi bộ mô phỏng 1,4 km đến Bưu cục SPX Bạch Mai và sao chép PIN `8492`.
+- **ORD-03** · Xem vị trí bưu tá, chuyển chat và thử chip hẹn nhận sau 17h.
+- **ORD-04** · Xem tình trạng Shop chưa bàn giao và thử chuyển chat với Shop.
+
+Web nạp [seed trong `spec/`](spec/database_ps.json) và cho phép truy cập bốn đơn trong kịch bản chung. Thời gian chẩn đoán cố định ở 15:30 ngày 27/11/2026 (UTC+7). Tác vụ hủy, hoàn tiền và bàn giao chỉ mô phỏng trong phiên. Giao diện hỗ trợ cũ vẫn truy cập được tại [/support](http://localhost:5173/support).
+
+Rule Engine áp dụng [bộ luật nghiệm thu](spec/RULE_ENGINE_SPEC.md) khi seed và wireframe dùng nhãn hoặc số hiển thị khác nhau. Ví dụ ORD-03 đang đi giao, ORD-04 chưa bàn giao và chưa đủ điều kiện hủy. KidPlaza cách điểm nhận ORD-01 3,90 km theo tọa độ seed. Khoảng cách dùng để xét quyền tự lấy hàng của ORD-02 là 1,30 km theo đường chim bay. Các mặc định đang chờ chốt `OQ-01` đến `OQ-08` được đánh dấu trong `codebase/rule_engine.py`.
+
+```powershell
+python -m unittest discover -s tests -v
+npm --prefix frontend run lint
+npm run build:frontend
+```
+
+Ảnh sản phẩm là minh họa tạo bằng ImageGen tích hợp. Ảnh nguồn gồm bốn ô studio, lần lượt là máy hâm sữa, nồi chiên không dầu, tai nghe chụp tai và áo khoác gió, mỗi ô một sản phẩm ở giữa trên nền pastel, không logo và chữ.
+
 ## Hồ sơ checkpoint
 
 [Nội dung dán vào form CP2–CP4](docs/checkpoints.md)
