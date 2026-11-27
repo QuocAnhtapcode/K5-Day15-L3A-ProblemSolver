@@ -1,6 +1,6 @@
 export type ChatMode = 'AI_AGENT' | 'SHOP_DIRECT' | 'SHIPPER_DIRECT'
 export type Coordinates = [number, number]
-type Cause = 'ON_TRACK' | 'SHOP_DELAY_HANDOVER' | 'TRANSIT_HUB_STUCK' | 'LOCAL_HUB_BACKLOG' | 'OUT_FOR_DELIVERY'
+type Cause = 'ON_TRACK' | 'SHOP_DELAY_HANDOVER' | 'TRANSIT_HUB_STUCK' | 'LOCAL_HUB_BACKLOG' | 'OUT_FOR_DELIVERY' | 'UNKNOWN' | 'TERMINAL'
 
 export type Product = { name: string; price: number; category: string }
 export type Shop = { shop_id: string; name: string; address: string; lat: number; lng: number; rating: number; distance_km: number; product: Product }
@@ -16,24 +16,30 @@ type Rules = {
   root_cause: Cause; routing_target: string; show_phone: boolean; quick_chips: string[]; delay_count: number;
   stuck_days: number; hub_pickup_eligible: boolean; hub_distance_km: number | null;
   instant_cancel_eligible: boolean; alternative_shops: Shop[];
+  data_quality_flags: string[]; matched_rule_ids: string[]; policy_version: string;
 }
 type Contact = { name: string; label: string; kind: 'shop' | 'hub' | 'shipper'; mode: ChatMode; phone: string | null }
 export type Cancellation = {
-  status: 'CANCELLED_BY_SLA'; refund_amount: number; refund_minutes: number; simulated: true;
+  status: 'PENDING_REVIEW'; receipt: string; external_effect: false; simulated: true;
   alternative_shops: Shop[]; reorder_shop_id: string | null;
 }
 export type Diagnosis = {
-  order_id: string; product: Product; shop_name: string; status_label: string; summary: string; last_scan_at: string;
+  order_id: string; assessment_id: string; order_version: string; product: Product; shop_name: string; status_label: string; summary: string; last_scan_at: string;
   current_eta_display: string; eta_history: string[]; rules: Rules; route_points: RoutePoint[]; handoff: Contact | null;
-  cancel_reasons: string[]; refund_minutes: number; cancellation: Cancellation | null;
+  cancel_reasons: string[]; cancellation: Cancellation | null;
+  facts: { id: string; value: string | number; source_ref: string }[]; as_of: string;
 }
 export type Handoff = {
   chat_mode: ChatMode; contact: Contact; context_ticket: Pick<Diagnosis, 'order_id' | 'product' | 'status_label' | 'summary' | 'eta_history'>;
   quick_chips: string[]; greeting: string;
 }
 export type Pickup = {
-  pickup_pin: string; hub_name: string; hub_address: string; open_hours: string | null; hub_coords: Coordinates; buyer_coords: Coordinates;
-  route: { source: string; distance_km: number; geometry: { coordinates: Coordinates[] } };
+  receipt: string; status: 'PENDING_REVIEW'; message: string; external_effect: false;
+}
+export type Decision = {
+  route: string; final_action: string; model: string | null; model_calls: number;
+  tokens_in: number | null; tokens_out: number | null; latency_ms: number; error_category: string | null;
+  guardrail_verdict: string; write_status: string; external_effect: false;
 }
 
 async function api<T>(path: string, payload?: object, signal?: AbortSignal): Promise<T> {
@@ -54,12 +60,12 @@ async function api<T>(path: string, payload?: object, signal?: AbortSignal): Pro
 export const orderApi = {
   list: (signal?: AbortSignal) => api<{ orders: OrderListItem[]; demo_now: string; active_order_id: string | null }>('orders', undefined, signal),
   diagnose: (order_id: string, signal?: AbortSignal) => api<Diagnosis>('diagnose_order', { order_id }, signal),
-  chat: (text: string) => api<{ text: string; chat_mode: ChatMode; source: 'demo' | 'model' | 'fallback' | 'system'; diagnosis: Diagnosis | null; show_alternatives?: boolean }>('chat', { text }),
+  chat: (text: string) => api<{ text: string; chat_mode: ChatMode; source: 'demo' | 'model' | 'fallback' | 'system'; diagnosis: Diagnosis | null; show_alternatives?: boolean; decision?: Decision }>('chat', { text }),
   handoff: (order_id: string, kind: Contact['kind']) => api<Handoff>('initiate_handoff', { order_id, target_type: kind.toUpperCase() }),
   returnToAi: (order_id: string) => api<{ chat_mode: ChatMode }>('return_to_ai', { order_id }),
-  pickup: (order_id: string, hub_id: string) => api<Pickup>('generate_hub_pickup', { order_id, hub_id }),
-  cancel: (order_id: string, alternative_shop_id: string | null) => api<Cancellation>('execute_instant_cancel', {
-    order_id, alternative_shop_id, confirmed: true, reason_code: 'SLA_BREACHED',
+  pickup: (order_id: string, hub_id: string, assessment_id: string) => api<Pickup>('generate_hub_pickup', { order_id, hub_id, assessment_id }),
+  cancel: (order_id: string, alternative_shop_id: string | null, assessment_id: string) => api<Cancellation>('execute_instant_cancel', {
+    order_id, alternative_shop_id, assessment_id, confirmed: true, reason_code: 'SLA_BREACHED',
   }),
-  reorder: (order_id: string, shop_id: string) => api<{ status: 'PENDING_REVIEW'; shop_name: string }>('draft_reorder', { order_id, shop_id }),
+  reorder: (order_id: string, shop_id: string, assessment_id: string) => api<{ status: 'PENDING_REVIEW'; shop_name: string }>('draft_reorder', { order_id, shop_id, assessment_id }),
 }

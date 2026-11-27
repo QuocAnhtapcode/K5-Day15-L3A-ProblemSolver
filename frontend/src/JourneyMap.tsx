@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LocateFixed, Minus, Plus } from 'lucide-react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { Diagnosis, Pickup, Shop } from './services/orders'
+import type { Diagnosis, Shop } from './services/orders'
 
 const center: L.LatLngTuple = [21.013, 105.845]
 const emptyShops: Shop[] = []
@@ -31,8 +31,8 @@ function fitJourney(view: L.Map, bounds: L.LatLngBounds, overlay: HTMLElement | 
     maxZoom: 16, animate: false })
 }
 
-export default function JourneyMap({ order, pickup, shops = emptyShops, overlay }: {
-  order: Diagnosis | null; pickup?: Pickup; shops?: Shop[]; overlay: boolean;
+export default function JourneyMap({ order, shops = emptyShops, overlay }: {
+  order: Diagnosis | null; shops?: Shop[]; overlay: boolean;
 }) {
   const element = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
@@ -71,16 +71,11 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
     bounds.current = null
     if (!order) return
     const points: L.LatLngTuple[] = order.route_points.map(point => [point.lat, point.lng])
-    let visiblePoints = points
+    const visiblePoints = points
     if (points.length > 1) L.polyline(points, { color: '#627b79', weight: 2, dashArray: '5 8', opacity: .75 }).addTo(features)
-    if (pickup) {
-      const route: L.LatLngTuple[] = pickup.route.geometry.coordinates.map(([lng, lat]) => [lat, lng])
-      L.polyline(route, { color: '#2563eb', weight: 5, opacity: .9 }).addTo(features)
-      visiblePoints = route
-    }
     for (const point of order.route_points) {
       const variant = point.status in symbols ? point.status : 'pending'
-      const caption = variant === 'stuck' ? `Kẹt ${order.rules.stuck_days.toLocaleString('vi-VN')} ngày`
+      const caption = variant === 'stuck' ? 'Lần ghi nhận cuối'
         : variant === 'active_shipper' ? 'Bưu tá đang giao' : undefined
       marker([point.lat, point.lng], variant, point.label, caption).addTo(features)
     }
@@ -93,7 +88,7 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
       bounds.current = L.latLngBounds(visiblePoints)
       if (element.current?.clientWidth) fitJourney(view, bounds.current, card ?? null)
     }
-  }, [order, pickup, shops, overlay])
+  }, [order, shops, overlay])
 
   function recenter() {
     const view = map.current

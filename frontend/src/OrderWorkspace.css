@@ -260,3 +260,10 @@ body:has(.order-app) { min-width: 320px; }
   .phone-control span { display: none; }
   .context-ticket { margin-inline: 8px; }
 }
+.decision-inspector { margin: 10px 0; color: #526766; font-size: 12px; line-height: 1.65; }
+.decision-inspector summary { cursor: pointer; font-weight: 600; color: #27665c; }
+.decision-inspector dl { padding: 10px; border: 1px solid #dbe7e2; border-radius: 10px; background: #f5faf7; }
+.decision-inspector dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.decision-inspector dd { margin: 0; overflow-wrap: anywhere; }
+.decision-inspector ul { padding-left: 16px; overflow-wrap: anywhere; }
+.evidence-inspector { padding: 0 16px; }

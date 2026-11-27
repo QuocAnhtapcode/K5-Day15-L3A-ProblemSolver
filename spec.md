@@ -109,3 +109,8 @@ Phân công chính thức ghi ở [TEAMS.md](TEAMS.md). Việc rà chéo spec, c
 | 27/11 18:54–18:55 | Khung fake chạy từ CLI. Viết fixtures, 24 câu, 3 metric và nối Ollama, sau đó chạy lượt 1. | Canvas và CP2. |
 | 27/11 18:56 | Làm rõ prompt phân nhu cầu và chạy lại. Benchmark, đáp án và metric giữ nguyên. | B02, B23 và trace lượt 1. |
 | 27/11 18:56 trở đi | Mô phỏng 50 phiên từ lượt 2. Hoàn thiện hồ sơ, slide và demo. | Báo cáo, bảng chi phí, dữ liệu review. |
+
+
+### Bổ sung changelog · 28/11/2026 02:02 UTC+7
+
+Tích hợp Gemini Free Tier qua `.env` local; bổ sung adapter facts-only ORD, rules fail-closed, chat schema và nháp SQLite có version/TTL; sửa nội dung UI không hứa thực thi. Chạy đối chứng supplemental và official `run-3@20261128-015751` (24 câu, 0 lỗi kỹ thuật, **chưa chấm pass**). Chi tiết và giới hạn ở [audit](docs/tech/10-implementation-audit.md), [benchmark](benchmark.md). Giữ nguyên §7, metric, benchmark, run/trace lịch sử và framework; không hồi tố checkpoint hoặc phê duyệt policy.
