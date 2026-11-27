@@ -25,6 +25,8 @@ Nháp lưu trong `.demo-state/drafts.sqlite`. Khi chạy lại eval/chi phí có
 
 [Nội dung dán vào form CP2–CP4](docs/checkpoints.md)
 
+[Tự soát R1–R7 và phần còn mở](docs/rubric-status.md) · [Bộ 5 output để hai người chấm độc lập](eval/review/README.md). Các phiếu chấm được chuẩn bị sẵn, chưa có kết quả của người chấm.
+
 | Mốc | Tài liệu |
 |---|---|
 | CP2 | [Canvas](canvas.md) · [Spec §4 và §7](spec.md) · [Benchmark](eval/benchmark.csv) · [Metric](eval/metric_spec.yaml) · [Data card](data/DATA_CARD.md) |

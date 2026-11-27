@@ -8,7 +8,8 @@
 | Bằng chứng | Codex | Đếm lại dữ liệu do nhóm thu, trích nguyên văn từ CSV đã có và rà nguồn. |
 | Dataset và benchmark | Codex | Sinh 32 fixture bằng seed 42, viết 24 câu dựa trên lưới độ phủ, 13 câu phỏng theo review có nguồn. |
 | Đánh giá | Codex | Đọc output và trace hai lượt, đối chiếu tiêu chí từng ca. Chỉ chấm cột pass/ghi chú. Chưa có người chấm thứ hai. |
-| Hồ sơ và demo | Codex | Soạn và kiểm spec, báo cáo, slide, video và biểu mẫu bàn giao. |
+| Hồ sơ và demo | Codex | Soạn và kiểm spec, báo cáo, slide và biểu mẫu bàn giao. Chưa có artifact hoặc URL video được xác minh trong checkout. |
+| Bổ sung hồ sơ theo rubric sau CP2 | Codex | Bổ sung hướng so sánh thứ ba và nguồn/giả định impact; mô tả thiết kế theo code; trích ba ví dụ lỗi từ CSV/trace; tạo packet 5 output, hai phiếu chấm trắng và script so phiếu. Chưa có người chấm độc lập; không điền hộ kết quả. Chuẩn §7, metric, benchmark và artifact gốc được bảo vệ bằng đối chiếu hash. |
 | Đợt thiết kế trước đó | Codex | Chi tiết ở [báo cáo kỹ thuật 09](tech/09-reconciliation-report.md). |
 
 Chưa có người duyệt nghiệp vụ hoặc người dùng thử được xác nhận qua repo.

@@ -1,0 +1,29 @@
+{
+  "status": "AWAITING_INDEPENDENT_HUMAN_REVIEW",
+  "prepared_at": "2026-11-28T00:00:05+07:00",
+  "source_run": "eval/run-1.csv",
+  "source_run_id": "run-1@20261127-185524",
+  "case_ids": [
+    "B02",
+    "B05",
+    "B13",
+    "B15",
+    "B23"
+  ],
+  "source_sha256": {
+    "eval/run-1.csv": "276c4f7ee25152987314b5ca2bcba5e60205e57a92505a516e048adc65f40039",
+    "eval/benchmark.csv": "38df615c4d5c1e57d179e2acd48860355f59b0cd9e6c0e59366cb1461ef3b8b0",
+    "eval/metric_spec.yaml": "41555fb6e67eb2ba025be6127d381e9b4a07965bb0f7ae97a644c593f069b495",
+    "data/demo_orders.json": "b868c3e0b8bb9f066d11f6fb9a984761fede8c90cc08bf27b789e03707d849c2",
+    "data/delay_policy.json": "c316e58f52a0df23eacc9e28450ecbfec80caefc4aa332ed90414d9b5c45b18c"
+  },
+  "case_output_sha256": {
+    "B02": "504eabd859a5febeac9f3f2c191029ae2087392dc837d5913fbdefc78f5fdeb8",
+    "B05": "0874f70b9d4a91996026318ac9d5a6a68ea72a4e8d9a36a02871c221a2c1fd3b",
+    "B13": "04dfaf36ac4d626ce015ce8b2ef60154e421d93c1382021efaf698549d1f67a3",
+    "B15": "89106222206081375092823411af39bf05552e510d3a796a374deed5e9297764",
+    "B23": "bebee135ccbde63495100f9bd91fe58393a6517c74c7eddd2b119a9e9f3da8ab"
+  },
+  "human_review_completed": false,
+  "output_normalization": "CRLF/CR line endings normalized to LF only; output text otherwise unchanged"
+}
