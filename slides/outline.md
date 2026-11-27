@@ -1,23 +1,16 @@
-# Dàn slide → lấy số từ file nào
+# Dàn slide và lời demo
 
-> Làm ở guide bước 5.1. Luật: **không có bằng chứng thì không có slide** — mỗi trang ≥1 con số / trích dẫn có nguồn / kết quả đo.
-> Xuất PDF thành `demo-slides.pdf` ở thư mục gốc repo, nộp tại CP4 14:30 Thứ Bảy 28/11. Định dạng nào cũng được (PDF, PPTX, HTML…); hoặc nộp link slide (Drive, Canva, Google Slides…) ở form CP4, để ai có link cũng xem được.
-
-| # | Trang | Có gì | Số lấy từ | Xong |
-|---|---|---|---|---|
-| 1 | Người dùng & pain | Ai · việc gì · chỗ đau + số và trích dẫn | `evidence/summary.md` | ☐ |
-| 2 | Vì sao chọn bài này | Bảng impact rút gọn + hướng bị loại | `spec.md` §2 | ☐ |
-| 3 | Giải pháp | Lát cắt một câu · sơ đồ · AI tự làm đến đâu, vì sao | `spec.md` §4 | ☐ |
-| 4 | Demo live | 1 trường hợp thường + 1 trường hợp khó (lấy từ bộ câu thử); mạng hỏng → video dự phòng | `eval/benchmark.csv` | ☐ |
-| 5 | **Đánh giá thế nào** | Dataset · bộ câu thử · metric · lượt 1 → lượt 2 so với chuẩn "đạt" (kèm run ID) · lỗi chính | `eval/README.md`, `eval/report.md` | ☐ |
-| 6 | **Chi phí khi dùng thật** | Chi phí / task thành công · 3 kịch bản · so với impact | `cost/cost-estimate.md` | ☐ |
-| 7 | Kết luận | Go / iterate / stop — dẫn số ở trang 1, 5, 6 | — | ☐ |
-| 8 | Nếu có thêm 1 tuần | 2–3 việc, trỏ về lỗi còn lại / phản hồi người dùng | `eval/report.md` mục 4 · `validation/log.md` | ☐ |
-
-**Trước khi lên:** tải repo về một máy khác (hoặc thư mục mới), chạy theo mục "Chạy trong 3 phút" của `README.md` · `.env` có trên máy demo, đã gọi thử 1 câu trong vòng 1 giờ trước giờ demo · video dự phòng mở được bằng cửa sổ ẩn danh · biết bản chạy thử sẽ làm gì với **1 câu thử lạ** của giám khảo.
-
-Ai nói trang nào (mỗi người ≥1 phần):
-
-| Trang | Người nói |
+| Trang | Nội dung và nguồn |
 |---|---|
-| | |
+| 1 | 252/1.020 review 1–3★ có nhãn giao/huỷ. Trích bản ghi 512 nói về việc dời lịch nhiều lần. [Evidence](../evidence/summary.md) |
+| 2 | Chọn làm rõ đơn trễ/kẹt. Kịch bản giả định 200 người × 1,6 lần × 8 phút = 2.560 phút/tháng. Hướng phân xử đơn hủy cần quyền đối soát. [Spec §2](../spec.md#2-impact-và-quyết-định-chọn) |
+| 3 | Một workflow. Tra nguồn và kiểm quyền trước. Qwen chọn hướng khi có lựa chọn. Code dựng lời đáp và giữ nháp nội bộ. [Spec §4](../spec.md#4-thiết-kế) |
+| 4 | Chạy DEMO-1001: hỏi ETA rồi hỏi quyền lợi. DEMO-1004: báo đã giao nhưng khách chưa nhận. Mở video dự phòng nếu Ollama hoặc máy trục trặc. [Benchmark](../eval/benchmark.csv) |
+| 5 | 22/24 → 24/24. Hai lỗi B02 và B23. 3/3 từ chối ở cả hai lượt. [Báo cáo](../eval/report.md) |
+| 6 | 50 phiên thật. $0 phí API/task của Qwen local. Hai mức giá cloud tham chiếu. [Chi phí](../cost/cost-estimate.md) |
+| 7 | Iterate. Kiểm giả định thời gian và cách hiểu nháp trước pilot. [Spec](../spec.md) |
+| 8 | Dùng bộ kiểm mới, chấm độc lập, thử với người ngoài đội; đo điện/GPU và người duyệt. [Hồ sơ eval](../eval/README.md) |
+
+Lệnh demo `python run.py`. Cấu hình model `MODEL_PROVIDER=ollama`, `MODEL_NAME=qwen2.5:3b`. Mỗi thành viên cần giải thích phần mình tham gia theo [TEAMS.md](../TEAMS.md).
+
+Video ghi sẵn ở máy làm bài: `cp3-ai-that-30s.mp4` và `cp4-demo-du-phong.mp4` trong thư mục slides. Nhóm giữ file video ở local để tự tải lên Drive.

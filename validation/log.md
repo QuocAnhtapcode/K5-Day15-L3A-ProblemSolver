@@ -1,20 +1,5 @@
-# Người dùng thử *(bonus)*
+# Log người dùng thử
 
-> Điền ở guide bước 4.3 — 2–3 người ngoài nhóm, ~10 phút / người, theo 5 nhịp: làm quen · bối cảnh · giao việc · quan sát · hỏi sau. Ôn lại: ngày 5, ngày 13. Chấm ở rubric Bonus.
-> Không ghi tên: ghi vai. Hành vi quan sát được nặng hơn lời nói; toàn lời khen = phiên chưa đạt, giao việc khó hơn.
-> Người dùng thử **không thay được** bằng chứng pain ở `evidence/`.
+Chưa có phiên người dùng ngoài nhóm được ghi nhận. Chạy smoke, benchmark và mô phỏng là kiểm kỹ thuật.
 
-| Người thử (vai) | Việc giao (theo kết quả, không theo nút) | Quan sát (làm gì đầu tiên, chỗ do dự, chỗ hiểu sai) | Trích nguyên văn | Mức nghiêm trọng (cao / vừa / thấp) |
-|---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
-
-Câu hỏi sau: *"Nếu mai không được dùng nữa, bạn thấy: rất tiếc / hơi tiếc / không sao?"* → __ / __ / __
-
-## Tổng hợp
-
-- Chủ đề lặp nhiều nhất: __
-- Sửa gì trước demo (ghi `spec.md` §10): __
-- Giữ gì và vì sao: __
-- Để dành sau: __
+Bài giao để ghi nhận khi có người tham gia: hỏi ETA của DEMO-1001, chọn bước khi DEMO-1002 chưa có ETA, giải thích lại ý nghĩa của nháp chờ duyệt trong DEMO-1004. Ghi vai, số phút, điểm mắc và lời nói nguyên văn đã ẩn danh.

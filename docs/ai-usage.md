@@ -1,19 +1,13 @@
 # Khai báo dùng AI
 
-README của nhóm có mục "Dùng AI vào việc gì" (2–3 dòng, bắt buộc). Ghi chi tiết vào bảng dưới đây.
+| Công việc | AI | Phần đã thực hiện và kiểm tra |
+|---|---|---|
+| Thiết kế và hiện thực luồng | Codex | Hiện thực adapter, chọn hướng, tra snapshot, tính policy, dựng câu và nháp SQLite. Kiểm CLI ở chế độ giả và Ollama. |
+| Quyết định của bản demo | Qwen2.5 3B qua Ollama | Chọn một hướng hợp lệ đối với yêu cầu có nhiều hướng. Code giữ quyền truy cập, giờ/tiền, xuất câu có nguồn và lưu nháp. |
+| Bằng chứng | Codex | Đếm lại dữ liệu do nhóm thu, trích nguyên văn từ CSV đã có và rà nguồn. |
+| Dataset và benchmark | Codex | Sinh 32 fixture bằng seed 42, viết 24 câu dựa trên lưới độ phủ, 13 câu phỏng theo review có nguồn. |
+| Đánh giá | Codex | Đọc output và trace hai lượt, đối chiếu tiêu chí từng ca. Chỉ chấm cột pass/ghi chú. Chưa có người chấm thứ hai. |
+| Hồ sơ và demo | Codex | Soạn và kiểm spec, báo cáo, slide, video và biểu mẫu bàn giao. |
+| Đợt thiết kế trước đó | Codex | Chi tiết ở [báo cáo kỹ thuật 09](tech/09-reconciliation-report.md). |
 
-> Luật của đề: dùng AI để làm bài thoải mái, nhưng **ai không giải thích được phần có tên mình thì phần đó nhận 0 điểm**. Khai thiếu không bị trừ; giấu mới bị.
-
-| Việc | Công cụ AI | AI làm gì | Người kiểm/sửa gì | Ai phụ trách |
-|---|---|---|---|---|
-| Code bản chạy thử | | | | |
-| Prompt / thiết kế lời gọi mô hình | | | | |
-| Đào data (viết script đếm, gợi ý nhãn) | | | Kiểm tay __ dòng, khớp __ | |
-| Rà câu hỏi phỏng vấn / khảo sát | | Chỉ rà câu dẫn dắt | | |
-| Viết câu thử (benchmark) | | | Mỗi câu thử có `source`; câu thử AI viết được ghi rõ | |
-| Sinh data `synthetic` (nếu có) | | | Seed __ · kiểm tay __ dòng | |
-| Chấm cột `pass` bằng LLM (nếu có) | | | Kiểm tra thủ công __ câu thử, khớp __/__ | |
-| Slide, văn bản | | | | |
-| Reconciliation tài liệu kỹ thuật v2 (27/11/2026) | Codex | Đọc bản v2 và repo; bổ sung Decision Contract, payload nhu cầu, protocol B0/B1/B2, DB isolation, cập nhật HTML và báo cáo 09 | Kiểm tra tự động/giới hạn ghi thực tế ở báo cáo 09; chưa ghi nhận người duyệt BA hoặc người kiểm tay | Chưa phân công người duyệt |
-
-**Không dùng AI để:** tạo người được phỏng vấn, trích dẫn, câu trả lời khảo sát; sửa kết quả các lượt đã chạy (`eval/run-*.csv`, `cost/simulate-*.csv`, `traces/`).
+Chưa có người duyệt nghiệp vụ hoặc người dùng thử được xác nhận qua repo.

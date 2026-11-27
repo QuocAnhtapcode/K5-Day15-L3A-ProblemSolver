@@ -35,3 +35,10 @@ evidence/**/raw-*
 # Nguyên file data BTC cấp (data/preclass, data/training-ops… của repo đề): để ở đây, không commit
 data-btc
 data-btc/
+
+# Bản nháp SQLite cục bộ
+.demo-state/
+
+# Video nộp qua Drive, giữ cục bộ
+/slides/cp3-ai-that-30s.mp4
+/slides/cp4-demo-du-phong.mp4

@@ -1,5 +1,7 @@
 # Tài liệu kỹ thuật — hỗ trợ người mua có đơn trễ hoặc kẹt
 
+> **Hồ sơ hiện tại:** [spec](../../spec.md), [bản chạy](../../README.md) và [kết quả đánh giá](../../eval/report.md). Nội dung bên dưới ghi lại đề xuất từ đợt đối chiếu trước khi triển khai. Các mục ghi "chưa triển khai" và "CP2 chưa xác minh" mô tả thời điểm của đợt đó.
+
 Ngày soạn: **27/11/2026**. Trạng thái: **đề xuất thiết kế để nhóm đọc và triển khai**, chưa phải tính năng đã chạy, chính sách của sàn hay kết quả kiểm thử.
 
 Sản phẩm giúp người mua hiểu thông tin cập nhật cuối của đơn hàng và biết bước xử lý tiếp theo ngay trong một lượt hỏi. AI hiểu câu hỏi và đề xuất hướng xử lý; code quyết định điều kiện, tiền và ngày; thao tác ra ngoài tạo **bản nháp chờ người duyệt** theo `AGENTS.md` của repo.
