@@ -139,8 +139,6 @@ body:has(.order-app) { min-width: 320px; }
 .map-stage { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; position: relative; }
 .journey-frame { position: relative; min-height: 215px; flex: 1 1 315px; isolation: isolate; }
 .journey-canvas { position: absolute; inset: 0; background-color: #e6eee7; background-image: linear-gradient(#dce8df 1px, transparent 1px), linear-gradient(90deg, #dce8df 1px, transparent 1px); background-size: 24px 24px; }
-.journey-canvas .leaflet-tile-pane { filter: saturate(.72); }
-.journey-canvas .leaflet-control-attribution { font-size: 9px; }
 .map-controls { display: grid; gap: 3px; position: absolute; z-index: 600; top: 10px; right: 10px; }
 .map-controls button { display: grid; place-items: center; width: 33px; height: 33px; color: #23443a; border-radius: 6px; border: 1px solid #d5e2da; background: white; box-shadow: 0 1px 5px #1e3a2e21; }
 .map-controls button:hover { background: #eaf4ee; }
@@ -153,7 +151,6 @@ body:has(.order-app) { min-width: 320px; }
 .pin-dot.stuck { --pin-color: #d73030; }
 .pin-dot.stuck::before { content: ''; border-radius: 50%; position: absolute; inset: 0; box-shadow: 0 0 0 4px #ef444483; animation: location-pulse 1.9s ease-out infinite; }
 @keyframes location-pulse { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.65); opacity: 0; } }
-.pin-label.leaflet-tooltip { text-align: center; white-space: nowrap; font-size: 10px; font-weight: 700; border-radius: 5px; color: #28463e; }
 .pin-label.stuck { color: #a42424; }
 .pin-label.alternative { color: #176145; }
 .map-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 6px; flex: 0 0 auto; padding: 10px 11px; border-block: 1px solid var(--line); font-size: 10px; color: var(--quiet); }
@@ -260,3 +257,12 @@ body:has(.order-app) { min-width: 320px; }
   .phone-control span { display: none; }
   .context-ticket { margin-inline: 8px; }
 }
+
+.route-info { pointer-events: auto; line-height: 1.5; max-width: calc(100% - 60px); }
+.route-info a { font-size: 10px; }
+
+.map-token-message { height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 50px 18px 22px; color: #29493e; }
+.map-token-message span { max-width: 230px; font-size: 12px; }
+.pin-label { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); display: block; white-space: nowrap; padding: 4px 6px; border-radius: 5px; color: #28463e; background: #fff; box-shadow: 0 1px 5px #1e3a2e21; font-size: 10px; font-weight: 700; line-height: 1.2; }
+.journey-canvas .mapboxgl-popup { z-index: 2; }
+.journey-canvas .mapboxgl-popup-content { padding-right: 22px; }

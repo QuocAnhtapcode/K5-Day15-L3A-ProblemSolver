@@ -45,7 +45,7 @@ ANTHROPIC_API_KEY=your-new-key
 Với cấu hình này, câu hỏi, lịch sử gần đây và dữ liệu đơn dùng để trả lời được gửi đến Anthropic. Agent tự soạn phản hồi dựa trên câu hỏi, lịch sử và dữ liệu đơn. Rule Engine kiểm soát các thao tác của người mua.
 
 - **ORD-01** · Chat với Mekids, mở ghim KidPlaza, đi qua hộp thoại hủy và xem xác nhận hoàn tiền mô phỏng. Nút đặt lại lưu bản nháp chờ duyệt.
-- **ORD-02** · Xem tuyến đi bộ mô phỏng 1,4 km đến Bưu cục SPX Bạch Mai và sao chép PIN `8492`.
+- **ORD-02** · Xem tuyến đi bộ theo mạng đường 1,99 km đến Bưu cục SPX Bạch Mai và sao chép PIN `8492`.
 - **ORD-03** · Xem vị trí bưu tá, chuyển chat và thử chip hẹn nhận sau 17h.
 - **ORD-04** · Xem tình trạng Shop chưa bàn giao và thử chuyển chat với Shop.
 
@@ -60,6 +60,10 @@ npm run build:frontend
 ```
 
 Ảnh sản phẩm là minh họa tạo bằng ImageGen tích hợp. Ảnh nguồn gồm bốn ô studio, lần lượt là máy hâm sữa, nồi chiên không dầu, tai nghe chụp tai và áo khoác gió, mỗi ô một sản phẩm ở giữa trên nền pastel, không logo và chữ.
+
+Mapbox GL JS cần token công khai. Đặt `VITE_MAPBOX_ACCESS_TOKEN=pk....` trong `frontend/.env.local` rồi khởi động lại Vite. Kiểu bản đồ mặc định là Mapbox Light. Có thể chuyển sang Streets bằng `VITE_MAPBOX_STYLE=mapbox://styles/mapbox/streets-v12`. Vite đưa các biến `VITE_*` vào trình duyệt, vì vậy chỉ dùng token Mapbox công khai. [Tài liệu token Mapbox](https://visgl.github.io/react-map-gl/docs/get-started/mapbox-tokens)
+
+Các tuyến demo trên bản đồ được tính trước từ các điểm giao nhận bằng OSRM/FOSSGIS và dữ liệu OpenStreetMap. Tuyến giao dùng hồ sơ ô tô, tuyến tự lấy dùng hồ sơ đi bộ. Đây là tuyến gợi ý từ tọa độ demo. [Nguồn định tuyến](https://routing.openstreetmap.de/about.html).
 
 ## Hồ sơ checkpoint
 

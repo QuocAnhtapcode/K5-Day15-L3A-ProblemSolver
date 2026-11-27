@@ -83,7 +83,7 @@ function PickupCard({ pickup }: { pickup: Pickup }) {
   const directions = `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1',
     origin: pickup.buyer_coords.join(','), destination: pickup.hub_coords.join(','), travelmode: 'walking' })}`
   return <div className="map-card solution-card">
-    <div className="solution-caption"><Navigation size={15} /> Tự lấy tại bưu cục <strong>{number.format(pickup.route.distance_km)} km</strong></div>
+    <div className="solution-caption"><Navigation size={15} /> Tự lấy tại bưu cục </div>
     <h3>{pickup.hub_name}</h3><p>{pickup.hub_address}</p>
     {pickup.open_hours && <p><Clock3 size={13} /> Mở cửa {pickup.open_hours}</p>}
     <div className="pin-row"><div><span>Mã nhận hàng demo</span><strong>{pickup.pickup_pin}</strong></div>
