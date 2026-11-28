@@ -34,6 +34,14 @@ Mở [http://localhost:5173](http://localhost:5173). AI chỉ phân loại nhu c
 
 Đây là phạm vi showcase tổng hợp bốn đơn synthetic do server cấp, **chưa phải xác thực người mua production**. Dataset ORD giữ clock riêng `27/11/2026 15:30 UTC+7`; benchmark official vẫn dùng DEMO và clock cũ. Bản đồ là vị trí được làm thô từ sự kiện, đường nối minh họa; không phải lộ trình trực tiếp. Điểm bán tham khảo chưa xác minh SKU/tồn kho/thời gian giao.
 
+- **ORD-01** · Chat với Mekids, mở ghim KidPlaza, đi qua hộp thoại hủy và xem xác nhận hoàn tiền mô phỏng. Nút đặt lại lưu bản nháp chờ duyệt.
+- **ORD-02** · Xem tuyến đi bộ theo mạng đường 1,99 km đến Bưu cục SPX Bạch Mai và sao chép PIN `8492`.
+- **ORD-03** · Xem vị trí bưu tá, chuyển chat và thử chip hẹn nhận sau 17h.
+- **ORD-04** · Xem tình trạng Shop chưa bàn giao và thử chuyển chat với Shop.
+
+Web nạp [seed trong `spec/`](spec/database_ps.json) và cho phép truy cập bốn đơn trong kịch bản chung. Thời gian chẩn đoán cố định ở 15:30 ngày 27/11/2026 (UTC+7). Tác vụ hủy, hoàn tiền và bàn giao chỉ mô phỏng trong phiên. Giao diện hỗ trợ cũ vẫn truy cập được tại [/support](http://localhost:5173/support).
+
+Rule Engine áp dụng [bộ luật nghiệm thu](spec/RULE_ENGINE_SPEC.md) khi seed và wireframe dùng nhãn hoặc số hiển thị khác nhau. Ví dụ ORD-03 đang đi giao, ORD-04 chưa bàn giao và chưa đủ điều kiện hủy. KidPlaza cách điểm nhận ORD-01 3,90 km theo tọa độ seed. Khoảng cách dùng để xét quyền tự lấy hàng của ORD-02 là 1,30 km theo đường chim bay. Các mặc định đang chờ chốt `OQ-01` đến `OQ-08` được đánh dấu trong `codebase/rule_engine.py`.
 Dữ liệu runtime loại các nhãn `diagnosis`, `routing_actions`, map projection, PIN và contact cá nhân của seed. [Audit và quyết định](docs/tech/10-implementation-audit.md) · [Frontend](frontend/README.md). `/support` là giao diện mô phỏng cũ, không đại diện runtime hay kết quả mới.
 
 ```powershell
@@ -47,6 +55,10 @@ python -m eval.supplemental.run_comparison --variants B0 B1 B2
 Đối chứng tạo thư mục mới dưới `eval/supplemental/runs`, không thay run-1/2. B2 ở phép đối chứng là runtime official DEMO hiện có; web ORD được kiểm riêng. **Action agreement tự động không phải điểm đạt đủ ba metric**. [Protocol](eval/supplemental/protocol.md) · [Benchmark](benchmark.md).
 
 Ảnh sản phẩm là minh họa đã có trong repo. Không thực hiện hủy, hoàn tiền, cấp voucher hoặc liên hệ hãng/Shop thật.
+
+Mapbox GL JS cần token công khai. Đặt `VITE_MAPBOX_ACCESS_TOKEN=pk....` trong `frontend/.env.local` rồi khởi động lại Vite. Kiểu bản đồ mặc định là Mapbox Light. Có thể chuyển sang Streets bằng `VITE_MAPBOX_STYLE=mapbox://styles/mapbox/streets-v12`. Vite đưa các biến `VITE_*` vào trình duyệt, vì vậy chỉ dùng token Mapbox công khai. [Tài liệu token Mapbox](https://visgl.github.io/react-map-gl/docs/get-started/mapbox-tokens)
+
+Các tuyến demo trên bản đồ được tính trước từ các điểm giao nhận bằng OSRM/FOSSGIS và dữ liệu OpenStreetMap. Tuyến giao dùng hồ sơ ô tô, tuyến tự lấy dùng hồ sơ đi bộ. Đây là tuyến gợi ý từ tọa độ demo. [Nguồn định tuyến](https://routing.openstreetmap.de/about.html).
 
 ## Hồ sơ checkpoint
 

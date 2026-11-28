@@ -78,8 +78,28 @@ function CancelDialog({ order, options, busy, error, onToggle, onClose, onConfir
 }
 
 function PickupCard({ pickup }: { pickup: Pickup }) {
-  return <div className="map-card solution-card"><h3>Yêu cầu hỏi bưu cục</h3><p>{pickup.message}</p>
-    <p><strong>{pickup.receipt}</strong> · Chờ duyệt</p></div>
+  const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+  async function copyPin() {
+    try { await navigator.clipboard.writeText(pickup.pickup_pin); setCopied(true); setCopyError(false) }
+    catch { setCopyError(true) }
+  }
+  const directions = `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1',
+    origin: pickup.buyer_coords.join(','), destination: pickup.hub_coords.join(','), travelmode: 'walking' })}`
+  return <div className="map-card solution-card">
+    <div className="solution-caption"><Navigation size={15} /> Tự lấy tại bưu cục </div>
+    <h3>{pickup.hub_name}</h3><p>{pickup.hub_address}</p>
+    {pickup.open_hours && <p><Clock3 size={13} /> Mở cửa {pickup.open_hours}</p>}
+    <div className="pin-row"><div><span>Mã nhận hàng demo</span><strong>{pickup.pickup_pin}</strong></div>
+      <button type="button" className="button button-neutral" onClick={() => void copyPin()}><Copy size={14} />{copied ? `Đã sao chép PIN: ${pickup.pickup_pin}` : 'Sao chép PIN'}</button></div>
+    {copyError && <p role="status">Bạn có thể chọn và sao chép mã PIN phía trên.</p>}
+    <a className="button button-primary" href={directions} target="_blank" rel="noreferrer">Mở chỉ đường Google Maps<ArrowUpRight size={16} /></a>
+  </div>
 }
 
 export default function OrderWorkspace() {
