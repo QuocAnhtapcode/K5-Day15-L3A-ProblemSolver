@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Bot, Check, ChevronRight, CircleAlert, Clock3, MapPin, MessageCircle,
-  Package, PackageOpen, Phone, Pin, Send, ShoppingBag, Truck, UserRound, X } from 'lucide-react'
+  Package, PackageOpen, PanelLeftClose, PanelLeftOpen, Phone, Pin, Send, ShoppingBag, Truck, UserRound, X } from 'lucide-react'
 import JourneyMap from './JourneyMap'
 import { orderApi } from './services/orders'
 import type { Cancellation, ChatMode, Decision, Diagnosis, Handoff, OrderListItem, Pickup, Shop } from './services/orders'
@@ -95,7 +95,7 @@ export default function OrderWorkspace() {
   const [handoff, setHandoff] = useState<Handoff | null>(null)
   const [solution, setSolution] = useState<Solution>(null)
   const [cancelOptions, setCancelOptions] = useState<CancelOptions | null>(null)
-  const [draftNotice, setDraftNotice] = useState('')
+  const [ordersCollapsed, setOrdersCollapsed] = useState(false)
   const [panel, setPanel] = useState<Panel>('orders')
   const [messages, setMessages] = useState<Record<string, Message[]>>({})
   const [input, setInput] = useState('')
@@ -108,9 +108,12 @@ export default function OrderWorkspace() {
   const messageCounter = useRef(0)
   const activeId = order?.order_id ?? ''
   const cancelled = order?.cancellation
+  const taggedShop = cancelled?.alternative_shops.find(shop => shop.shop_id === cancelled.tagged_shop_id)
+  const draft = cancelled?.reorder_draft
+  const draftNotice = draft ? `Đã lưu bản nháp đặt lại tại ${draft.shop_name}. Đang chờ duyệt.` : ''
   const currentMessages = messages[activeId]
   const diagnosisStart = (currentMessages?.findIndex(entry => entry.opensDiagnosis) ?? -1) + 1
-  const visibleShops = order?.rules.browse_shops ?? cancelled?.alternative_shops ?? order?.rules.alternative_shops
+  const visibleShops = cancelled?.alternative_shops ?? order?.rules.browse_shops ?? order?.rules.alternative_shops
   const shopsForDraft = cancelled?.alternative_shops ?? order?.rules.alternative_shops
   const altShops = solution?.type === 'alternatives' ? visibleShops : undefined
   const state = !order ? 'S0' : cancelOptions ? 'S4' : cancelled ? 'S5' : solution ? 'S3' : handoff ? 'S2' : 'S1'
@@ -156,7 +159,6 @@ export default function OrderWorkspace() {
     setOrder(next)
     setHandoff(null)
     setSolution(next.cancellation?.reorder_shop_id ? { type: 'alternatives' } : null)
-    setDraftNotice('')
     setPanel('chat')
   }
   function selectOrder(id: string) {
@@ -238,9 +240,20 @@ export default function OrderWorkspace() {
     })
   }
   function reorder(shop: Shop) {
+    if (!order || !cancelled) return
     void perform('draft', async () => {
-      const result = await orderApi.reorder(activeId, shop.shop_id, order!.assessment_id)
-      setDraftNotice(`Đã lưu bản nháp đặt lại tại ${result.shop_name}. Đang chờ duyệt.`)
+      const result = await orderApi.reorder(activeId, shop.shop_id, order.assessment_id)
+      setOrder({ ...order, cancellation: { ...cancelled, reorder_draft: result } })
+    })
+  }
+  function tagReplacement(shop: Shop | null) {
+    if (!order || !cancelled) return
+    void perform('tag', async () => {
+      const result = await orderApi.tagReplacement(order.order_id, shop?.shop_id ?? null, order.assessment_id)
+      setOrder({ ...order, cancellation: { ...cancelled, tagged_shop_id: result.tagged_shop_id } })
+      setHandoff(null)
+      setPanel('chat')
+      window.requestAnimationFrame(() => inputRef.current?.focus())
     })
   }
   function refundCard(receipt: Cancellation) {
@@ -264,14 +277,24 @@ export default function OrderWorkspace() {
         {demoNow && <p><Clock3 size={15} /> Dữ liệu demo · {demoNow.slice(11, 16)} UTC+7 · {demoNow.slice(0, 10).split('-').reverse().join('/')}</p>}
       </div>
       <nav className="workspace-tabs" aria-label="Nội dung theo dõi đơn">
-        {tabs.map(({ key, label, Icon }) => <button key={key} type="button" aria-pressed={panel === key} onClick={() => setPanel(key)}><Icon size={16} />{label}</button>)}
+        {tabs.map(({ key, label, Icon }) => <button key={key} type="button" aria-pressed={panel === key} onClick={() => {
+          if (key === 'orders') setOrdersCollapsed(false)
+          setPanel(key)
+        }}><Icon size={16} />{label}</button>)}
       </nav>
       {error && !cancelOptions && <div className="workspace-error" role="alert"><CircleAlert size={18} />{error}
         <button type="button" className="icon-control" aria-label="Đóng thông báo" onClick={() => setError('')}><X size={16} /></button></div>}
-      <div className="workspace-grid">
+      <div className={`workspace-grid${ordersCollapsed ? ' orders-collapsed' : ''}`}>
         <section className="workspace-panel orders-panel" aria-labelledby="orders-heading">
-          <div className="panel-heading"><span className="panel-icon"><Package size={20} /></span><div><h2 id="orders-heading">Đơn hàng</h2><p>{items.length} đơn trong phiên demo</p></div></div>
-          <div className="orders-list" aria-busy={loading || pending === 'order'}>
+          <div className="panel-heading orders-heading"><span className="panel-icon"><Package size={20} /></span>
+            <div className="orders-heading-copy"><h2 id="orders-heading">Đơn hàng</h2><p>{items.length} đơn trong phiên demo</p></div>
+            <button type="button" className="icon-control orders-toggle" aria-controls="workspace-orders"
+              aria-expanded={!ordersCollapsed} aria-label={ordersCollapsed ? 'Mở danh sách đơn' : 'Thu gọn danh sách đơn'}
+              onClick={() => setOrdersCollapsed(value => !value)}>
+              {ordersCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
+          </div>
+          <div id="workspace-orders" className="orders-list" hidden={ordersCollapsed} aria-busy={loading || pending === 'order'}>
             {loading && <p className="panel-feedback" role="status">Đang tải danh sách đơn…</p>}
             {loadError && <div className="panel-feedback"><p role="alert">{loadError}</p><button className="button button-neutral" type="button" onClick={() => { setLoadError(''); setLoading(true); setLoadAttempt(loadAttempt + 1) }}>Thử lại</button></div>}
             {items.map(item => <button className="order-list-item" type="button" key={item.order_id} aria-pressed={activeId === item.order_id} disabled={!!pending} onClick={() => selectOrder(item.order_id)}>
@@ -279,7 +302,7 @@ export default function OrderWorkspace() {
                 <span className={`order-status ${tone(item)}`}><i />{item.cancelled ? 'Có nháp chờ duyệt' : item.status_label}</span></div><ChevronRight className="order-chevron" size={15} />
             </button>)}
           </div>
-          <div className="orders-footer"><PackageOpen size={15} />Dữ liệu tổng hợp · thao tác chỉ là nháp</div>
+          {!ordersCollapsed && <div className="orders-footer"><PackageOpen size={15} />Dữ liệu tổng hợp · thao tác chỉ là nháp</div>}
         </section>
 
         <section className="workspace-panel chat-panel" aria-label="Khung trò chuyện">
@@ -294,7 +317,7 @@ export default function OrderWorkspace() {
             <div className="eta-line"><span>Ngày giao dự kiến</span><strong>{handoff.context_ticket.eta_history.map(prettyDate).join(' → ') || 'Chưa xác minh'}</strong></div></div>}
           <div className="chat-content" ref={scroll} role="log" aria-label="Nội dung trò chuyện" aria-busy={pending === 'send'}>
             {!order && !currentMessages?.length && <div className="chat-empty"><span><MessageCircle size={28} strokeWidth={1.65} /></span><h3>Bạn muốn xem đơn nào?</h3><p>Chọn đơn trong danh sách hoặc nhập mã đơn để kiểm tra tiến độ giao hàng.</p>
-              <button type="button" className="button button-neutral jump-orders" onClick={() => setPanel('orders')}>Chọn đơn hàng<ArrowRight size={15} /></button></div>}
+              <button type="button" className="button button-neutral jump-orders" onClick={() => { setOrdersCollapsed(false); setPanel('orders') }}>Chọn đơn hàng<ArrowRight size={15} /></button></div>}
             {currentMessages?.slice(0, diagnosisStart).map(entry => <ChatMessage key={entry.id} message={entry} />)}
             {order && <>
               <ChatMessage message={{ id: 'diagnosis', role: 'AI_AGENT', text: order.summary }} />
@@ -318,9 +341,13 @@ export default function OrderWorkspace() {
           </div>
           <div className="composer">
             {handoff && <div className="quick-chips" aria-label="Gợi ý trả lời nhanh">{handoff.quick_chips.map(chip => <button type="button" key={chip} disabled={!!pending || typing?.id === activeId} onClick={() => send(chip)}>{chip}</button>)}</div>}
+            {taggedShop && <div className="tagged-product" aria-live="polite">
+              <Pin size={16} /><div><strong>{taggedShop.product.name}</strong><span>{taggedShop.name} · {money.format(taggedShop.product.price)} tham khảo</span></div>
+              <button className="icon-control" type="button" aria-label="Bỏ gắn sản phẩm" disabled={!!pending} onClick={() => tagReplacement(null)}><X size={16} /></button>
+            </div>}
             <form className="composer-form" onSubmit={submit}>
               <textarea ref={inputRef} aria-label="Tin nhắn" rows={1} value={input} maxLength={1000} disabled={loading || !!loadError} onChange={event => setInput(event.target.value)}
-                placeholder={handoff ? `Nhắn cho ${handoff.contact.name}…` : 'Hỏi về đơn hàng của bạn…'}
+                placeholder={taggedShop ? 'Hỏi về sản phẩm đang gắn…' : handoff ? `Nhắn cho ${handoff.contact.name}…` : 'Hỏi về đơn hàng của bạn…'}
                 onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(input) } }} />
               <button className="send-button" type="submit" aria-label="Gửi tin nhắn" disabled={!input.trim() || !!pending || typing?.id === activeId}><Send size={18} /></button>
             </form>
@@ -337,10 +364,15 @@ export default function OrderWorkspace() {
             {solution?.type === 'pickup' && <><PickupCard pickup={solution.pickup} /><button className="text-action close-solution" type="button" onClick={() => setSolution(null)}><ArrowLeft size={15} /> Về hành trình đơn</button></>}
             {altShops && altShops.length > 0 && <><h3 className="alternatives-title"><ShoppingBag size={17} /> Điểm bán tham khảo</h3>
               {altShops.map(shop => <div className="map-card solution-card shop-card" key={shop.shop_id}>
-                <div className="solution-caption">{number.format(shop.distance_km)} km đường chim bay <strong>{number.format(shop.rating)} ★</strong></div>
-                <h3>{shop.product.name}</h3><p><strong>{money.format(shop.product.price)}</strong> · {shop.name}</p><p>{shop.address}</p><p><Truck size={14} /> Chưa xác minh tồn kho hoặc thời gian giao</p>
-                {shopsForDraft?.some(option => option.shop_id === shop.shop_id) && <button className="button button-primary" disabled={!!pending || (!!cancelled && !!draftNotice)} type="button" onClick={() => cancelled ? reorder(shop) : openCancel(shop)}>
-                  {cancelled ? (draftNotice ? 'Đã lưu bản nháp' : 'Tạo bản nháp đặt lại') : 'Lưu yêu cầu kiểm tra & xem gợi ý'}<ArrowRight size={16} /></button>
+                <div className="solution-caption">{shop.catalog_reference ? 'Danh mục Lazada tham khảo'
+                  : typeof shop.distance_km === 'number' ? `${number.format(shop.distance_km)} km đường chim bay` : null}
+                  {typeof shop.rating === 'number' && <strong>{number.format(shop.rating)} ★</strong>}</div>
+                <h3>{shop.product.name}</h3><p><strong>{money.format(shop.product.price)}</strong> · {shop.name}</p>
+                {shop.address && <p>{shop.address}</p>}<p><Truck size={14} /> Chưa xác minh tồn kho hoặc thời gian giao</p>
+                {cancelled && <button className="button button-neutral" disabled={!!pending} type="button" onClick={() => tagReplacement(shop)}>
+                  <Pin size={15} />{taggedShop?.shop_id === shop.shop_id ? 'Mở chat về sản phẩm' : 'Gắn sản phẩm vào chat'}</button>}
+                {shopsForDraft?.some(option => option.shop_id === shop.shop_id) && <button className="button button-primary" disabled={!!pending || !!draft} type="button" onClick={() => cancelled ? reorder(shop) : openCancel(shop)}>
+                  {cancelled ? (draft?.shop_id === shop.shop_id ? 'Đã lưu bản nháp' : 'Tạo bản nháp đặt lại') : 'Lưu yêu cầu kiểm tra & xem gợi ý'}<ArrowRight size={16} /></button>
                 }
               </div>)}
               {draftNotice && <p className="draft-notice" role="status">{draftNotice}</p>}

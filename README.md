@@ -27,17 +27,14 @@ npm run dev
 
 Mở [http://localhost:5173](http://localhost:5173). AI chỉ phân loại nhu cầu; code dựng nội dung có nguồn. Câu hỏi rõ dùng quy tắc, câu ngữ nghĩa chưa rõ mới gọi Gemini; API lỗi vẫn cho xem dữ kiện và không giả thành AI thành công.
 
-- ORD-01: xem lịch dời, hỏi ETA khác hỏi hủy; xác nhận chỉ lưu nháp `PENDING_REVIEW`, có biên nhận SQLite và chống trùng.
+- ORD-01 · Xem lịch dời và hỏi ETA. Sau khi lưu nháp kiểm tra hủy, chọn **Xem gợi ý đặt lại** rồi **Gắn sản phẩm vào chat** để hỏi tên, điểm bán và giá tham khảo. Nút đặt lại lưu nháp `PENDING_REVIEW` riêng và có biên nhận SQLite.
 - ORD-02: lần ghi nhận tại bưu cục, chưa biết hub role. Không suy đoán đang ở đó, không cấp PIN hoặc hứa được tự lấy.
 - ORD-03: có sự kiện đang phát trong snapshot; không có GPS trực tiếp hay bưu tá thật tham gia chat.
 - ORD-04: chưa ghi nhận bàn giao. Hội thoại với Shop là mô phỏng, chưa gửi tin ra ngoài.
 
 Đây là phạm vi showcase tổng hợp bốn đơn synthetic do server cấp, **chưa phải xác thực người mua production**. Dataset ORD giữ clock riêng `27/11/2026 15:30 UTC+7`; benchmark official vẫn dùng DEMO và clock cũ. Bản đồ là vị trí được làm thô từ sự kiện, đường nối minh họa; không phải lộ trình trực tiếp. Điểm bán tham khảo chưa xác minh SKU/tồn kho/thời gian giao.
 
-- **ORD-01** · Chat với Mekids, mở ghim KidPlaza, đi qua hộp thoại hủy và xem xác nhận hoàn tiền mô phỏng. Nút đặt lại lưu bản nháp chờ duyệt.
-- **ORD-02** · Xem tuyến đi bộ theo mạng đường 1,99 km đến Bưu cục SPX Bạch Mai và sao chép PIN `8492`.
-- **ORD-03** · Xem vị trí bưu tá, chuyển chat và thử chip hẹn nhận sau 17h.
-- **ORD-04** · Xem tình trạng Shop chưa bàn giao và thử chuyển chat với Shop.
+Danh mục đặt lại lấy hai mẫu máy hâm sữa từ nhánh `test`. Mẫu có giá tham khảo và chưa có xác nhận tồn kho hay lịch giao. Các điểm bán có tọa độ minh họa trong seed gốc vẫn hiển thị trên bản đồ. [Danh mục](data/ord-replacement-catalog.json).
 
 Web nạp [seed trong `spec/`](spec/database_ps.json) và cho phép truy cập bốn đơn trong kịch bản chung. Thời gian chẩn đoán cố định ở 15:30 ngày 27/11/2026 (UTC+7). Tác vụ hủy, hoàn tiền và bàn giao chỉ mô phỏng trong phiên. Giao diện hỗ trợ cũ vẫn truy cập được tại [/support](http://localhost:5173/support).
 

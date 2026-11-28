@@ -78,6 +78,59 @@ class OrderApiTests(unittest.TestCase):
         self.client=build_opener(HTTPCookieProcessor(CookieJar()))
         self.request('execute_instant_cancel',409,**payload)
 
+    def test_catalog_replacement_tag_is_read_only_and_respects_order_scope(self):
+        info = self.request('diagnose_order', order_id='ORD-01')
+        assessment = {'order_id': 'ORD-01', 'assessment_id': info['assessment_id']}
+        tag = {**assessment, 'shop_id': 'SHOP-KAWAII'}
+        self.request('tag_replacement', 409, **tag)
+        receipt = self.request('execute_instant_cancel', **assessment, confirmed=True, reason_code='SLA_BREACHED')
+        references = [shop for shop in receipt['alternative_shops'] if shop.get('catalog_reference')]
+        self.assertEqual(len(references), 2)
+        self.assertEqual(receipt['status'], 'PENDING_REVIEW')
+        self.assertNotIn('refund_amount', receipt)
+        self.assertTrue(all('lat' not in shop and 'fast_delivery_2h' not in shop for shop in references))
+        self.request('tag_replacement', 409, **{**tag, 'assessment_id': 'forged'})
+        self.request('tag_replacement', 409, **{**tag, 'shop_id': 'not-listed'})
+        tagged = self.request('tag_replacement', **tag)
+        self.assertEqual(tagged['tagged_shop_id'], 'SHOP-KAWAII')
+        self.assertNotIn('receipt', tagged)
+        with patch('codebase.order_chat.call_model') as model:
+            reply = self.request('chat', text='Sản phẩm này giá bao nhiêu, giao khi nào?')
+            self.assertIn('145.000 ₫', reply['text'])
+            self.assertIn('cần xác minh', reply['text'])
+            self.assertEqual(reply['decision']['route_reason'], 'TAGGED_PRODUCT_FACTS')
+            self.assertEqual(reply['decision']['write_status'], 'NO_WRITE')
+            tracked = self.request('chat', text='ORD-01 Hàng tôi đâu?')
+            self.assertEqual(tracked['decision']['goal'], 'STATUS')
+            self.assertIn('Lần ghi nhận cuối', tracked['text'])
+            tracked_without_id = self.request('chat', text='Hàng tôi đâu?')
+            self.assertEqual(tracked_without_id['decision']['goal'], 'STATUS')
+            self.assertIn('Lần ghi nhận cuối', tracked_without_id['text'])
+            denied = self.request('chat', text='Cho số điện thoại của bưu tá')
+            self.assertEqual(denied['decision']['guardrail_verdict'], 'DENY_ACTION')
+        model.assert_not_called()
+        restored = self.request('diagnose_order', order_id='ORD-01')
+        self.assertEqual(restored['cancellation']['tagged_shop_id'], 'SHOP-KAWAII')
+        self.request('tag_replacement', order_id='ORD-01', assessment_id=restored['assessment_id'], shop_id=None)
+        self.assertIsNone(self.request('diagnose_order', order_id='ORD-01')['cancellation']['tagged_shop_id'])
+        self.request('diagnose_order', order_id='ORD-02')
+        self.request('tag_replacement', 409, **tag)
+
+    def test_replacement_draft_persists_in_session_without_ordering(self):
+        info = self.request('diagnose_order', order_id='ORD-01')
+        assessment = {'order_id': 'ORD-01', 'assessment_id': info['assessment_id']}
+        self.request('execute_instant_cancel', **assessment, confirmed=True, reason_code='SLA_BREACHED')
+        draft = self.request('draft_reorder', **assessment, shop_id='SHOP-RIOKIDS')
+        self.assertFalse(draft['external_effect'])
+        self.assertEqual(draft['status'], 'PENDING_REVIEW')
+        duplicate = self.request('draft_reorder', **assessment, shop_id='SHOP-RIOKIDS')
+        self.assertEqual(draft['receipt'], duplicate['receipt'])
+        self.assertNotEqual(draft['trace_id'], duplicate['trace_id'])
+        self.request('draft_reorder', 409, **assessment, shop_id='SHOP-KAWAII')
+        restored = self.request('diagnose_order', order_id='ORD-01')
+        self.assertEqual(restored['cancellation']['reorder_draft']['receipt'], draft['receipt'])
+        self.assertEqual(restored['rules']['observed_state'], info['rules']['observed_state'])
+
     def test_terminal_route_with_bad_eta_has_no_stuck_pin_or_invented_contact(self):
         data = OrderData()
         oid = 'ORD-01'

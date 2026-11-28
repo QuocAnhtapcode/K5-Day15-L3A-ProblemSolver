@@ -64,3 +64,16 @@ B2 xử lý đúng hai câu gián tiếp mà B0 phải hỏi lại, gồm đề 
 | Scope ngôn ngữ | Giữ goal-only, model, prompt và recent-history hiện tại. Phân tích đầy đủ nhiều mục tiêu hoặc đổi ý phức tạp còn DEFERRED_SCOPE. |
 
 Kết luận hiện tại **ITERATE** cho nghiệm thu rộng hơn. Bằng chứng hiện có hỗ trợ demo ORD tổng hợp và so sánh routing. Chất lượng chính thức và tổng quát hóa vẫn cần chấm người và bộ độc lập.
+
+## Tích hợp phần demo đặt lại từ nhánh test
+
+So sánh `test` tại `74cd838` với `main` tại `8f626a2`. Trong phép thử 31 câu rõ đã chọn đơn, chat của test gọi model 31 lần, router của main gọi 0 lần. Nhánh test có luồng xem sản phẩm cùng loại, giao diện gắn sản phẩm và thanh đơn thu gọn. Main có phân luồng theo ngữ cảnh, tracking as-of, assessment có TTL, biên nhận SQLite và hành vi nháp chờ duyệt. Bản tích hợp lấy các cải tiến giao diện và ý tưởng gắn sản phẩm của test trên nền ORD của main.
+
+| Hạng mục | Hành vi sau tích hợp |
+|---|---|
+| Danh mục gợi ý đặt lại | Hai mẫu máy hâm sữa được chiếu từ snapshot Lazada của test, bổ sung vào gợi ý của nháp kiểm tra hủy. Giá là tham khảo. Dữ kiện tồn kho hiện tại, vị trí và ETA cần xác minh. [Danh mục](../data/ord-replacement-catalog.json) |
+| Gắn sản phẩm trong chat | Chỉ chọn từ gợi ý của đơn đang chọn và assessment hợp lệ. Tag giữ trong phiên. Câu hỏi sản phẩm dùng tên, điểm bán và giá từ danh mục với 0 lượt model. Câu hỏi vị trí kiện vẫn đi luồng tracking. |
+| Nháp hỏi đặt lại | Trạng thái và biên nhận được khôi phục khi chọn lại đơn trong cùng phiên. Cùng lựa chọn dùng lại biên nhận. Lựa chọn khác gặp xung đột nếu đã có nháp. |
+| Giao diện | Thu gọn danh sách đơn, hiển thị sản phẩm đang hỏi và nút bỏ gắn. Bản đồ hiển thị ghim cho điểm bán có tọa độ trong seed. |
+
+Đối chiếu bằng 55 unit/integration tests, build/lint frontend và replay 28/28 kịch bản ORD qua HTTP local với transport STUB. Replay kiểm định tuyến, facts và tác động nháp. Benchmark Gemini ở các mục trên thuộc những lượt đo đã ghi manifest riêng.

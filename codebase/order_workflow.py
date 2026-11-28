@@ -5,6 +5,7 @@ import re
 import secrets
 import time
 from datetime import datetime
+from pathlib import Path
 
 from .draft_store import DraftConflict, create_draft
 from .order_chat import AI_AGENT, PERSONAL_TEXT, SHIPPER_DIRECT, SHOP_DIRECT, chat_reply
@@ -18,6 +19,7 @@ STATUS_LABELS = {
     "CARRIER_EXCEPTION": "Có ghi nhận ngoại lệ vận chuyển",
 }
 ORDER_ID = re.compile(r"\bORD-\d+\b", re.IGNORECASE)
+REPLACEMENT_CATALOG = Path(__file__).resolve().parents[1] / "data" / "ord-replacement-catalog.json"
 
 
 class OrderError(Exception):
@@ -29,6 +31,7 @@ class OrderError(Exception):
 class OrderWorkspace:
     def __init__(self, data: OrderData, now: str = DEMO_NOW):
         self.data, self.now = data, now
+        self.replacement_catalog = json.loads(REPLACEMENT_CATALOG.read_text(encoding="utf-8"))["products"]
 
     def version(self, order_id: str) -> str:
         snapshot = [self.data.orders[order_id], self.data.rule_orders[order_id], self.now, POLICY_VERSION]
@@ -124,6 +127,18 @@ class OrderWorkspace:
                 matches.append({**shop, "product": product})
         return matches
 
+    def catalog_suggestions(self, order_id: str) -> list[dict]:
+        order = self.data.orders[order_id]
+        product = order["product"]
+        return [
+            {"shop_id": entry["shop_id"], "name": entry["shop_name"], "catalog_reference": True,
+             "source_ref": f"ord-replacement-catalog/{entry['product_id']}",
+             "product": {"name": entry["name"], "price": entry["price_vnd"], "category": product["category"]}}
+            for entry in self.replacement_catalog
+            if entry["in_stock"] is True and entry["shop_id"] != order["shop_id"]
+            and product["name"].casefold().startswith(entry["product_type"])
+        ]
+
     @staticmethod
     def handoff_contact(rules, shop):
         routing = rules["routing_target"]
@@ -147,6 +162,7 @@ class OrderSession:
         self.mode = AI_AGENT
         self.histories = {}
         self.pickups, self.cancellations, self.reorders, self.assessments = {}, {}, {}, {}
+        self.replacement_tags = {}
 
     def list_orders(self):
         items = []
@@ -164,7 +180,14 @@ class OrderSession:
         assessment = secrets.token_urlsafe(18)
         self.assessments[order_id] = (assessment, info["order_version"], time.monotonic() + 900)
         return {**info, "assessment_id": assessment, "chat_mode": self.mode,
-                "cancellation": self.cancellations.get(order_id)}
+                "cancellation": self.cancellation_view(order_id)}
+
+    def cancellation_view(self, order_id):
+        receipt = self.cancellations.get(order_id)
+        if receipt is None:
+            return None
+        return {**receipt, "tagged_shop_id": self.replacement_tags.get(order_id),
+                "reorder_draft": self.reorders.get(order_id)}
 
     def active_order(self, order_id):
         info = self.workspace.diagnosis(order_id)
@@ -209,9 +232,11 @@ class OrderSession:
             raise OrderError(404, "Không tra được đơn trong phạm vi phiên demo này.")
         selection = self.diagnose_order(oid) if oid != self.selected else None
         info = selection or self.active_order(oid)
-        reply = chat_reply(self.mode, text, info, self.histories.get(oid, []))
-        self.remember(oid, "BUYER", text)
-        self.remember(oid, self.mode, reply["text"])
+        tagged_shop = self.replacement_shops(oid).get(self.replacement_tags.get(oid)) if not ids and self.mode == AI_AGENT else None
+        reply = chat_reply(self.mode, text, info, self.histories.get(oid, []), tagged_shop=tagged_shop)
+        if reply["decision"]["route_reason"] != "TAGGED_PRODUCT_FACTS":
+            self.remember(oid, "BUYER", text)
+            self.remember(oid, self.mode, reply["text"])
         return {**reply, "chat_mode": self.mode, "diagnosis": selection}
 
     def remember(self, order_id, role, text):
@@ -235,6 +260,9 @@ class OrderSession:
         alternatives = info["rules"]["alternative_shops"]
         if alternative_shop_id is not None and alternative_shop_id not in {s["shop_id"] for s in alternatives}:
             raise OrderError(409, "Điểm bán đã chọn không còn phù hợp.")
+        existing_shops = {shop["shop_id"] for shop in alternatives}
+        alternatives = alternatives + [shop for shop in self.workspace.catalog_suggestions(order_id)
+                                       if shop["shop_id"] not in existing_shops]
         try:
             result = create_draft(self.actor, order_id, info["order_version"], "CANCEL_REVIEW", {
                 "alternative_shops": alternatives, "reorder_shop_id": alternative_shop_id})
@@ -242,16 +270,32 @@ class OrderSession:
             raise OrderError(409, "Đã có nháp kiểm tra hủy với lựa chọn khác. Hãy kiểm tra nháp đang chờ duyệt.") from None
         self.cancellations[order_id] = result
         self.mode = AI_AGENT
-        return result
+        return self.cancellation_view(order_id)
+
+    def replacement_shops(self, order_id):
+        receipt = self.cancellations.get(order_id)
+        return {shop["shop_id"]: shop for shop in receipt["alternative_shops"]} if receipt else {}
+
+    def tag_replacement(self, order_id, shop_id, assessment_id=None):
+        self.validate_write(order_id, assessment_id)
+        if order_id not in self.cancellations or (shop_id is not None and shop_id not in self.replacement_shops(order_id)):
+            raise OrderError(409, "Hãy chọn sản phẩm trong gợi ý của nháp kiểm tra hủy.")
+        if shop_id is None:
+            self.replacement_tags.pop(order_id, None)
+        else:
+            self.replacement_tags[order_id] = shop_id
+        self.mode = AI_AGENT
+        return {"tagged_shop_id": shop_id, "external_effect": False}
 
     def draft_reorder(self, order_id, shop_id, assessment_id=None):
-        self.validate_write(order_id, assessment_id)
-        request = self.cancellations.get(order_id)
-        shops = {s["shop_id"]: s for s in request["alternative_shops"]} if request else {}
+        info = self.validate_write(order_id, assessment_id)
+        shops = self.replacement_shops(order_id)
         if shop_id not in shops:
             raise OrderError(409, "Hãy chọn điểm bán minh họa hợp lệ sau khi lưu yêu cầu kiểm tra.")
         try:
-            return create_draft(self.actor, order_id, self.workspace.version(order_id), "REORDER_INQUIRY",
-                                {"shop_id": shop_id, "shop_name": shops[shop_id]["name"]})
+            result = create_draft(self.actor, order_id, info["order_version"], "REORDER_INQUIRY",
+                                  {"shop_id": shop_id, "shop_name": shops[shop_id]["name"]})
         except DraftConflict:
             raise OrderError(409, "Đã có nháp hỏi điểm bán khác cho đơn này. Hãy kiểm tra nháp đang chờ duyệt.") from None
+        self.reorders[order_id] = result
+        return result

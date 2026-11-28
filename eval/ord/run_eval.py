@@ -161,7 +161,7 @@ def main():
     from codebase.order_api import OrderServer
     from codebase.order_chat import ROUTER_PROMPT
     from codebase.order_data import DEMO_ORDERS, SEED_PATH, OrderData
-    from codebase.order_workflow import OrderWorkspace
+    from codebase.order_workflow import OrderWorkspace, REPLACEMENT_CATALOG
     if MODEL_PROVIDER not in {"gemini", "ollama"}:
         parser.error("ORD benchmark requires MODEL_PROVIDER=gemini or ollama; no fake/provider fallback")
 
@@ -206,6 +206,7 @@ def main():
                 "source_canonical_lf_sha256": {name: sha256_lf(root / name) for name in sources},
                 "prompt_sha256": hashlib.sha256(ROUTER_PROMPT.encode("utf-8")).hexdigest(),
                 "dataset_sha256": sha256(SEED_PATH), "cases_sha256": hashlib.sha256(snapshot).hexdigest(),
+                "replacement_catalog_sha256": sha256(REPLACEMENT_CATALOG),
                 "base_cases_sha256": hashlib.sha256(cases_bytes).hexdigest(),
                 "expectations_override_sha256": sha256(expectations) if args.suite == "latency" else None,
                 "dataset_canonical_lf_sha256": sha256_lf(SEED_PATH),

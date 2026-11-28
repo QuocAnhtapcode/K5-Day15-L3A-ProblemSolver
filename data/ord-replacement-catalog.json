@@ -1,0 +1,23 @@
+{
+  "source_revision": "74cd83837dc5088ee5a8783eae21740b8c84721f",
+  "products": [
+    {
+      "product_id": "i13520214654",
+      "shop_id": "SHOP-KAWAII",
+      "shop_name": "KawaiiBaby Store",
+      "product_type": "máy hâm sữa",
+      "name": "Máy hâm sữa, tiệt trùng bình sữa điện đôi Real Bubee kèm quà tặng - GS KB",
+      "price_vnd": 145000,
+      "in_stock": true
+    },
+    {
+      "product_id": "i2197544917",
+      "shop_id": "SHOP-RIOKIDS",
+      "shop_name": "RioKids22",
+      "product_type": "máy hâm sữa",
+      "name": "Máy Hâm Sữa Tiệt Trùng Điện Tử 2 Bình Fatz Baby Duo 6 - FB3090CY",
+      "price_vnd": 630000,
+      "in_stock": true
+    }
+  ]
+}

@@ -3,7 +3,8 @@ export type Coordinates = [number, number]
 type Cause = 'ON_TRACK' | 'SHOP_DELAY_HANDOVER' | 'TRANSIT_HUB_STUCK' | 'LOCAL_HUB_BACKLOG' | 'OUT_FOR_DELIVERY' | 'CARRIER_EXCEPTION' | 'UNKNOWN' | 'TERMINAL'
 
 export type Product = { name: string; price: number; category: string }
-export type Shop = { shop_id: string; name: string; address: string; lat: number; lng: number; rating: number; distance_km: number; product: Product }
+export type Shop = { shop_id: string; name: string; address?: string; lat?: number; lng?: number; rating?: number;
+  distance_km?: number; catalog_reference?: boolean; product: Product }
 export type OrderListItem = {
   order_id: string; product: Product; shop_name: string; status_label: string; root_cause: Cause;
   delay_count: number | null; stuck_days: number | null; instant_cancel_eligible: boolean; cancelled: boolean;
@@ -19,9 +20,11 @@ type Rules = {
   data_quality_flags: string[]; matched_rule_ids: string[]; policy_version: string;
 }
 type Contact = { name: string; label: string; kind: 'shop' | 'hub' | 'shipper'; mode: ChatMode; phone: string | null }
+type ReorderDraft = { status: 'PENDING_REVIEW'; receipt: string; shop_id: string; shop_name: string; external_effect: false }
 export type Cancellation = {
   status: 'PENDING_REVIEW'; receipt: string; external_effect: false; simulated: true;
   alternative_shops: Shop[]; reorder_shop_id: string | null;
+  tagged_shop_id?: string | null; reorder_draft?: ReorderDraft | null;
 }
 export type Diagnosis = {
   order_id: string; assessment_id: string; order_version: string; product: Product; shop_name: string; status_label: string; summary: string; last_scan_at: string | null;
@@ -67,5 +70,7 @@ export const orderApi = {
   cancel: (order_id: string, alternative_shop_id: string | null, assessment_id: string) => api<Cancellation>('execute_instant_cancel', {
     order_id, alternative_shop_id, assessment_id, confirmed: true, reason_code: 'SLA_BREACHED',
   }),
-  reorder: (order_id: string, shop_id: string, assessment_id: string) => api<{ status: 'PENDING_REVIEW'; shop_name: string }>('draft_reorder', { order_id, shop_id, assessment_id }),
+  reorder: (order_id: string, shop_id: string, assessment_id: string) => api<ReorderDraft>('draft_reorder', { order_id, shop_id, assessment_id }),
+  tagReplacement: (order_id: string, shop_id: string | null, assessment_id: string) =>
+    api<{ tagged_shop_id: string | null; external_effect: false }>('tag_replacement', { order_id, shop_id, assessment_id }),
 }
