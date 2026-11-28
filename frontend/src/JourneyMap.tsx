@@ -1,33 +1,38 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LocateFixed, MapPin, Minus, Plus } from 'lucide-react'
 import Map, { Layer, Marker, Popup, Source } from 'react-map-gl/mapbox'
 import type { MapRef } from 'react-map-gl/mapbox'
 import { LngLatBounds } from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
-import demoRoutes from './data/demo-road-routes.json'
 import type { Coordinates, Diagnosis, Pickup, Shop } from './services/orders'
 
 const initialView = { longitude: 105.845, latitude: 21.013, zoom: 13 }
-const roadRoutes: Record<string, { coordinates: number[][]; distance_km: number }> = demoRoutes
 const emptyShops: Shop[] = []
 const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim()
 const mapStyle = import.meta.env.VITE_MAPBOX_STYLE || 'mapbox://styles/mapbox/light-v11'
 const symbols = { completed: '✓', stuck: '!', pending: '•', active_shipper: '🏍', assigned: '•', alternative: '+' }
 
-export default function JourneyMap({ order, pickup, shops = emptyShops, overlay }: {
-  order: Diagnosis | null; pickup?: Pickup; shops?: Shop[]; overlay: boolean;
+export default function JourneyMap({ order, pickup, replacement, shops = emptyShops, overlay }: {
+  order: Diagnosis | null; pickup?: Pickup; replacement?: Shop; shops?: Shop[]; overlay: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<MapRef>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [mapError, setMapError] = useState(false)
-  const road = order ? roadRoutes[pickup ? `${order.order_id}-pickup` : order.order_id] : undefined
-  const locations = order?.route_points ?? []
+  const locations = useMemo(() => {
+    const points = order?.route_points ?? []
+    if (!replacement) return points
+    const destination = points.at(-1)
+    return [{ lat: replacement.lat, lng: replacement.lng, status: 'alternative' as const, label: replacement.name },
+      ...(destination ? [destination] : [])]
+  }, [order, replacement])
+  const route = useMemo(() => pickup ? [pickup.buyer_coords, pickup.hub_coords]
+    : locations.map((point): Coordinates => [point.lat, point.lng]), [pickup, locations])
   const pins = [
     ...locations.map((point, index) => ({
-      id: `${order?.order_id}-${index}`, lat: point.lat, lng: point.lng, kind: point.status, label: point.label,
+      id: `${order?.order_id}-${replacement?.shop_id ?? 'original'}-${index}`, lat: point.lat, lng: point.lng, kind: point.status, label: point.label,
       caption: point.status === 'stuck' ? `Kẹt ${order?.rules.stuck_days.toLocaleString('vi-VN')} ngày`
-        : point.status === 'active_shipper' ? 'Bưu tá đang giao' : undefined,
+        : point.status === 'active_shipper' ? 'Bưu tá đang giao' : point.status === 'alternative' ? point.label : undefined,
     })),
     ...shops.map(shop => ({
       id: shop.shop_id, lat: shop.lat, lng: shop.lng, kind: 'alternative' as const,
@@ -40,10 +45,7 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
     const view = map.current
     if (!view || !container.current?.clientWidth) return
     const bounds = new LngLatBounds()
-    const waypoints: number[][] = pickup ? [pickup.buyer_coords, pickup.hub_coords]
-      : (order?.route_points ?? []).map(point => [point.lat, point.lng])
-    for (const [lat, lng] of waypoints) bounds.extend([lng, lat])
-    for (const [lat, lng] of road?.coordinates ?? []) bounds.extend([lng, lat])
+    for (const [lat, lng] of route) bounds.extend([lng, lat])
     if (!pickup) for (const shop of shops) bounds.extend([shop.lng, shop.lat])
     if (bounds.isEmpty()) {
       view.jumpTo({ center: [initialView.longitude, initialView.latitude], zoom: initialView.zoom })
@@ -52,7 +54,7 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
     const card = overlay ? container.current.closest('.map-stage')?.querySelector<HTMLElement>('.map-overlay') : null
     view.fitBounds(bounds, { padding: { top: 70, left: 34, right: 50, bottom: (card?.offsetHeight ?? 0) + 29 },
       maxZoom: 16, duration: animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 420 : 0 })
-  }, [order, pickup, shops, overlay, road])
+  }, [route, pickup, shops, overlay])
 
   useEffect(() => {
     const element = container.current
@@ -75,8 +77,8 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
         onError={() => { if (!map.current?.isStyleLoaded()) setMapError(true) }}
         onClick={() => setSelected(null)}
         style={{ width: '100%', height: '100%' }}>
-        {road && <Source id="journey-route" type="geojson" data={{ type: 'LineString',
-          coordinates: road.coordinates.map(([lat, lng]): Coordinates => [lng, lat]) }}>
+        {route.length > 1 && <Source id="journey-route" type="geojson" data={{ type: 'LineString',
+          coordinates: route.map(([lat, lng]): Coordinates => [lng, lat]) }}>
           <Layer id="journey-glow" type="line" layout={{ 'line-cap': 'round', 'line-join': 'round' }}
             paint={{ 'line-color': '#57a1ff', 'line-width': 16, 'line-opacity': .48, 'line-blur': 5 }} />
           <Layer id="journey-line" type="line" layout={{ 'line-cap': 'round', 'line-join': 'round' }}
@@ -102,9 +104,5 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
       <button type="button" aria-label="Định vị hành trình" title="Định vị hành trình" onClick={() => recenter(true)}><LocateFixed size={17} /></button>
     </div>}
     {mapError && <p className="map-offline" role="status">Chưa tải được Mapbox. Kiểm tra token và kết nối.</p>}
-    {order && road && <div className="map-region route-info" role="status">
-      <strong>{pickup ? 'Tuyến đi bộ gợi ý' : 'Tuyến giao gợi ý'}</strong> · {road.distance_km.toLocaleString('vi-VN')} km
-      <div><a href="https://routing.openstreetmap.de/about.html">OSRM / FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap">Báo lỗi bản đồ</a></div>
-    </div>}
   </div>
 }

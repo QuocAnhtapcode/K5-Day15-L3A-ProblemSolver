@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 
 from .order_chat import AI_AGENT, PERSONAL_TEXT, SHIPPER_DIRECT, SHOP_DIRECT, chat_reply
 from .order_data import DEMO_NOW, DEMO_ORDERS, OrderData
-from .rule_engine import TIME_FORMAT, latest_tracking_log
+from .rule_engine import TIME_FORMAT, haversine_km, latest_tracking_log
 
 
 STATUS_LABELS = {
@@ -72,6 +72,10 @@ class OrderWorkspace:
         }
 
     def alternative_products(self, order: dict, shops: list[dict]) -> list[dict]:
+        if self.data.products:
+            catalog = self.data.replacement_products(order["order_id"], fast_only=True)
+            return [self.catalog_suggestion(shop, catalog[shop["shop_id"]], order["product"]["category"],
+                                            shop["distance_km"], fast_delivery=True) for shop in shops]
         matches = []
         for shop in shops:
             product = next((item["product"] for item in self.data.orders.values()
@@ -82,6 +86,24 @@ class OrderWorkspace:
                 matches.append({**{key: shop[key] for key in fields},
                                 "product": {key: product[key] for key in ("name", "price", "category")}})
         return matches
+
+    @staticmethod
+    def catalog_suggestion(shop: dict, product: dict, category: str, distance: float, *, fast_delivery: bool) -> dict:
+        return {**{key: shop[key] for key in ("shop_id", "name", "address", "lat", "lng", "rating")},
+                "distance_km": round(distance, 2), "fast_delivery_2h": fast_delivery,
+                "product": {"name": product["name"], "price": product["price_vnd"], "category": category}}
+
+    def reorder_suggestions(self, order_id: str) -> list[dict]:
+        order = self.data.orders[order_id]
+        buyer = self.data.locations[order["buyer_location_id"]]
+        candidates = []
+        for shop_id, product in self.data.replacement_products(order_id).items():
+            shop = self.data.shops[shop_id]
+            distance = haversine_km(buyer["lat"], buyer["lng"], shop["lat"], shop["lng"])
+            candidates.append((distance, shop, product))
+        candidates.sort(key=lambda entry: entry[0])
+        return [self.catalog_suggestion(shop, product, order["product"]["category"], distance, fast_delivery=False)
+                for distance, shop, product in candidates[:2]]
 
     @staticmethod
     def handoff_contact(rules: dict, shop: dict, location: dict, shipper: dict | None) -> dict | None:
@@ -124,7 +146,6 @@ class OrderSession:
         self.histories: dict[str, list[dict]] = {}
         self.pickups: dict[str, dict] = {}
         self.cancellations: dict[str, dict] = {}
-        self.reorders: dict[str, dict] = {}
 
     def list_orders(self) -> dict:
         items = []
@@ -184,12 +205,19 @@ class OrderSession:
             if self.selected != order_id:
                 selection = {**self.workspace.diagnosis(order_id), "chat_mode": AI_AGENT,
                              "cancellation": self.cancellations.get(order_id)}
-        if order_id in self.cancellations:
-            self.selected = order_id
-            return {"chat_mode": self.mode, "text": "Đơn này đã hủy trong phiên mô phỏng.",
-                    "source": "system", "diagnosis": selection}
-        info = selection if selection else self.active_order(order_id)
-        reply = chat_reply(self.mode, text, info, self.histories.get(order_id, []))
+        cancellation = self.cancellations.get(order_id)
+        if cancellation:
+            tagged_shop = next((shop for shop in cancellation["alternative_shops"]
+                                if shop["shop_id"] == cancellation.get("tagged_shop_id")), None)
+            if tagged_shop is None:
+                self.selected = order_id
+                return {"chat_mode": self.mode, "text": "Đơn đã hủy. Bạn có thể gắn một sản phẩm gợi ý để hỏi thêm.",
+                        "source": "system", "diagnosis": selection}
+            info = selection or self.workspace.diagnosis(order_id)
+            reply = chat_reply(AI_AGENT, text, info, self.histories.get(order_id, []), tagged_shop=tagged_shop)
+        else:
+            info = selection or self.active_order(order_id)
+            reply = chat_reply(self.mode, text, info, self.histories.get(order_id, []))
         self.selected = order_id
         self.remember(order_id, "BUYER", text)
         self.remember(order_id, self.mode, reply["text"])
@@ -242,6 +270,8 @@ class OrderSession:
         alternatives = info["rules"]["alternative_shops"]
         if alternative_shop_id is not None and alternative_shop_id not in {shop["shop_id"] for shop in alternatives}:
             raise OrderError(409, "Shop thay thế đã chọn không còn trong danh sách phù hợp.")
+        if not alternatives:
+            alternatives = self.workspace.reorder_suggestions(order_id)
         result = {"order_id": order_id, "status": "CANCELLED_BY_SLA", "refund_amount": info["product"]["price"],
                   "refund_minutes": REFUND_MINUTES, "simulated": True, "alternative_shops": alternatives,
                   "reorder_shop_id": alternative_shop_id}
@@ -249,11 +279,32 @@ class OrderSession:
         self.mode = AI_AGENT
         return result
 
-    def draft_reorder(self, order_id: str, shop_id: str) -> dict:
+    def replacement_choice(self, order_id: str, shop_id: str) -> tuple[dict, dict]:
         cancellation = self.cancellations.get(order_id)
-        valid_shops = {shop["shop_id"]: shop for shop in cancellation["alternative_shops"]} if cancellation else {}
-        if self.selected != order_id or shop_id not in valid_shops:
+        if self.selected != order_id or cancellation is None:
             raise OrderError(409, "Hãy xác nhận hủy đơn mô phỏng và chọn Shop thay thế có sẵn.")
-        if order_id not in self.reorders:
-            self.reorders[order_id] = {"status": "PENDING_REVIEW", "shop_name": valid_shops[shop_id]["name"]}
-        return self.reorders[order_id]
+        shop = next((item for item in cancellation["alternative_shops"] if item["shop_id"] == shop_id), None)
+        if shop is None:
+            raise OrderError(409, "Sản phẩm này không còn trong danh sách gợi ý của đơn.")
+        return cancellation, shop
+
+    def tag_replacement(self, order_id: str, shop_id: str) -> dict:
+        cancellation, _ = self.replacement_choice(order_id, shop_id)
+        cancellation["tagged_shop_id"] = shop_id
+        return cancellation
+
+    def draft_reorder(self, order_id: str, shop_id: str) -> dict:
+        cancellation, shop = self.replacement_choice(order_id, shop_id)
+        if "reorder_draft" not in cancellation:
+            cancellation["reorder_draft"] = {"status": "PENDING_REVIEW", "shop_id": shop_id,
+                                              "shop_name": shop["name"]}
+        cancellation["tagged_shop_id"] = cancellation["reorder_draft"]["shop_id"]
+        return cancellation["reorder_draft"]
+
+    def reset_demo_order(self, order_id: str) -> dict:
+        if self.selected != order_id:
+            raise OrderError(409, "Hãy chọn đơn demo đã hủy để thử lại.")
+        if self.cancellations.pop(order_id, None) is not None:
+            self.histories.pop(order_id, None)
+            self.pickups.pop(order_id, None)
+        return self.diagnose_order(order_id)

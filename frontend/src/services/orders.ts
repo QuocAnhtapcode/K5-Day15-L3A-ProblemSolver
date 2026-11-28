@@ -3,7 +3,8 @@ export type Coordinates = [number, number]
 type Cause = 'ON_TRACK' | 'SHOP_DELAY_HANDOVER' | 'TRANSIT_HUB_STUCK' | 'LOCAL_HUB_BACKLOG' | 'OUT_FOR_DELIVERY'
 
 export type Product = { name: string; price: number; category: string }
-export type Shop = { shop_id: string; name: string; address: string; lat: number; lng: number; rating: number; distance_km: number; product: Product }
+export type Shop = { shop_id: string; name: string; address: string; lat: number; lng: number; rating: number; distance_km: number;
+  fast_delivery_2h?: boolean; product: Product }
 export type OrderListItem = {
   order_id: string; product: Product; shop_name: string; status_label: string; root_cause: Cause;
   delay_count: number; stuck_days: number; instant_cancel_eligible: boolean; cancelled: boolean;
@@ -18,9 +19,12 @@ type Rules = {
   instant_cancel_eligible: boolean; alternative_shops: Shop[];
 }
 type Contact = { name: string; label: string; kind: 'shop' | 'hub' | 'shipper'; mode: ChatMode; phone: string | null }
+type ReorderDraft = { status: 'PENDING_REVIEW'; shop_id: string; shop_name: string }
 export type Cancellation = {
   status: 'CANCELLED_BY_SLA'; refund_amount: number; refund_minutes: number; simulated: true;
   alternative_shops: Shop[]; reorder_shop_id: string | null;
+  tagged_shop_id?: string;
+  reorder_draft?: ReorderDraft;
 }
 export type Diagnosis = {
   order_id: string; product: Product; shop_name: string; status_label: string; summary: string; last_scan_at: string;
@@ -61,5 +65,7 @@ export const orderApi = {
   cancel: (order_id: string, alternative_shop_id: string | null) => api<Cancellation>('execute_instant_cancel', {
     order_id, alternative_shop_id, confirmed: true, reason_code: 'SLA_BREACHED',
   }),
-  reorder: (order_id: string, shop_id: string) => api<{ status: 'PENDING_REVIEW'; shop_name: string }>('draft_reorder', { order_id, shop_id }),
+  reorder: (order_id: string, shop_id: string) => api<ReorderDraft>('draft_reorder', { order_id, shop_id }),
+  tagReplacement: (order_id: string, shop_id: string) => api<Cancellation>('tag_replacement', { order_id, shop_id }),
+  resetDemoOrder: (order_id: string) => api<Diagnosis>('reset_demo_order', { order_id }),
 }

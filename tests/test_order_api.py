@@ -8,9 +8,9 @@ from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 from codebase import ai
-from codebase.order_api import OrderServer
+from codebase.order_api import DEMO_SEED, OrderServer
 from codebase.order_data import OrderData
-from codebase.order_workflow import OrderWorkspace
+from codebase.order_workflow import OrderSession, OrderWorkspace
 
 
 class OrderApiTests(unittest.TestCase):
@@ -102,3 +102,54 @@ class OrderApiTests(unittest.TestCase):
         self.assertIn("ORD-01", reply["text"])
         self.assertEqual(reply["source"], "system")
         model.assert_not_called()
+
+    def test_tagged_replacement_chat_and_reset_allow_replaying_a_cancellation(self):
+        order_id = "ORD-01"
+        self.request("diagnose_order", order_id=order_id)
+        confirm = {"order_id": order_id, "confirmed": True, "reason_code": "SLA_BREACHED"}
+        receipt = self.request("execute_instant_cancel", **confirm)
+        shop = receipt["alternative_shops"][0]
+        self.request("tag_replacement", 409, order_id=order_id, shop_id="unknown")
+        tagged = self.request("tag_replacement", order_id=order_id, shop_id=shop["shop_id"])
+        self.assertEqual(tagged["tagged_shop_id"], shop["shop_id"])
+        self.assertNotIn("reorder_draft", tagged)
+
+        with patch("codebase.order_chat.call_model", return_value={"text": '{"text":"Giá theo danh mục.","show_alternatives":true}'}) as model:
+            reply = self.request("chat", text="Sản phẩm đang gắn có giá bao nhiêu?")
+        context = json.loads(model.call_args.args[1])
+        self.assertEqual(context["tagged_product"]["name"], shop["product"]["name"])
+        self.assertFalse(context["rules"]["instant_cancel_eligible"])
+        self.assertFalse(reply["show_alternatives"])
+
+        self.request("draft_reorder", order_id=order_id, shop_id=shop["shop_id"])
+        restored = self.request("reset_demo_order", order_id=order_id)
+        self.assertIsNone(restored["cancellation"])
+        self.assertEqual(self.request("reset_demo_order", order_id=order_id), restored)
+        self.assertFalse(self.request("orders")["orders"][0]["cancelled"])
+        replay = self.request("execute_instant_cancel", **confirm)
+        self.assertEqual(replay["alternative_shops"], receipt["alternative_shops"])
+        self.assertNotIn("reorder_draft", replay)
+        self.assertNotIn("tagged_shop_id", replay)
+
+    def test_lazada_cancellation_suggests_similar_in_stock_products_without_a_fast_delivery_claim(self):
+        data = OrderData(DEMO_SEED)
+        session = OrderSession(OrderWorkspace(data))
+        order_id = "ORD-01"
+        diagnosis = session.diagnose_order(order_id)
+        self.assertEqual(diagnosis["rules"]["alternative_shops"], [])
+
+        receipt = session.execute_instant_cancel(order_id, True, "SLA_BREACHED", None)
+        suggestions = receipt["alternative_shops"]
+        self.assertEqual(len(suggestions), 2)
+        for shop in suggestions:
+            product = next(product for product in data.products if product["shop_id"] == shop["shop_id"]
+                           and product["name"] == shop["product"]["name"])
+            self.assertNotEqual(shop["shop_id"], data.orders[order_id]["shop_id"])
+            self.assertEqual(product["product_type"], data.orders[order_id]["product"]["product_type"])
+            self.assertTrue(product["in_stock"])
+            self.assertFalse(shop["fast_delivery_2h"])
+        self.assertEqual(session.diagnose_order(order_id)["cancellation"], receipt)
+        draft = session.draft_reorder(order_id, suggestions[0]["shop_id"])
+        self.assertEqual(draft["status"], "PENDING_REVIEW")
+        self.assertEqual(draft["shop_id"], suggestions[0]["shop_id"])
+        self.assertEqual(session.diagnose_order(order_id)["cancellation"]["reorder_draft"], draft)

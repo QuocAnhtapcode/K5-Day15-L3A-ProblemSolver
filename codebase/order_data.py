@@ -31,6 +31,7 @@ class OrderData:
         seed = json.loads(path.read_text(encoding="utf-8-sig"))
         self.orders = {order["order_id"]: order for order in seed["orders"]}
         self.shops = {shop["shop_id"]: shop for shop in seed["shops"]}
+        self.products = seed.get("products", [])
         self.locations = {location["location_id"]: location for location in seed["locations"]}
         self.shippers = {shipper["shipper_id"]: shipper for shipper in seed["shippers"]}
         etas = defaultdict(list)
@@ -63,6 +64,24 @@ class OrderData:
             for order_id, order in self.orders.items()
         }
 
+    def replacement_products(self, order_id: str, *, fast_only: bool = False) -> dict:
+        order = self.orders[order_id]
+        product_type = order["product"].get("product_type")
+        matches = {}
+        if not product_type:
+            return matches
+        for product in self.products:
+            shop_id = product["shop_id"]
+            if (shop_id == order["shop_id"] or shop_id not in self.shops
+                    or product["product_type"] != product_type or product["in_stock"] is not True
+                    or (fast_only and product.get("fast_delivery_2h") is not True)):
+                continue
+            matches.setdefault(shop_id, product)
+        return matches
+
     def evaluate(self, order_id: str, now: str = DEMO_NOW) -> dict:
         buyer = self.locations[self.orders[order_id]["buyer_location_id"]]
-        return evaluate_order_rules(self.rule_orders[order_id], list(self.shops.values()), (buyer["lat"], buyer["lng"]), now)
+        shops = self.shops.values()
+        if self.products:
+            shops = [self.shops[shop_id] for shop_id in self.replacement_products(order_id, fast_only=True)]
+        return evaluate_order_rules(self.rule_orders[order_id], list(shops), (buyer["lat"], buyer["lng"]), now)

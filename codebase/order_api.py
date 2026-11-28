@@ -7,6 +7,7 @@ import sys
 import threading
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urlsplit
 
@@ -15,6 +16,7 @@ from .order_workflow import OrderError, OrderSession, OrderWorkspace
 
 
 COOKIE = "parcelly_demo"
+DEMO_SEED = Path(__file__).resolve().parents[1] / "data" / "database_ps_lazada.json"
 POST_ROUTES = {
     "/api/diagnose_order": ("diagnose_order", ("order_id",)),
     "/api/initiate_handoff": ("initiate_handoff", ("order_id", "target_type")),
@@ -23,6 +25,8 @@ POST_ROUTES = {
     "/api/generate_hub_pickup": ("generate_hub_pickup", ("order_id", "hub_id")),
     "/api/execute_instant_cancel": ("execute_instant_cancel", ("order_id", "confirmed", "reason_code", "alternative_shop_id")),
     "/api/draft_reorder": ("draft_reorder", ("order_id", "shop_id")),
+    "/api/tag_replacement": ("tag_replacement", ("order_id", "shop_id")),
+    "/api/reset_demo_order": ("reset_demo_order", ("order_id",)),
 }
 
 
@@ -110,7 +114,7 @@ def main():
     parser = argparse.ArgumentParser(description="API trợ lý đơn hàng mô phỏng")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    with OrderServer(args.port, OrderWorkspace(OrderData())) as server:
+    with OrderServer(args.port, OrderWorkspace(OrderData(DEMO_SEED))) as server:
         print(f"Order API: http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

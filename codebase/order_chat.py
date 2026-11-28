@@ -29,7 +29,7 @@ Trả JSON với text và show_alternatives. Đặt show_alternatives=true khi c
 PERSONAL_TEXT = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\w)\+?\d(?:[.\s-]*\d){7,}\b", re.IGNORECASE)
 
 
-def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> dict:
+def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict], *, tagged_shop: dict | None = None) -> dict:
     rules = diagnosis["rules"]
     safe_rules = {**rules, "alternative_shops": [
         {field: shop[field] for field in ("shop_id", "name", "distance_km", "product")} for shop in rules["alternative_shops"]
@@ -40,7 +40,22 @@ def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> di
         "rules": safe_rules,
         "contact": diagnosis["handoff"]["name"] if diagnosis["handoff"] else None,
     }
-    result = call_model(f"{ROLE_PROMPTS[mode]}\n{RULE_PROMPT}", json.dumps(context, ensure_ascii=False), json_reply=True)
+    prompt = f"{ROLE_PROMPTS[mode]}\n{RULE_PROMPT}"
+    if tagged_shop:
+        context.update(
+            order={"id": diagnosis["order_id"], "status": "Đã hủy mô phỏng sau khi người mua bấm xác nhận"},
+            tagged_product={**tagged_shop["product"], "shop": tagged_shop["name"],
+                            "distance_km": tagged_shop["distance_km"],
+                            "delivery_note": "Thời gian giao chưa xác nhận" if tagged_shop.get("fast_delivery_2h") is False
+                            else "Dự kiến giao trong 2 giờ theo dữ liệu demo"},
+            rules={"instant_cancel_eligible": False, "hub_pickup_eligible": False, "alternative_shops": []},
+            contact=None,
+        )
+        prompt += ("\nTrả lời đúng câu hỏi về sản phẩm được gắn (tagged_product). Giá là VND theo danh mục demo. "
+                   "Chỉ dùng delivery_note khi được hỏi về giao hàng, không suy diễn thêm. "
+                   "Chỉ nhắc đơn gốc nếu khách hỏi. Đơn gốc do người mua xác nhận hủy trong demo. "
+                   "Không tuyên bố đã đặt sản phẩm. Đặt show_alternatives=false để giữ người dùng trong chat.")
+    result = call_model(prompt, json.dumps(context, ensure_ascii=False), json_reply=True)
     try:
         parsed = json.loads(result["text"])
     except (TypeError, ValueError):
@@ -49,5 +64,5 @@ def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> di
         reply = parsed["text"]
         if isinstance(reply, str) and 0 < len(reply.strip()) <= 2000:
             return {"text": reply.strip(), "source": "model",
-                    "show_alternatives": parsed.get("show_alternatives") is True and bool(safe_rules["alternative_shops"])}
+                    "show_alternatives": parsed.get("show_alternatives") is True and bool(context["rules"]["alternative_shops"])}
     return {"text": "Chưa đọc được phản hồi của Agent. Bạn có thể gửi lại câu hỏi.", "source": "fallback"}
