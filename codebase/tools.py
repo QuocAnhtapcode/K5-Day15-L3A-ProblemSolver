@@ -6,7 +6,10 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
-from tracing import tool
+if __package__:
+    from .tracing import tool
+else:
+    from tracing import tool
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"

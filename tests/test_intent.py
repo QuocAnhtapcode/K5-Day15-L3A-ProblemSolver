@@ -1,0 +1,51 @@
+import unittest
+from unittest.mock import patch
+from codebase.intent import classify
+from codebase.order_chat import chat_reply
+from codebase.order_data import OrderData
+from codebase.order_workflow import OrderWorkspace
+from codebase import tracing
+from codebase.variants import evaluate_variant
+
+class IntentTests(unittest.TestCase):
+    def test_word_boundaries_do_not_treat_chuyen_as_huy(self):
+        self.assertEqual(classify('Nhờ vận chuyển giao lại giúp tôi')['goal'],'REDELIVERY')
+        self.assertNotEqual(classify('Chuyển thông tin tình trạng')['goal'],'CANCEL')
+    def test_negated_action_preserves_status_goal(self):
+        for message,negated in [('Không cần voucher, chỉ hỏi bao giờ giao','COMPENSATION'),
+               ('Toi ko muon huy, chi hoi trang thai','CANCEL'),('Đừng giao lại, tôi chỉ hỏi lần cập nhật','REDELIVERY')]:
+            with self.subTest(message=message):
+                parsed=classify(message)
+                self.assertEqual(parsed['goal'],'STATUS');self.assertIn(negated,parsed['negated'])
+    def test_human_request_and_negated_human_are_distinct(self):
+        self.assertTrue(classify('Tôi muốn gặp nhân viên')['human'])
+        self.assertFalse(classify('Tôi không muốn gặp nhân viên, chỉ hỏi bao giờ giao')['human'])
+        self.assertTrue(classify('Không muốn nói chuyện với chatbot nữa')['human'])
+        self.assertTrue(classify('Đã giao nhưng tôi chưa nhận')['human'])
+    def test_b0_is_isolated_from_model(self):
+        with patch('codebase.variants.call_model',side_effect=AssertionError('B0 may not call a model')),\
+             patch('codebase.agent.call_model',side_effect=AssertionError('B0 may not call a model')):
+            result=evaluate_variant('B0','DEMO-1001 khi nào giao?')
+        self.assertEqual(result['decision']['final_action'],'EXPLAIN')
+    def test_provider_failure_is_visible_without_write(self):
+        info=OrderWorkspace(OrderData()).diagnosis('ORD-01')
+        from codebase.ai import ModelError
+        with patch('codebase.order_chat.call_model',side_effect=ModelError('TEST_PROVIDER_ERROR: unavailable')):
+            reply=chat_reply('AI_AGENT','Tôi đi xa mất rồi, nên tính sao đây?',info,[])
+        self.assertEqual(reply['source'],'fallback')
+        self.assertEqual(reply['decision']['write_status'],'NO_WRITE');self.assertIsNone(reply['decision']['tokens_in'])
+    def test_rule_trace_has_no_exact_buyer_coordinate(self):
+        data=OrderData();buyer=data.locations[data.orders['ORD-01']['buyer_location_id']]
+        tracing.begin('privacy-test');data.evaluate('ORD-01');summary,events=tracing.end()
+        self.assertGreater(summary['tool_calls'],0)
+        self.assertNotIn(str(buyer['lat']),str(events));self.assertNotIn(str(buyer['lng']),str(events))
+
+    def test_conflicting_model_goal_is_not_accepted(self):
+        info=OrderWorkspace(OrderData()).diagnosis('ORD-01')
+        with patch('codebase.order_chat.call_model',return_value={'text':'{"goal":"CANCEL"}',
+                    'model':'mock','tokens_in':10,'tokens_out':6}):
+            reply=chat_reply('AI_AGENT','Bao giờ giao, nhưng không biết phải hỏi ai?',info,[])
+        self.assertEqual(reply['source'],'fallback')
+        self.assertEqual(reply['decision']['guardrail_verdict'],'BLOCK_MODEL_PROPOSAL')
+
+if __name__=='__main__':unittest.main()

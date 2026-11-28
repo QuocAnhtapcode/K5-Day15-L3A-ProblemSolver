@@ -1,0 +1,8 @@
+{
+  "version": "delay-demo-v1",
+  "clock": "2026-11-27T10:00:00+07:00",
+  "stale_hours": 48,
+  "stuck_hours": 72,
+  "review_limit_vnd": 30000,
+  "bands": [[120, 50000], [72, 30000], [24, 15000]]
+}

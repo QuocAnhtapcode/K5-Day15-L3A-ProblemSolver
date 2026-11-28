@@ -3,9 +3,14 @@ import json
 import re
 from datetime import datetime
 
-from ai import call_model
-from tools import calculate_facts, lookup_order, save_draft
-from tracing import note
+if __package__:
+    from .ai import call_model
+    from .tools import calculate_facts, lookup_order, save_draft
+    from .tracing import note
+else:
+    from ai import call_model
+    from tools import calculate_facts, lookup_order, save_draft
+    from tracing import note
 
 ORDER = re.compile(r"\bDEMO-\d{4}\b", re.IGNORECASE)
 SENSITIVE = re.compile(r"[\w.+-]+@[\w.-]+\.[\w-]+|(?:\+?\d[ .-]?){8,}\d")

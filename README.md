@@ -4,22 +4,49 @@ Bản chạy thử Track D của nhóm L3A. Người mua hỏi về một đơn 
 
 ## Chạy trên máy
 
-Cần Python ≥3.10. Model thật chạy bằng Ollama local với `qwen2.5:3b`, không cần API key.
+Cần Python ≥3.10 và Node.js phù hợp Vite. Cấu hình mặc định mới dùng Gemini có Free Tier; chưa bật billing và không có fallback trả phí.
 
 ```powershell
-ollama pull qwen2.5:3b
+# Chỉ copy nếu chưa có .env; giữ key ở file local, không đưa lên Git.
 Copy-Item .env.example .env
+# Điền GEMINI_API_KEY trong .env bằng key từ project Free Tier.
 python run.py
 ```
 
-Mở Ollama trước nếu server local chưa chạy. Nếu đã có `.env`, chỉ kiểm hai giá trị `MODEL_PROVIDER=ollama` và `MODEL_NAME=qwen2.5:3b`. Đóng CLI bằng Enter trên hai dòng trống.
+Nếu `.env` đã được cấu hình, bỏ bước copy. Môi trường shell có ưu tiên cao hơn `.env`; sau thay đổi cần khởi động lại API. Muốn dùng local hoàn toàn: cài Ollama, `ollama pull qwen2.5:3b`, đổi provider/model tương ứng. Hướng dẫn: [Gemini miễn phí](docs/gemini-free.md).
 
-- **Cùng một đơn, hai nhu cầu:** “DEMO-1001 khi nào giao?” rồi “DEMO-1001 cho mình làm nháp bồi thường vì trễ”. Reply in tên model, số lần gọi và token thực tế.
-- **Ca khó:** “App báo đã giao DEMO-1004 mà mình chưa nhận”. Hướng bắt buộc sang nhân viên xem xét. Nháp chờ duyệt, chưa có người nhận ca.
-- **Thiếu ETA:** “DEMO-1002 lưu kho nhiều ngày rồi, kiểm tra hộ mình”. Chỉ hiện lần ghi nhận cuối và đường xử lý.
-- **Khung CP2:** PowerShell `$env:MODEL_PROVIDER='fake'`, chạy `python run.py`. Khôi phục model thật bằng `$env:MODEL_PROVIDER='ollama'`. Trên macOS/Linux thay bằng `MODEL_PROVIDER=fake python run.py`.
+## Demo web · Parcelly
 
-Nháp lưu trong `.demo-state/drafts.sqlite`. Khi chạy lại eval/chi phí có thể đặt `DRAFT_DB` đến một file SQLite trống để biệt lập nháp. Mỗi lượt gọi chỉ nhập câu hỏi và mã đơn giả.
+```powershell
+# Terminal 1
+python -m codebase.order_api
+# Terminal 2, từ gốc repo
+npm ci --prefix frontend
+npm run dev
+```
+
+Mở [http://localhost:5173](http://localhost:5173). AI chỉ phân loại nhu cầu; code dựng nội dung có nguồn. Câu hỏi rõ dùng quy tắc, câu ngữ nghĩa chưa rõ mới gọi Gemini; API lỗi vẫn cho xem dữ kiện và không giả thành AI thành công.
+
+- ORD-01: xem lịch dời, hỏi ETA khác hỏi hủy; xác nhận chỉ lưu nháp `PENDING_REVIEW`, có biên nhận SQLite và chống trùng.
+- ORD-02: lần ghi nhận tại bưu cục, chưa biết hub role. Không suy đoán đang ở đó, không cấp PIN hoặc hứa được tự lấy.
+- ORD-03: có sự kiện đang phát trong snapshot; không có GPS trực tiếp hay bưu tá thật tham gia chat.
+- ORD-04: chưa ghi nhận bàn giao. Hội thoại với Shop là mô phỏng, chưa gửi tin ra ngoài.
+
+Đây là phạm vi showcase tổng hợp bốn đơn synthetic do server cấp, **chưa phải xác thực người mua production**. Dataset ORD giữ clock riêng `27/11/2026 15:30 UTC+7`; benchmark official vẫn dùng DEMO và clock cũ. Bản đồ là vị trí được làm thô từ sự kiện, đường nối minh họa; không phải lộ trình trực tiếp. Điểm bán tham khảo chưa xác minh SKU/tồn kho/thời gian giao.
+
+Dữ liệu runtime loại các nhãn `diagnosis`, `routing_actions`, map projection, PIN và contact cá nhân của seed. [Audit và quyết định](docs/tech/10-implementation-audit.md) · [Frontend](frontend/README.md). `/support` là giao diện mô phỏng cũ, không đại diện runtime hay kết quả mới.
+
+```powershell
+python -m unittest discover -s tests -v
+python run.py check
+npm --prefix frontend run lint
+npm run build:frontend
+python -m eval.supplemental.run_comparison --variants B0 B1 B2
+```
+
+Đối chứng tạo thư mục mới dưới `eval/supplemental/runs`, không thay run-1/2. B2 ở phép đối chứng là runtime official DEMO hiện có; web ORD được kiểm riêng. **Action agreement tự động không phải điểm đạt đủ ba metric**. [Protocol](eval/supplemental/protocol.md) · [Benchmark](benchmark.md).
+
+Ảnh sản phẩm là minh họa đã có trong repo. Không thực hiện hủy, hoàn tiền, cấp voucher hoặc liên hệ hãng/Shop thật.
 
 ## Hồ sơ checkpoint
 
