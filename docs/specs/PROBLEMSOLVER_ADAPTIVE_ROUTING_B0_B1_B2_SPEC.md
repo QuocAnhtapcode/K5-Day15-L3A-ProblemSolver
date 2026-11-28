@@ -8,6 +8,8 @@
 
 ## 0. Chỉ thị bắt buộc cho Codex
 
+Bản hiện thực `balanced-routing-v1` và phạm vi đánh giá đang áp dụng được ghi tại [SPEC cân đối routing](BALANCED_ROUTING_SPEC.md). Các quy mô challenge, held-out và ngưỡng bổ sung bên dưới vẫn là đề xuất.
+
 Đọc `AGENTS.md`, FSD/PRD/Canvas mới nhất, checkpoint locks, `RULE_ENGINE_SPEC.md`, `PROBLEMSOLVER_MASTER_SPEC_V3.md`, `PROBLEMSOLVER_RULE_ENGINE_TOP1_SPEC.md`, `docs/tech/`, `eval/`, `traces/`, `cost/`, `data/`, `codebase/`, `tests/` và `run.py` trước khi sửa. Kiểm tra working tree, nhánh và các thay đổi chưa commit của thành viên khác; không ghi đè. Nếu file không tồn tại, ghi rõ MISSING; không tạo bằng chứng thay thế. Tài liệu này bổ sung routing và explanation, không tự thay đổi các quyết định nghiệp vụ đã duyệt.
 
 - Ưu tiên nguồn sự thật: contract BTC và phạm vi/metric checkpoint đã khóa → policy/FSD được BA phê duyệt → contract kỹ thuật đã thống nhất → các SPEC đề xuất. Nếu xung đột, tạo bảng reconciliation, nêu tác động, người chịu trách nhiệm và trạng thái BLOCKED; không tự chọn luật tài chính thuận tiện.

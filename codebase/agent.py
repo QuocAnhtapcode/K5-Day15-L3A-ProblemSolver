@@ -80,7 +80,7 @@ def format_time(value):
     return datetime.fromisoformat(value).strftime("%d/%m/%Y %H:%M UTC+7")
 
 
-def render(order_id, facts, choice):
+def render(order_id, facts, choice, *, save=True):
     action, label = ACTIONS[choice]
     status = {"IN_TRANSIT": "đang vận chuyển", "DELIVERY_FAILED": "giao chưa thành công",
               "DELIVERED": "hệ thống ghi đã giao", "CANCELLED_RISK": "hệ thống đã hủy"}
@@ -115,10 +115,12 @@ def render(order_id, facts, choice):
     draft = None
     if action == "EXPLAIN":
         lines.append("Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm.")
-    else:
+    elif save:
         draft = save_draft(order_id, action, facts)
         lines.append(f"Bước tiếp theo: gửi bản nháp {draft['receipt']} để người duyệt xem xét. "
                      f"Trạng thái {draft['status']} · chỉ lưu nội bộ.")
+    else:
+        lines.append(f"Bước tiếp theo đề xuất: {label}. Chưa tạo nháp hoặc gửi yêu cầu.")
     return "\n".join(lines), draft
 
 

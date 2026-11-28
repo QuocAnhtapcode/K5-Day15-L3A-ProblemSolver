@@ -1,10 +1,11 @@
 """Adaptive intent routing; models cannot author facts, receipts or business promises."""
 import json
+import os
 import re
 import time
 
 from .ai import ModelError, call_model
-from .intent import GOALS, classify
+from .intent import GOALS, classify, conflicting_actions
 
 AI_AGENT = 'AI_AGENT'
 SHOP_DIRECT = 'SHOP_DIRECT'
@@ -36,13 +37,14 @@ def render_goal(goal, diagnosis):
         return 'Bộ ORD chưa có chính sách quyền lợi được phê duyệt. Tôi không thể tính tiền hay hứa cấp voucher; bạn có thể hỏi CSKH trong ứng dụng. ' + base
     if goal == 'ALTERNATIVES':
         return ('Có điểm bán minh họa cùng tên sản phẩm để tham khảo; chưa xác minh SKU, tồn kho hoặc thời gian giao. '
-                if rules['alternative_shops'] else 'Chưa có điểm bán thay thế đủ dữ kiện trong danh sách demo. ') + base
+                if rules.get('browse_shops', rules['alternative_shops'])
+                else 'Chưa có điểm bán thay thế đủ dữ kiện trong danh sách demo. ') + base
     if goal in {'CARRIER', 'REDELIVERY'}:
         return 'Bạn có thể mở hội thoại mô phỏng để xem hồ sơ. Chưa gửi yêu cầu kiểm tra hay xác nhận giao lại cho bên vận chuyển. ' + base
     if goal == 'OPTIONS':
         return base + ' Bạn có thể xem lịch dự kiến, hỏi về dữ kiện tracking hoặc dùng kênh hỗ trợ trong ứng dụng.'
     if goal == 'UNCLEAR':
-        return 'Bạn muốn xem tiến độ, tìm hiểu lý do trễ hay hỏi phương án hỗ trợ? Tôi chưa tạo yêu cầu nào.'
+        return base + ' Bạn muốn xem tiến độ hay hỏi phương án hỗ trợ? Tôi chưa tạo yêu cầu nào.'
     return base + ' ' + eta
 
 
@@ -61,6 +63,10 @@ def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> di
     else:
         if intent['human']:
             decision.update(route='SAFETY', route_reason='REQUIRED_HANDOFF')
+        elif conflicting_actions(intent):
+            goal = 'UNCLEAR'
+            decision.update(route='SAFETY', route_reason='CONFLICTING_ACTIONS',
+                            guardrail_verdict='CLARIFY_CONFLICTING_ACTIONS')
         elif goal == 'UNCLEAR' or intent['complex']:
             decision.update(route='SEMANTIC', route_reason='AMBIGUOUS_OR_MULTIPLE_GOALS', model_calls=1)
             context = {'message': PERSONAL_TEXT.sub('[đã ẩn]', text)[:1000],
@@ -69,8 +75,12 @@ def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> di
                        'negated_goals': intent['negated']}
             try:
                 result = call_model(ROUTER_PROMPT, json.dumps(context, ensure_ascii=False),
-                                    json_reply=True, response_schema=PROPOSAL_SCHEMA)
+                                    json_reply=True, response_schema=PROPOSAL_SCHEMA,
+                                    max_queue_seconds=float(os.environ.get("WEB_MODEL_MAX_QUEUE_SECONDS", "0.75")),
+                                    request_timeout_seconds=float(os.environ.get("WEB_MODEL_TIMEOUT_SECONDS", "8")))
                 decision.update({k: result[k] for k in ('model', 'tokens_in', 'tokens_out')})
+                decision.update(quota_wait_ms=result.get('quota_wait_ms'),
+                                provider_latency_ms=result.get('provider_latency_ms'))
                 parsed = json.loads(result['text'])
                 if not isinstance(parsed, dict) or set(parsed) != {'goal'} or parsed['goal'] not in GOALS:
                     raise ValueError('INVALID_PROPOSAL')
@@ -83,8 +93,11 @@ def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> di
                 source = 'model'
             except (ModelError, TimeoutError, OSError, NotImplementedError) as error:
                 goal, source = 'UNCLEAR', 'fallback'
-                decision.update(error_category=str(error).split(':')[0], guardrail_verdict='PROVIDER_FALLBACK',
+                category = str(error).split(':')[0]
+                decision.update(error_category=category, guardrail_verdict='PROVIDER_FALLBACK',
                                 tokens_in=None, tokens_out=None)
+                if category == 'MODEL_COOLDOWN':
+                    decision.update(model_calls=0, tokens_in=0, tokens_out=0, quota_wait_ms=0)
             except (ValueError, KeyError, TypeError):
                 goal, source = 'UNCLEAR', 'fallback'
                 decision.update(error_category='INVALID_PROPOSAL', guardrail_verdict='BLOCK_MODEL_PROPOSAL')
@@ -95,5 +108,6 @@ def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> di
     if mode != AI_AGENT:
         reply = 'Trong hội thoại mô phỏng này, chưa có Shop/bưu tá thật tham gia. ' + reply
     decision.update(goal=goal, latency_ms=round((time.perf_counter() - start) * 1000, 2))
-    return {'text': reply, 'source': source, 'show_alternatives': goal == 'ALTERNATIVES' and bool(diagnosis['rules']['alternative_shops']),
+    rules = diagnosis['rules']
+    return {'text': reply, 'source': source, 'show_alternatives': goal == 'ALTERNATIVES' and bool(rules.get('browse_shops', rules['alternative_shops'])),
             'decision': decision}

@@ -165,16 +165,17 @@ def evaluate_order_rules(order: dict, all_shops: list[dict], buyer_coords: tuple
     if status == "OUT_FOR_DELIVERY" or root_cause == "LOCAL_HUB_BACKLOG":  # TODO(OQ-03): Luôn khóa.
         instant_cancel_eligible = False
 
-    alternatives = []
-    if instant_cancel_eligible and root_cause == "SHOP_DELAY_HANDOVER":
-        for shop in all_shops:
-            if (shop["shop_id"] == order["shop_id"] or shop["category"] != order["category"]
-                    or shop.get("fast_delivery_2h") is not True):
-                continue
-            distance = haversine_km(*buyer_coords, shop["lat"], shop["lng"])
-            if distance <= 5.0:
-                alternatives.append((distance, shop))
-        alternatives.sort(key=lambda entry: entry[0])
+    browse_shops = []
+    for shop in all_shops:
+        if (shop["shop_id"] == order["shop_id"] or shop["category"] != order["category"]
+                or shop.get("fast_delivery_2h") is not True):
+            continue
+        distance = haversine_km(*buyer_coords, shop["lat"], shop["lng"])
+        if distance <= 5.0:
+            browse_shops.append((distance, shop))
+    browse_shops.sort(key=lambda entry: (entry[0], entry[1]["shop_id"]))
+    browse_shops = [{**shop, "distance_km": round(distance, 2)} for distance, shop in browse_shops[:2]]
+    alternatives = browse_shops if instant_cancel_eligible and root_cause == "SHOP_DELAY_HANDOVER" else []
 
     # TODO(OQ-07): Chỉ xuất các cờ có trong hợp đồng Rule Engine.
     return {
@@ -188,7 +189,7 @@ def evaluate_order_rules(order: dict, all_shops: list[dict], buyer_coords: tuple
         "hub_pickup_eligible": hub_pickup_eligible,
         "hub_distance_km": round(hub_distance, 2) if hub_distance is not None else None,
         "instant_cancel_eligible": instant_cancel_eligible,
-        "alternative_shops": [{**shop, "distance_km": round(distance, 2)} for distance, shop in alternatives[:2]],
+        "alternative_shops": alternatives, "browse_shops": browse_shops,
         "data_quality_flags": sorted(set(flags)), "matched_rule_ids": matched,
         "policy_version": "ord-readonly-v2", "external_effect": False,
         "tracking_age_hours": round(max(0, stuck_days * 24), 2),

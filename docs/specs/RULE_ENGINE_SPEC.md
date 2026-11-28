@@ -4,6 +4,8 @@
 
 ## 0. Chỉ dẫn cho Agent
 
+Web ORD hiện tách `hub_inquiry_eligible` khỏi `hub_pickup_eligible` và `browse_shops` khỏi `alternative_shops`. Xem [SPEC cân đối routing](BALANCED_ROUTING_SPEC.md#web-ord) để áp dụng đúng các cờ đọc và thao tác của API.
+
 **Mục tiêu:** Triển khai hàm `evaluate_order_rules`, bộ test ở mục 8 và đăng ký hàm làm Tool cho AI Agent.
 
 **Nguyên tắc bắt buộc:**

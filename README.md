@@ -49,10 +49,10 @@ python -m unittest discover -s tests -v
 python run.py check
 npm --prefix frontend run lint
 npm run build:frontend
-python -m eval.supplemental.run_comparison --variants B0 B1 B2
+python -m eval.supplemental.run_comparison --suite balanced --variants B0 B1 B2
 ```
 
-Đối chứng tạo thư mục mới dưới `eval/supplemental/runs`, không thay run-1/2. B2 ở phép đối chứng là runtime official DEMO hiện có; web ORD được kiểm riêng. **Action agreement tự động không phải điểm đạt đủ ba metric**. [Protocol](eval/supplemental/protocol.md) · [Benchmark](benchmark.md).
+Đối chứng tạo thư mục mới dưới `eval/supplemental/runs`. Suite `balanced` đo 14 ca dev và tác động mô phỏng của B0/B1/B2. Dùng `--suite demo` để tái lập cấu hình đối chứng checkpoint. Điểm official vẫn cần chấm đủ ba metric. [Protocol cân đối](docs/specs/BALANCED_ROUTING_SPEC.md) · [Benchmark](benchmark.md).
 
 Ảnh sản phẩm là minh họa đã có trong repo. Không thực hiện hủy, hoàn tiền, cấp voucher hoặc liên hệ hãng/Shop thật.
 

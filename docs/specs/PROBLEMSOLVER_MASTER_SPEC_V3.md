@@ -6,6 +6,8 @@
 
 ## 0. Quyết định điều hành và cách đọc
 
+Phần triển khai đối chứng sau V3 dùng [SPEC cân đối routing](BALANCED_ROUTING_SPEC.md). Kết quả checkpoint và CMP-01 trong các báo cáo cũ mô tả những cấu hình trước đó.
+
 - Giữ kiến trúc hybrid: code xác định facts, quyền và hard gates; LLM hiểu nhu cầu và lựa chọn trong tập được phép; validator kiểm quyền và sự phù hợp; renderer dựng câu trả lời có nguồn; ghi nháp local, HITL khi cần.
 - `database_ps.json` là **nguồn tốt để xây demo_orders.json**, không phải bản thay thế trực tiếp fixture benchmark. Tách dữ kiện gốc, nhãn tham chiếu, projection UI; không dùng kết luận có sẵn làm đầu vào cho model hoặc rule engine.
 - B0/B1/B2 chưa có kết quả đối chứng trong hồ sơ được cung cấp. Hai run hiện tại là hai phiên bản của hệ thống chính, không phải B0 và B1.

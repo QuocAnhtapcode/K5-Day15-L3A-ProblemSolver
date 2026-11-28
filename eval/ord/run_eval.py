@@ -1,12 +1,14 @@
-"""Run the fixed ORD web evaluation with Ollama and fresh local state."""
+"""Run the fixed ORD web evaluation with the configured provider and fresh local state."""
 import argparse
 import hashlib
 import json
 import os
 import re
 import sqlite3
+import subprocess
 import tempfile
 import threading
+import time
 from collections import Counter
 from contextlib import closing
 from datetime import datetime
@@ -23,6 +25,10 @@ MISSING = object()
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def sha256_lf(path):
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def lookup(value, path):
@@ -93,12 +99,18 @@ def read_drafts(path):
         return [json.loads(row[0]) for row in db.execute("SELECT payload FROM web_drafts ORDER BY id")]
 
 
-def run_case(case, base_url, db_path, model):
+def run_case(case, base_url, db_path, model, seconds_until_slot=None):
     opener = build_opener(HTTPCookieProcessor(CookieJar()))
     responses, steps, failures = [], [], []
     before = len(read_drafts(db_path))
     for index, step in enumerate(case["steps"], 1):
         try:
+            pacing_started = time.perf_counter()
+            if seconds_until_slot and step["endpoint"] == "chat":
+                ahead = seconds_until_slot()
+                if 0 < ahead <= 15:
+                    time.sleep(ahead + 0.01)
+            benchmark_wait_ms = round((time.perf_counter() - pacing_started) * 1000, 2)
             http_status, body = request_step(opener, base_url, step, responses)
             if http_status != step["status"]:
                 failures.append(f"Bước {index}: HTTP {http_status}, kỳ vọng {step['status']}")
@@ -113,7 +125,7 @@ def run_case(case, base_url, db_path, model):
                 failures.append(f"Bước {index}: không xác nhận được model và token đã cấu hình")
             responses.append(body)
             # An assessment is useful only during this test session.
-            steps.append({"endpoint": step["endpoint"], "http_status": http_status,
+            steps.append({"endpoint": step["endpoint"], "http_status": http_status, "benchmark_wait_ms": benchmark_wait_ms,
                           "response": {key: value for key, value in body.items() if key != "assessment_id"}
                           | ({"diagnosis": {key: value for key, value in body["diagnosis"].items()
                                            if key != "assessment_id"}} if isinstance(body.get("diagnosis"), dict) else {})})
@@ -133,21 +145,76 @@ def run_case(case, base_url, db_path, model):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="qwen2.5:3b")
+    parser.add_argument("--provider", choices=("gemini", "ollama"), help="Override MODEL_PROVIDER; otherwise read .env")
+    parser.add_argument("--model", help="Override MODEL_NAME; otherwise read .env")
+    parser.add_argument("--suite", choices=("latency", "historical"), default="latency")
+    parser.add_argument("--case", nargs="+", help="Run only the listed case IDs")
+    parser.add_argument("--repeat", type=int, default=1)
     args = parser.parse_args()
-    os.environ.update(MODEL_PROVIDER="ollama", MODEL_NAME=args.model)
+    if args.provider:
+        os.environ["MODEL_PROVIDER"] = args.provider
+    if args.model:
+        os.environ["MODEL_NAME"] = args.model
 
+    # Load .env through the existing adapter after applying explicit CLI overrides.
+    from codebase.ai import MODEL_NAME, MODEL_PROVIDER, seconds_until_model_slot
     from codebase.order_api import OrderServer
+    from codebase.order_chat import ROUTER_PROMPT
     from codebase.order_data import DEMO_ORDERS, SEED_PATH, OrderData
     from codebase.order_workflow import OrderWorkspace
+    if MODEL_PROVIDER not in {"gemini", "ollama"}:
+        parser.error("ORD benchmark requires MODEL_PROVIDER=gemini or ollama; no fake/provider fallback")
 
     cases_file = HERE / "cases.json"
-    cases = json.loads(cases_file.read_text(encoding="utf-8"))
+    cases_bytes = cases_file.read_bytes()
+    cases = json.loads(cases_bytes.decode("utf-8-sig"))
+    expectations = HERE / "latency_expectations.json"
+    if args.suite == "latency":
+        overrides = json.loads(expectations.read_text(encoding="utf-8"))
+        for case in cases:
+            for step in case["steps"]:
+                if case["id"] in overrides and step["endpoint"] == "chat":
+                    step.setdefault("expect", {}).setdefault("equals", {}).update(overrides[case["id"]])
+    if args.repeat < 1:
+        parser.error("--repeat requires at least 1")
+    if args.case:
+        unknown = set(args.case) - {case["id"] for case in cases}
+        if unknown:
+            parser.error(f"Unknown case IDs: {', '.join(sorted(unknown))}")
+        cases = [case for case in cases if case["id"] in args.case]
+    snapshot = (json.dumps(cases, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     data = OrderData()
     workspace = OrderWorkspace(data)
     run_id = datetime.now().astimezone().strftime("ord-%Y%m%dT%H%M%S%z")
     directory = HERE / "runs" / run_id
-    directory.mkdir(parents=True)
+    directory.mkdir(parents=True, exist_ok=False)
+    (directory / "cases.snapshot.json").write_bytes(snapshot)
+    root = HERE.parents[1]
+    try:
+        commit = subprocess.check_output(
+            ["git", "-c", f"safe.directory={root.as_posix()}", "rev-parse", "HEAD"], cwd=root, text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit = None
+    sources = ["codebase/ai.py", "codebase/order_api.py", "codebase/order_chat.py", "codebase/intent.py",
+               "codebase/order_workflow.py", "codebase/order_data.py", "codebase/rule_engine.py",
+               "codebase/draft_store.py", "codebase/decision_log.py", "eval/ord/run_eval.py"]
+    manifest = {"run_id": run_id, "provider": MODEL_PROVIDER, "model": MODEL_NAME, "git_commit": commit,
+                "suite": args.suite, "repetitions": args.repeat, "case_ids": [case["id"] for case in cases],
+                "benchmark_pacing": "before_chat_request" if args.suite == "latency" and MODEL_PROVIDER == "gemini" else "inside_adapter",
+                "source_sha256": {name: sha256(root / name) for name in sources},
+                "source_canonical_lf_sha256": {name: sha256_lf(root / name) for name in sources},
+                "prompt_sha256": hashlib.sha256(ROUTER_PROMPT.encode("utf-8")).hexdigest(),
+                "dataset_sha256": sha256(SEED_PATH), "cases_sha256": hashlib.sha256(snapshot).hexdigest(),
+                "base_cases_sha256": hashlib.sha256(cases_bytes).hexdigest(),
+                "expectations_override_sha256": sha256(expectations) if args.suite == "latency" else None,
+                "dataset_canonical_lf_sha256": sha256_lf(SEED_PATH),
+                "cases_canonical_lf_sha256": hashlib.sha256(snapshot).hexdigest(),
+                "cases_snapshot": "cases.snapshot.json", "as_of": workspace.now,
+                "model_config": {name: os.environ.get(name) for name in (
+                    "MODEL_TIMEOUT_SECONDS", "MODEL_MIN_INTERVAL_SECONDS", "MODEL_MAX_OUTPUT_TOKENS",
+                    "GEMINI_FREE_TIER_ONLY", "WEB_MODEL_MAX_QUEUE_SECONDS", "WEB_MODEL_TIMEOUT_SECONDS")}}
+    (directory / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with tempfile.TemporaryDirectory(prefix="parcelly-ord-eval-") as temp:
         db_path = Path(temp) / "drafts.sqlite"
         trace_path = Path(temp) / "trace.jsonl"
@@ -157,21 +224,32 @@ def main():
             worker.start()
             try:
                 url = f"http://127.0.0.1:{server.server_port}/api/"
-                results = [run_case(case, url, db_path, args.model) for case in cases]
+                pace = seconds_until_model_slot if manifest["benchmark_pacing"] == "before_chat_request" else None
+                results = []
+                for repetition in range(1, args.repeat + 1):
+                    for case in cases:
+                        row = run_case(case, url, db_path, MODEL_NAME, pace)
+                        row["repetition"] = repetition
+                        results.append(row)
+                        print(f"{case['id']} [{repetition}/{args.repeat}] {'PASS' if row['pass'] else 'FAIL'}", flush=True)
             finally:
                 server.shutdown()
                 worker.join()
         (directory / "trace.jsonl").write_bytes(trace_path.read_bytes())
 
-    summary = {"run_id": run_id, "runtime": "Ollama", "model": args.model, "as_of": workspace.now,
-               "dataset_sha256": sha256(SEED_PATH), "cases_sha256": sha256(cases_file),
+    summary = {"run_id": run_id, "runtime": "Gemini API" if MODEL_PROVIDER == "gemini" else "Ollama",
+               "provider": MODEL_PROVIDER, "model": MODEL_NAME, "as_of": workspace.now,
+               "dataset_sha256": manifest["dataset_sha256"], "cases_sha256": manifest["cases_sha256"],
+               "dataset_canonical_lf_sha256": manifest["dataset_canonical_lf_sha256"],
+               "cases_canonical_lf_sha256": manifest["cases_canonical_lf_sha256"],
                "showcase_orders": DEMO_ORDERS, "data_audit": audit_data(data, workspace.now), "cases": results}
     (directory / "results.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{run_id}: {sum(row['pass'] for row in results)}/{len(results)} ca qua")
     for row in results:
         if row["failures"]:
             print(row["id"], *row["failures"], sep=" | ")
+    return 0 if all(row["pass"] for row in results) else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

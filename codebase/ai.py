@@ -38,20 +38,30 @@ class ModelError(RuntimeError):
     """Sanitized provider error: safe to expose in logs, never includes response body."""
 
 
-def wait_for_budget():
+def seconds_until_model_slot():
+    with _rate_lock:
+        return max(0.0, _next_call - time.monotonic())
+
+
+def wait_for_budget(max_wait_seconds=30.0):
     global _next_call
     interval = max(0, min(60, float(os.environ.get("MODEL_MIN_INTERVAL_SECONDS", "12"))))
-    with _rate_lock:
-        delay = max(0, _next_call - time.monotonic())
-        if delay > 30:
-            raise ModelError("MODEL_COOLDOWN: quota đang tạm nghỉ; không retry tự động.")
-        if delay:
-            time.sleep(delay)
-        _next_call = time.monotonic() + interval
+    started = time.monotonic()
+    while True:
+        with _rate_lock:
+            now = time.monotonic()
+            delay = _next_call - now
+            if delay <= 0:
+                _next_call = now + interval
+                return round((now - started) * 1000, 2)
+            if delay > max_wait_seconds - (now - started):
+                raise ModelError("MODEL_COOLDOWN: chưa có slot Gemini trong thời gian chờ cho phép.")
+        time.sleep(delay)
 
 
 @model_call
-def call_model(system: str, user: str, *, json_reply: bool = False, response_schema: dict | None = None) -> dict:
+def call_model(system: str, user: str, *, json_reply: bool = False, response_schema: dict | None = None,
+               max_queue_seconds: float = 30.0, request_timeout_seconds: float | None = None) -> dict:
     provider = MODEL_PROVIDER if not json_reply or os.environ.get("MODEL_PROVIDER") else "ollama"
     if provider == "fake" and json_reply:
         raise NotImplementedError("Chat Agent cần model thật: gemini, ollama hoặc anthropic.")
@@ -60,7 +70,8 @@ def call_model(system: str, user: str, *, json_reply: bool = False, response_sch
     if provider == "anthropic":
         return call_claude(system, user, json_reply, response_schema)
     if provider == "gemini":
-        return call_gemini(system, user, json_reply, response_schema)
+        return call_gemini(system, user, json_reply, response_schema,
+                           max_queue_seconds=max_queue_seconds, request_timeout_seconds=request_timeout_seconds)
     if provider != "ollama":
         raise NotImplementedError("Đặt MODEL_PROVIDER=gemini, anthropic, ollama hoặc fake.")
     payload = {
@@ -109,7 +120,8 @@ def call_claude(system: str, user: str, json_reply: bool, response_schema: dict 
     }
 
 
-def call_gemini(system: str, user: str, json_reply: bool, response_schema: dict | None = None) -> dict:
+def call_gemini(system: str, user: str, json_reply: bool, response_schema: dict | None = None, *,
+                max_queue_seconds: float = 30.0, request_timeout_seconds: float | None = None) -> dict:
     global _next_call
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
@@ -130,14 +142,18 @@ def call_gemini(system: str, user: str, json_reply: bool, response_schema: dict 
     request = Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL_NAME}:generateContent",
                       data=json.dumps(payload).encode("utf-8"),
                       headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    wait_for_budget()
+    timeout = max(1, min(60, float(os.environ.get("MODEL_TIMEOUT_SECONDS", "30"))))
+    if request_timeout_seconds is not None:
+        timeout = min(timeout, max(1, request_timeout_seconds))
+    quota_wait_ms = wait_for_budget(max_queue_seconds)
+    started = time.perf_counter()
     try:
-        with urlopen(request, timeout=max(1, min(60, float(os.environ.get("MODEL_TIMEOUT_SECONDS", "30"))))) as response:
+        with urlopen(request, timeout=timeout) as response:
             result = json.load(response)
     except HTTPError as error:
         if error.code == 429:
             with _rate_lock:
-                _next_call = time.monotonic() + 60
+                _next_call = max(_next_call, time.monotonic() + 60)
         # Never log provider body: it can contain request data or key-related details.
         raise ModelError(f"GEMINI_HTTP_{error.code}: gọi model thất bại; không retry/fallback trả phí.") from None
     except (URLError, TimeoutError, ValueError, OSError):
@@ -154,5 +170,6 @@ def call_gemini(system: str, user: str, json_reply: bool, response_schema: dict 
     return {"text": content, "model": result.get("modelVersion") or MODEL_NAME,
             "tokens_in": usage["promptTokenCount"],
             "tokens_out": usage["candidatesTokenCount"] + usage.get("thoughtsTokenCount", 0),
+            "quota_wait_ms": quota_wait_ms, "provider_latency_ms": round((time.perf_counter() - started) * 1000, 2),
             "tokens_thinking": usage.get("thoughtsTokenCount", 0),
             "tokens_cached": usage.get("cachedContentTokenCount", 0)}

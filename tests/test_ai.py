@@ -1,4 +1,5 @@
 import io,json,os,unittest
+import time
 from unittest.mock import patch
 from urllib.error import HTTPError
 from codebase import ai
@@ -37,5 +38,20 @@ class GeminiAdapterTests(unittest.TestCase):
         with patch.object(ai,'MODEL_NAME','other-model'),patch.object(ai,'urlopen') as transport,self.assertRaises(ai.ModelError):
             ai.call_gemini('s','u',False)
         transport.assert_not_called()
+
+    def test_web_budget_returns_immediately_when_slot_is_too_far(self):
+        ai._next_call = time.monotonic() + 10
+        with patch.object(ai.time, 'sleep') as sleep, patch.object(ai, 'urlopen') as transport:
+            with self.assertRaisesRegex(ai.ModelError, 'MODEL_COOLDOWN'):
+                ai.call_gemini('s','u',False,max_queue_seconds=0.75)
+        sleep.assert_not_called()
+        transport.assert_not_called()
+
+    def test_web_timeout_uses_smaller_cap_than_batch(self):
+        with patch.object(ai, 'urlopen', return_value=self.response()) as transport:
+            result = ai.call_gemini('s','u',False,request_timeout_seconds=8)
+        self.assertLessEqual(transport.call_args.kwargs['timeout'], 8)
+        self.assertGreaterEqual(result['quota_wait_ms'], 0)
+        self.assertGreaterEqual(result['provider_latency_ms'], 0)
 
 if __name__=='__main__':unittest.main()

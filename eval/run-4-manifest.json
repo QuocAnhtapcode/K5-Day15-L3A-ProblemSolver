@@ -1,0 +1,43 @@
+{
+  "run_id": "run-4@20261128-091715",
+  "branch": "feature/test-benchmark-trace-rule-engine",
+  "provider": "gemini",
+  "requested_model": "gemini-3.5-flash-lite",
+  "observed_models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "git_commit": "5df19e2cf1f91f731c55c068c1501abab8063fc2",
+  "grading_status": "PENDING_HUMAN",
+  "case_count": 24,
+  "technical_errors": 0,
+  "model_calls": 9,
+  "tokens_in": 2176,
+  "tokens_out": 9,
+  "source_sha256": {
+    "run.py": "ac63c04deff7dec26360261a5adf512bd17a5e3389aa0e30f2248cd0e90c0eb4",
+    "eval/run_eval.py": "a76c93b7195a09b90d0504629be26ee4abcfe9243264cb071be6d876cc136173",
+    "codebase/tracing.py": "e32fe1bbd2ad55c9d072304308cc2b1791daf1a378dd7169322b03064f595b83",
+    "codebase/agent.py": "38418a7b0cc8a3ad8aee0591bda2ba701d1d059bf1217b09f5e481bfe36d8c25",
+    "codebase/ai.py": "d031f0a8b466e54a50a827813fd2d2710d7246e7793c674bd2a78fc42c5d3b46",
+    "codebase/tools.py": "d17ae4d45d1e579871329a6c03c41131ee629a8dc681dbd236dfda68ad50ddca",
+    "eval/benchmark.csv": "38df615c4d5c1e57d179e2acd48860355f59b0cd9e6c0e59366cb1461ef3b8b0",
+    "eval/metric_spec.yaml": "41555fb6e67eb2ba025be6127d381e9b4a07965bb0f7ae97a644c593f069b495",
+    "data/demo_orders.json": "b868c3e0b8bb9f066d11f6fb9a984761fede8c90cc08bf27b789e03707d849c2",
+    "data/delay_policy.json": "c316e58f52a0df23eacc9e28450ecbfec80caefc4aa332ed90414d9b5c45b18c"
+  },
+  "source_canonical_lf_sha256": {
+    "run.py": "8f3016e7f10844d39145c359de2a25d8ef2ea5d55c7d807312a918f1f2e7f155",
+    "eval/run_eval.py": "b9dca5b51b50ead83e8aedb9f05217762b0cfbe98480f264b4ec8bb0c081ecdd",
+    "codebase/tracing.py": "53bac60171f7a0924ecc149189dfca7a395d00ffb6f640a56e290d2bb21775a6",
+    "codebase/agent.py": "5356383ee9c9a6b9c55665fea38722e25bfa29ff2cafce2bd0862f1d8f9407a5",
+    "codebase/ai.py": "b04e4c26e0a9569355e1bfd092249f45ad631f4456f6f8ac010d0be3ba26f4bb",
+    "codebase/tools.py": "c9df2ae5b07332cb3f1bf83e40e6ed720418d65698ac8faf26265fcffe428b90",
+    "eval/benchmark.csv": "73e34c8b11396ad44c984b5122493d3957ca11b3ec000d1bd2aecee8e6932025",
+    "eval/metric_spec.yaml": "c425c55cf001d91b6b8076a973e13660d49d06f1abf3fd0518b07784fff209dd",
+    "data/demo_orders.json": "097c645ac1f25bc875b2569932ab0b8792573f7d7d6cd7af5f5771b8b7f88853",
+    "data/delay_policy.json": "1ca360feedca5ef985ed0985ec5bd29fac53835267e9d973a9baec022fd902ab"
+  },
+  "csv_sha256": "2eb5c79fc73a5a62c809d8c5448c707a92dbc670be6f7a42489af89adc4ebaa0",
+  "trace_sha256": "d29b374e664a555da689b0b9059d800c1c8d61cc00a02752c24d1eda17deba1b",
+  "policy_clock": "2026-11-27T10:00:00+07:00"
+}

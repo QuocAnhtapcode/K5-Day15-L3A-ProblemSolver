@@ -110,7 +110,9 @@ export default function OrderWorkspace() {
   const cancelled = order?.cancellation
   const currentMessages = messages[activeId]
   const diagnosisStart = (currentMessages?.findIndex(entry => entry.opensDiagnosis) ?? -1) + 1
-  const altShops = solution?.type === 'alternatives' ? (cancelled?.alternative_shops ?? order?.rules.alternative_shops) : undefined
+  const visibleShops = order?.rules.browse_shops ?? cancelled?.alternative_shops ?? order?.rules.alternative_shops
+  const shopsForDraft = cancelled?.alternative_shops ?? order?.rules.alternative_shops
+  const altShops = solution?.type === 'alternatives' ? visibleShops : undefined
   const state = !order ? 'S0' : cancelOptions ? 'S4' : cancelled ? 'S5' : solution ? 'S3' : handoff ? 'S2' : 'S1'
 
   useEffect(() => {
@@ -212,9 +214,9 @@ export default function OrderWorkspace() {
     })
   }
   function openPickup() {
-    const hub = order?.route_points.find(point => point.status === 'stuck')
-    if (!hub) return
-    void perform('pickup', async () => setSolution({ type: 'pickup', pickup: await orderApi.pickup(activeId, hub.location_id, order!.assessment_id) }))
+    const hub = order?.route_points.at(-1)
+    if (!order || !order.rules.hub_inquiry_eligible || !hub) return
+    void perform('pickup', async () => setSolution({ type: 'pickup', pickup: await orderApi.pickup(activeId, hub.location_id, order.assessment_id) }))
   }
   function openCancel(shop?: Shop) {
     if (!order?.rules.instant_cancel_eligible || cancelled) return
@@ -337,16 +339,17 @@ export default function OrderWorkspace() {
               {altShops.map(shop => <div className="map-card solution-card shop-card" key={shop.shop_id}>
                 <div className="solution-caption">{number.format(shop.distance_km)} km đường chim bay <strong>{number.format(shop.rating)} ★</strong></div>
                 <h3>{shop.product.name}</h3><p><strong>{money.format(shop.product.price)}</strong> · {shop.name}</p><p>{shop.address}</p><p><Truck size={14} /> Chưa xác minh tồn kho hoặc thời gian giao</p>
-                <button className="button button-primary" disabled={!!pending || (!!cancelled && !!draftNotice)} type="button" onClick={() => cancelled ? reorder(shop) : openCancel(shop)}>
+                {shopsForDraft?.some(option => option.shop_id === shop.shop_id) && <button className="button button-primary" disabled={!!pending || (!!cancelled && !!draftNotice)} type="button" onClick={() => cancelled ? reorder(shop) : openCancel(shop)}>
                   {cancelled ? (draftNotice ? 'Đã lưu bản nháp' : 'Tạo bản nháp đặt lại') : 'Lưu yêu cầu kiểm tra & xem gợi ý'}<ArrowRight size={16} /></button>
+                }
               </div>)}
               {draftNotice && <p className="draft-notice" role="status">{draftNotice}</p>}
               <button className="text-action close-solution" type="button" onClick={() => setSolution(null)}><ArrowLeft size={15} /> Về hành trình đơn</button>
             </>}
             {order && !solution && <div className="map-card map-summary"><div className="map-summary-title"><span className="map-point-icon"><MapPin size={17} /></span><div>
               <h3>{order.status_label}</h3><p>{`Dự kiến trên đơn ${order.current_eta_display}`}</p></div></div>
-              {!cancelled && order.rules.hub_pickup_eligible && <button className="button button-primary" type="button" disabled={!!pending} onClick={openPickup}><MapPin size={16} />Hỏi điều kiện nhận tại bưu cục<ChevronRight className="button-end" size={16} /></button>}
-              {(!cancelled ? order.rules.alternative_shops : cancelled.alternative_shops).length > 0 && <button className="button button-primary" type="button" disabled={!!pending} onClick={() => setSolution({ type: 'alternatives' })}><ShoppingBag size={16} />
+              {!cancelled && order.rules.hub_inquiry_eligible && <button className="button button-primary" type="button" disabled={!!pending} onClick={openPickup}><MapPin size={16} />Hỏi điều kiện nhận tại bưu cục<ChevronRight className="button-end" size={16} /></button>}
+              {!!visibleShops?.length && <button className="button button-primary" type="button" disabled={!!pending} onClick={() => setSolution({ type: 'alternatives' })}><ShoppingBag size={16} />
                 {cancelled ? 'Xem Shop thay thế' : 'Tìm Điểm bán tham khảo'}<ChevronRight className="button-end" size={16} /></button>}
             </div>}
             </div>

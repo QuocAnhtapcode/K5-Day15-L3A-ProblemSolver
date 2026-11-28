@@ -14,8 +14,8 @@ export type RoutePoint = {
 }
 type Rules = {
   root_cause: Cause; routing_target: string; show_phone: boolean; quick_chips: string[]; delay_count: number;
-  stuck_days: number; hub_pickup_eligible: boolean; hub_distance_km: number | null;
-  instant_cancel_eligible: boolean; alternative_shops: Shop[];
+  stuck_days: number; hub_pickup_eligible: boolean; hub_inquiry_eligible: boolean; hub_distance_km: number | null;
+  instant_cancel_eligible: boolean; alternative_shops: Shop[]; browse_shops: Shop[];
   data_quality_flags: string[]; matched_rule_ids: string[]; policy_version: string;
 }
 type Contact = { name: string; label: string; kind: 'shop' | 'hub' | 'shipper'; mode: ChatMode; phone: string | null }

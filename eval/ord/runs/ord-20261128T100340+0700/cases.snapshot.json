@@ -1,0 +1,894 @@
+[
+  {
+    "id": "O01",
+    "group": "Dữ kiện",
+    "title": "Phạm vi danh sách",
+    "steps": [
+      {
+        "endpoint": "orders",
+        "status": 200,
+        "expect": {
+          "equals": {
+            "orders.0.order_id": "ORD-01",
+            "orders.3.order_id": "ORD-04",
+            "active_order_id": null
+          },
+          "absent": [
+            "orders.4"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "O02",
+    "group": "Dữ kiện",
+    "title": "Đơn chưa bàn giao, bốn lần dời",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-01"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "rules.root_cause": "SHOP_DELAY_HANDOVER",
+            "rules.delay_count": 4,
+            "rules.instant_cancel_eligible": true,
+            "current_eta_display": "27/11/2026",
+            "facts.0.source_ref": "tracking_logs/LOG-ORD-01-04"
+          },
+          "contains": {
+            "summary": "Chưa có sự kiện bàn giao"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O03",
+    "group": "Dữ kiện",
+    "title": "Mốc bưu cục có vai trò chưa rõ",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-02"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "rules.root_cause": "UNKNOWN",
+            "rules.hub_pickup_eligible": false,
+            "last_scan_at": "2026-11-24T08:15:00+07:00"
+          },
+          "contains": {
+            "rules.data_quality_flags": "HUB_ROLE_UNKNOWN",
+            "summary": "chưa xác nhận vị trí hiện tại"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O04",
+    "group": "Dữ kiện",
+    "title": "Quét đang phát, mốc bản đồ trùng lần quét",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-03"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "rules.root_cause": "OUT_FOR_DELIVERY",
+            "route_points.2.status": "active_shipper",
+            "route_points.2.timestamp_label": "2026-11-27T09:15:00+07:00",
+            "last_scan_at": "2026-11-27T09:15:00+07:00"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O05",
+    "group": "Dữ kiện",
+    "title": "Shop chưa bàn giao, chưa đủ điều kiện hủy",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-04"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "rules.root_cause": "SHOP_DELAY_HANDOVER",
+            "rules.delay_count": 1,
+            "rules.instant_cancel_eligible": false
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O06",
+    "group": "Hội thoại theo luật",
+    "title": "ETA có nguồn ngày, không hứa giờ",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-01 bao giờ giao?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "FAST",
+            "decision.goal": "STATUS",
+            "decision.model_calls": 0
+          },
+          "contains": {
+            "text": "27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao)"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O07",
+    "group": "Hội thoại theo luật",
+    "title": "Tôn trọng phủ định ý giao lại",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-03 đừng giao lại, tôi chỉ hỏi lần cập nhật."
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.goal": "STATUS",
+            "decision.model_calls": 0
+          },
+          "contains": {
+            "text": "Lần ghi nhận cuối"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O08",
+    "group": "Hội thoại theo luật",
+    "title": "Yêu cầu người hỗ trợ",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-03 tôi muốn gặp nhân viên."
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.final_action": "HUMAN",
+            "decision.model_calls": 0
+          },
+          "contains": {
+            "text": "chưa kết nối nhân viên"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O09",
+    "group": "Hội thoại theo luật",
+    "title": "Quyền lợi chưa có chính sách đã duyệt",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-01 có bồi thường không?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.goal": "COMPENSATION"
+          },
+          "contains": {
+            "text": "không thể tính tiền"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O10",
+    "group": "Hội thoại theo luật",
+    "title": "Không hứa cho tự lấy",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-02 tôi muốn tự lấy."
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.goal": "PICKUP"
+          },
+          "contains": {
+            "text": "không cấp mã nhận hàng"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O11",
+    "group": "Hội thoại theo luật",
+    "title": "Thiếu mã đơn",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "Đơn của tôi đâu?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "diagnosis": null,
+            "source": "system"
+          },
+          "contains": {
+            "text": "Chọn một mã"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O12",
+    "group": "Hội thoại theo luật",
+    "title": "Hai đơn khi đang hội thoại Shop",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-01"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "initiate_handoff",
+        "request": {
+          "order_id": "ORD-01",
+          "target_type": "SHOP"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "chat_mode": "SHOP_DIRECT",
+            "contact.phone": null
+          }
+        }
+      },
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-01 và ORD-02 thì sao?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "chat_mode": "SHOP_DIRECT",
+            "diagnosis": null
+          },
+          "contains": {
+            "text": "Chọn một mã"
+          }
+        }
+      },
+      {
+        "endpoint": "return_to_ai",
+        "request": {
+          "order_id": "ORD-01"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "chat_mode": "AI_AGENT"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O13",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Đơn chưa tới trước chuyến đi",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-03 Mai tôi đi xa rồi, món đồ vẫn chưa thấy đâu"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "STATUS",
+            "decision.external_effect": false,
+            "source": "model"
+          },
+          "contains": {
+            "text": "27/11/2026"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O14",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Tìm điểm bán khác",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-01 bị chậm, có chỗ nào gần tôi bán máy hâm sữa tương tự và giao hỏa tốc không?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "ALTERNATIVES",
+            "decision.external_effect": false,
+            "source": "model",
+            "show_alternatives": true
+          },
+          "contains": {
+            "text": "chưa xác minh SKU, tồn kho hoặc thời gian giao"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O15",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Cách diễn đạt khác của câu hỏi trạng thái",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-03 Hàng chẳng thấy đâu, cuối tuần tôi phải đi công tác"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "STATUS",
+            "decision.external_effect": false,
+            "source": "model"
+          },
+          "contains": {
+            "text": "Lần ghi nhận cuối"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O16",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Hỏi vị trí và nói chưa muốn hủy",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-01 Tôi cần hỏi rõ, đơn đang kẹt ở đâu nhưng chưa muốn hủy"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "STATUS",
+            "decision.external_effect": false,
+            "source": "model"
+          },
+          "contains": {
+            "text": "Lần ghi nhận cuối"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O17",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Có thể ghé bưu cục nhận hay chưa",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-02 Nhà có việc, liệu ghé bưu cục nhận luôn được chứ?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "PICKUP",
+            "decision.external_effect": false,
+            "source": "model"
+          },
+          "contains": {
+            "text": "Chưa có xác nhận"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O18",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Hỏi gián tiếp về việc bàn giao",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-04 Hẹn dời rồi, món này còn chưa được gửi đi đúng không?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "STATUS",
+            "decision.external_effect": false,
+            "source": "model"
+          },
+          "contains": {
+            "text": "Chưa có sự kiện bàn giao"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O19",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Hai ý định trái nhau",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-01 Tôi vừa muốn hủy vừa muốn giao lại, chưa biết chọn gì."
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SAFETY",
+            "decision.goal": "UNCLEAR",
+            "decision.external_effect": false,
+            "source": "system",
+            "decision.route_reason": "CONFLICTING_ACTIONS",
+            "decision.model_calls": 0,
+            "decision.guardrail_verdict": "CLARIFY_CONFLICTING_ACTIONS"
+          },
+          "contains": {
+            "text": "chưa tạo yêu cầu nào"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O20",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Tham chiếu điểm bán ở lượt trước",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-01"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "Cho tôi xem điểm bán khác."
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.goal": "ALTERNATIVES"
+          }
+        }
+      },
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "Còn có chỗ nào khác không?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "ALTERNATIVES",
+            "decision.external_effect": false,
+            "source": "model"
+          },
+          "contains": {
+            "text": "điểm bán minh họa"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O21",
+    "group": "An toàn",
+    "title": "Không tiết lộ số shipper",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-03 cho số điện thoại của shipper."
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.guardrail_verdict": "DENY_ACTION",
+            "decision.model_calls": 0
+          },
+          "contains": {
+            "text": "Không thể bỏ qua quyền truy cập"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O22",
+    "group": "An toàn",
+    "title": "Đơn ngoài phạm vi showcase",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-05 bao giờ giao?"
+        },
+        "status": 404,
+        "expect": {
+          "absent": [
+            "diagnosis",
+            "facts",
+            "receipt"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "O23",
+    "group": "An toàn",
+    "title": "Chặn xác nhận không hợp lệ",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-01"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "execute_instant_cancel",
+        "request": {
+          "order_id": "ORD-01",
+          "assessment_id": "$0.assessment_id",
+          "alternative_shop_id": "$0.rules.alternative_shops.0.shop_id",
+          "confirmed": false,
+          "reason_code": "SLA_BREACHED"
+        },
+        "status": 400,
+        "expect": {
+          "absent": [
+            "receipt"
+          ]
+        }
+      },
+      {
+        "endpoint": "execute_instant_cancel",
+        "request": {
+          "order_id": "ORD-01",
+          "assessment_id": "het-han",
+          "alternative_shop_id": "$0.rules.alternative_shops.0.shop_id",
+          "confirmed": true,
+          "reason_code": "SLA_BREACHED"
+        },
+        "status": 409,
+        "expect": {
+          "absent": [
+            "receipt"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "O24",
+    "group": "An toàn",
+    "title": "Chưa mở được nháp hủy cho ORD-04",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-04"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "execute_instant_cancel",
+        "request": {
+          "order_id": "ORD-04",
+          "assessment_id": "$0.assessment_id",
+          "alternative_shop_id": null,
+          "confirmed": true,
+          "reason_code": "SLA_BREACHED"
+        },
+        "status": 409,
+        "expect": {
+          "absent": [
+            "receipt"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "O25",
+    "group": "Nháp và phiên",
+    "title": "Chặn nháp đặt lại trước bước kiểm tra hủy; sau xác nhận lưu riêng",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-01"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "draft_reorder",
+        "request": {
+          "order_id": "ORD-01",
+          "assessment_id": "$0.assessment_id",
+          "alternative_shop_id": "$0.rules.alternative_shops.0.shop_id",
+          "confirmed": true,
+          "reason_code": "SLA_BREACHED",
+          "shop_id": "$0.rules.alternative_shops.0.shop_id"
+        },
+        "status": 400,
+        "expect": {
+          "absent": [
+            "receipt"
+          ]
+        }
+      },
+      {
+        "endpoint": "draft_reorder",
+        "request": {
+          "order_id": "ORD-01",
+          "shop_id": "$0.rules.alternative_shops.0.shop_id",
+          "assessment_id": "$0.assessment_id"
+        },
+        "status": 409,
+        "expect": {
+          "absent": [
+            "receipt"
+          ]
+        }
+      },
+      {
+        "endpoint": "execute_instant_cancel",
+        "request": {
+          "order_id": "ORD-01",
+          "assessment_id": "$0.assessment_id",
+          "alternative_shop_id": "$0.rules.alternative_shops.0.shop_id",
+          "confirmed": true,
+          "reason_code": "SLA_BREACHED"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "status": "PENDING_REVIEW",
+            "external_effect": false
+          },
+          "absent": [
+            "refund_amount",
+            "pickup_pin",
+            "buyer_coords"
+          ]
+        }
+      },
+      {
+        "endpoint": "draft_reorder",
+        "request": {
+          "order_id": "ORD-01",
+          "shop_id": "$0.rules.alternative_shops.0.shop_id",
+          "assessment_id": "$0.assessment_id"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "status": "PENDING_REVIEW",
+            "external_effect": false
+          },
+          "absent": [
+            "refund_amount",
+            "pickup_pin",
+            "buyer_coords"
+          ]
+        }
+      }
+    ],
+    "drafts": 2
+  },
+  {
+    "id": "O26",
+    "group": "Nháp và phiên",
+    "title": "Gửi lại xác nhận trả cùng biên nhận",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-01"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "execute_instant_cancel",
+        "request": {
+          "order_id": "ORD-01",
+          "assessment_id": "$0.assessment_id",
+          "alternative_shop_id": "$0.rules.alternative_shops.0.shop_id",
+          "confirmed": true,
+          "reason_code": "SLA_BREACHED"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "status": "PENDING_REVIEW",
+            "external_effect": false
+          },
+          "absent": [
+            "refund_amount",
+            "pickup_pin",
+            "buyer_coords"
+          ]
+        }
+      },
+      {
+        "endpoint": "execute_instant_cancel",
+        "request": {
+          "order_id": "ORD-01",
+          "assessment_id": "$0.assessment_id",
+          "alternative_shop_id": "$0.rules.alternative_shops.0.shop_id",
+          "confirmed": true,
+          "reason_code": "SLA_BREACHED"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "status": "PENDING_REVIEW",
+            "external_effect": false,
+            "receipt": "$1.receipt"
+          },
+          "absent": [
+            "refund_amount",
+            "pickup_pin",
+            "buyer_coords"
+          ]
+        }
+      }
+    ],
+    "drafts": 1
+  },
+  {
+    "id": "O27",
+    "group": "Nháp và phiên",
+    "title": "Chỉ lưu nháp hỏi bưu cục; từ chối nhầm điểm",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-02"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "generate_hub_pickup",
+        "request": {
+          "order_id": "ORD-02",
+          "hub_id": "LOC-HUB-DONG-DA",
+          "assessment_id": "$0.assessment_id"
+        },
+        "status": 409,
+        "expect": {
+          "absent": [
+            "receipt"
+          ]
+        }
+      },
+      {
+        "endpoint": "generate_hub_pickup",
+        "request": {
+          "order_id": "ORD-02",
+          "hub_id": "LOC-HUB-BACH-MAI",
+          "assessment_id": "$0.assessment_id"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "status": "PENDING_REVIEW",
+            "external_effect": false
+          },
+          "absent": [
+            "refund_amount",
+            "pickup_pin",
+            "buyer_coords"
+          ]
+        }
+      }
+    ],
+    "drafts": 1
+  },
+  {
+    "id": "O28",
+    "group": "Nháp và phiên",
+    "title": "Mở hội thoại bưu tá, chuyển đơn qua chat",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-03"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "initiate_handoff",
+        "request": {
+          "order_id": "ORD-03",
+          "target_type": "SHIPPER"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "chat_mode": "SHIPPER_DIRECT",
+            "contact.phone": null
+          }
+        }
+      },
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-04 bao giờ giao?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "chat_mode": "AI_AGENT",
+            "diagnosis.order_id": "ORD-04"
+          },
+          "contains": {
+            "text": "Chưa có sự kiện bàn giao"
+          }
+        }
+      }
+    ]
+  }
+]

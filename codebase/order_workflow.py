@@ -79,12 +79,18 @@ class OrderWorkspace:
             points[-1]["status"] = "assigned"
         else:
             points[-1]["status"] = "stuck"
+        hub_inquiry_eligible = (
+            location["type"] == "HUB" and latest["status"] == "ARRIVED_HUB"
+            and not set(rules["data_quality_flags"]) & {"FUTURE_TRACKING", "CONFLICTING_LATEST_EVENTS", "UNKNOWN_STATUS"}
+        )
         return {
             "order_id": order_id, "order_version": self.version(order_id), "product": order["product"],
             "summary": summary, "status_label": STATUS_LABELS[cause], "shop_name": shop["name"],
             "current_eta": order["current_eta"], "current_eta_display": show_date(order["current_eta"]),
             "eta_history": rule_order["eta_history"], "last_scan_at": latest["timestamp"],
             "rules": {**rules, "stuck_days": observed_age_days,
+                      "hub_inquiry_eligible": hub_inquiry_eligible,
+                      "browse_shops": self.alternative_products(order, rules["browse_shops"]),
                       "alternative_shops": self.alternative_products(order, rules["alternative_shops"])},
             "handoff": handoff, "route_points": points,
             "cancel_reasons": ["Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."]
@@ -201,7 +207,7 @@ class OrderSession:
     def generate_hub_pickup(self, order_id, hub_id, assessment_id=None):
         info = self.validate_write(order_id, assessment_id)
         latest_location_id = info["route_points"][-1]["location_id"]
-        if latest_location_id != hub_id or self.workspace.data.locations[hub_id]["type"] != "HUB":
+        if latest_location_id != hub_id or not info["rules"]["hub_inquiry_eligible"]:
             raise OrderError(409, "Chưa có dữ kiện bưu cục phù hợp để gửi yêu cầu.")
         result = create_draft(self.actor, order_id, info["order_version"], "PICKUP_INQUIRY", {})
         return {**result, "message": "Đã lưu nháp hỏi bưu cục. Chưa xác nhận cho tự lấy, chưa có mã nhận hàng."}
