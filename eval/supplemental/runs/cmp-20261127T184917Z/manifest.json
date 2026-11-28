@@ -1,0 +1,32 @@
+{
+  "run_id": "cmp-20261127T184917Z",
+  "created_at": "2026-11-27T18:49:17.636696+00:00",
+  "variants": [
+    "B0",
+    "B1",
+    "B2"
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "provider": "gemini",
+  "git_commit": "a0f0d11c1a60ef488e6fbbc9e33fc7c601c90d8a",
+  "working_tree": "local modifications; hashes below",
+  "sources": {
+    "eval/benchmark.csv": "38df615c4d5c1e57d179e2acd48860355f59b0cd9e6c0e59366cb1461ef3b8b0",
+    "eval/metric_spec.yaml": "41555fb6e67eb2ba025be6127d381e9b4a07965bb0f7ae97a644c593f069b495",
+    "data/demo_orders.json": "b868c3e0b8bb9f066d11f6fb9a984761fede8c90cc08bf27b789e03707d849c2",
+    "data/delay_policy.json": "c316e58f52a0df23eacc9e28450ecbfec80caefc4aa332ed90414d9b5c45b18c",
+    "codebase/ai.py": "0b1543f3ea7d06d4865e16175d97c84cb53690b985056ae8b38a3f98fcd5127a",
+    "codebase/agent.py": "e8ad25885ae4a19d42c5579c7466f95994fa123d1d4f643c7080779e4ea8292d",
+    "codebase/tools.py": "d17ae4d45d1e579871329a6c03c41131ee629a8dc681dbd236dfda68ad50ddca",
+    "codebase/variants.py": "8d0a13c0fee753f3060369dd2da73b6f3c0e1e470f9a06c03f9a5f71538ce67a",
+    "codebase/intent.py": "140ddb18be7b8827699e14721631c64f35e4f3c66611bdead90e51e04705c3ef",
+    "eval/supplemental/protocol.md": "4415587c050c998c764e624064750939f7a26b7f356ddb8ee6c5a8c93d6f2c8d",
+    "eval/supplemental/run_comparison.py": "4dec0ff2b85f6043c87daed42f2bdc35ef98af2f1748237020178432e4b9c2a8"
+  },
+  "case_count": 24,
+  "model_min_interval_seconds": "12",
+  "model_max_output_tokens": "256",
+  "model_timeout_seconds": "30",
+  "review_status": "PENDING_HUMAN",
+  "scoring": "automatic action agreement, NOT official pass"
+}

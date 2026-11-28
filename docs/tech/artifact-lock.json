@@ -1,0 +1,20 @@
+{
+  "run.py": "ac63c04deff7dec26360261a5adf512bd17a5e3389aa0e30f2248cd0e90c0eb4",
+  "codebase/tracing.py": "e32fe1bbd2ad55c9d072304308cc2b1791daf1a378dd7169322b03064f595b83",
+  "eval/run_eval.py": "a76c93b7195a09b90d0504629be26ee4abcfe9243264cb071be6d876cc136173",
+  "cost/simulate.py": "602c056cb243497bfc082b8e5fd2a78bf02bea75ac848c2c97517de85c6e71c8",
+  "eval/benchmark.csv": "38df615c4d5c1e57d179e2acd48860355f59b0cd9e6c0e59366cb1461ef3b8b0",
+  "eval/metric_spec.yaml": "41555fb6e67eb2ba025be6127d381e9b4a07965bb0f7ae97a644c593f069b495",
+  "spec/database_ps.json": "5f436442be34b46ae90f50125ece6422de6e51c931c5e1b30abfc0f1d5b35616",
+  "data/demo_orders.json": "b868c3e0b8bb9f066d11f6fb9a984761fede8c90cc08bf27b789e03707d849c2",
+  "data/delay_policy.json": "c316e58f52a0df23eacc9e28450ecbfec80caefc4aa332ed90414d9b5c45b18c",
+  "eval/report.md": "320fc0f93b681316655d0f3868e452a05ce209b8233f7d7ab4b41ad0d851fb8e",
+  "eval/run-1.csv": "276c4f7ee25152987314b5ca2bcba5e60205e57a92505a516e048adc65f40039",
+  "eval/run-2.csv": "52413a7475e1927fc15a5e71a925c21856395678f11a5d3b3bb3d2a0cb6b037c",
+  "traces/run-1.jsonl": "bd2e185b6e4ef84b85e225e8824ecd6a94e254eb33301c45add47c59ab13679b",
+  "traces/run-2.jsonl": "c41f2e304f29d7f21e7584f43dcd14267116a725f1eb2c65ff1283118bbfe231",
+  "traces/simulate-1.jsonl": "adbb241a6719e2c51ddc62709bb65b10eaadf3ce830cfca646c8bc0b2728a234",
+  "cost/simulate-1-summary.md": "243a3ffbbc6ccee11819545fcdcbe2e3a4a646bd2dd7c939bd64c1e90fd03bdb",
+  "cost/simulate-1.csv": "2bad119706c01363115f92e01d9f39c63220bac4051facd2cae59e30cc9afbee",
+  "spec.md#7": "9ede353969b23a56c2c112289d1533afc056da3c65af861b9047f47e7052dcb2"
+}

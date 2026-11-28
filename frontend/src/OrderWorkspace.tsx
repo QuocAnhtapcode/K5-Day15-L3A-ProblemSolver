@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bot, Check, ChevronRight, CircleAlert, Clock3, Copy, MapPin, MessageCircle,
-  Navigation, Package, PackageOpen, Phone, Pin, Send, ShoppingBag, Truck, UserRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bot, Check, ChevronRight, CircleAlert, Clock3, MapPin, MessageCircle,
+  Package, PackageOpen, Phone, Pin, Send, ShoppingBag, Truck, UserRound, X } from 'lucide-react'
 import JourneyMap from './JourneyMap'
 import { orderApi } from './services/orders'
-import type { Cancellation, ChatMode, Diagnosis, Handoff, OrderListItem, Pickup, Shop } from './services/orders'
+import type { Cancellation, ChatMode, Decision, Diagnosis, Handoff, OrderListItem, Pickup, Shop } from './services/orders'
 import './OrderWorkspace.css'
 
-type Message = { id: string; role: ChatMode | 'BUYER' | 'HANDOFF'; text: string; name?: string; source?: string; opensDiagnosis?: boolean }
+type Message = { id: string; role: ChatMode | 'BUYER' | 'HANDOFF'; text: string; name?: string; source?: string; opensDiagnosis?: boolean; decision?: Decision }
 type Solution = { type: 'pickup'; pickup: Pickup } | { type: 'alternatives' } | null
 type Panel = 'orders' | 'chat' | 'map'
 type CancelOptions = { shop: Shop | null; suggest: boolean }
@@ -27,7 +27,7 @@ function tone(order: OrderListItem) {
   if (order.instant_cancel_eligible || order.root_cause === 'LOCAL_HUB_BACKLOG' || order.root_cause === 'TRANSIT_HUB_STUCK') return 'danger'
   if (order.root_cause === 'SHOP_DELAY_HANDOVER') return 'warning'
   if (order.root_cause === 'OUT_FOR_DELIVERY') return 'info'
-  return 'success'
+  return 'warning'
 }
 
 function prettyDate(value: string) { return value.split('-').reverse().slice(0, 2).join('/') }
@@ -40,8 +40,17 @@ function ChatMessage({ message }: { message: Message }) {
     <span className={`message-icon ${fromAi ? 'ai-icon' : 'direct-icon'}`}>{fromAi ? <Bot size={17} /> : <MessageCircle size={16} />}</span>
     <div><p className="message-author">{message.name ?? 'Trợ lý AI'}
       {message.source === 'demo' && fromAi && <small>Mô phỏng</small>}
-      {message.source === 'fallback' && <small>Từ dữ liệu đơn</small>}
-    </p><p className="message-bubble">{message.text}</p></div>
+      {message.source === 'fallback' && <small>AI tạm chưa sẵn sàng</small>}
+    </p><p className="message-bubble">{message.text}</p>
+      {message.decision && <details className="decision-inspector"><summary>Kiểm chứng phản hồi</summary>
+        <dl><div><dt>Cách xử lý</dt><dd>{message.decision.model_calls ? 'AI phân loại nhu cầu + dữ liệu đã kiểm' : 'Quy tắc từ dữ liệu'}</dd></div>
+          <div><dt>Model</dt><dd>{message.decision.model ?? 'Không gọi model'}</dd></div>
+          <div><dt>Token vào / ra</dt><dd>{message.decision.tokens_in ?? 'Chưa đo'} / {message.decision.tokens_out ?? 'Chưa đo'}</dd></div>
+          <div><dt>Thời gian</dt><dd>{message.decision.latency_ms} ms</dd></div>
+          <div><dt>Tác động</dt><dd>Chỉ đọc · chưa gửi ra ngoài</dd></div></dl>
+        {message.decision.error_category && <p>AI chưa xử lý được yêu cầu. Bạn vẫn có thể xem dữ kiện đơn.</p>}
+      </details>}
+    </div>
   </div>
 }
 
@@ -55,15 +64,15 @@ function CancelDialog({ order, options, busy, error, onToggle, onClose, onConfir
     <div className="dialog-content">
       <div className="dialog-top"><span className="problem-symbol"><CircleAlert size={25} /></span>
         <button className="icon-control" type="button" aria-label="Đóng hộp thoại" onClick={onClose} disabled={busy}><X size={20} /></button></div>
-      <h2 id="cancel-title">Xác nhận hủy đơn miễn chờ duyệt</h2>
-      <p>Đơn <strong>#{order.order_id}</strong> đủ điều kiện hủy tức thì.</p>
+      <h2 id="cancel-title">Xác nhận gửi nháp kiểm tra hủy</h2>
+      <p>Đơn <strong>#{order.order_id}</strong> đủ điều kiện gửi yêu cầu kiểm tra trong bản demo.</p>
       <ul>{order.cancel_reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
-      <div className="refund-total"><div><span>Hoàn tiền mô phỏng</span><small>Về ví trong {order.refund_minutes} phút theo kịch bản demo</small></div><strong>{money.format(order.product.price)}</strong></div>
+      <div className="refund-total"><div><span>Giá trị đơn tham chiếu</span><small>Chưa hủy đơn, chưa hoàn tiền · chờ người duyệt</small></div><strong>{money.format(order.product.price)}</strong></div>
       {options.shop && <label className="reorder-option"><input type="checkbox" checked={options.suggest} disabled={busy} onChange={event => onToggle(event.target.checked)} />
-        Hiện gợi ý đặt lại tại {options.shop.name} (giao 2h)</label>}
+        Hiện gợi ý đặt lại tại {options.shop.name} (chưa xác minh tồn kho)</label>}
       {error && <p className="inline-error" role="alert">{error}</p>}
       <div className="dialog-actions"><button className="button button-neutral" type="button" autoFocus disabled={busy} onClick={onClose}>Giữ lại đơn</button>
-        <button className="button button-danger-solid" type="button" disabled={busy} onClick={onConfirm}>{busy ? 'Đang xử lý…' : 'Xác nhận hủy ngay'}</button></div>
+        <button className="button button-danger-solid" type="button" disabled={busy} onClick={onConfirm}>{busy ? 'Đang xử lý…' : 'Lưu nháp chờ duyệt'}</button></div>
     </div>
   </dialog>
 }
@@ -171,14 +180,14 @@ export default function OrderWorkspace() {
   }
   function send(raw: string) {
     const text = raw.trim()
-    if (!text || loading || loadError || cancelled || typing?.id === activeId) return
+    if (!text || loading || loadError || typing?.id === activeId) return
     void perform('send', async () => {
       const buyer = message('BUYER', text)
       const name = handoff?.contact.name
       add(activeId, buyer)
       setInput('')
       const response = await orderApi.chat(text)
-      const reply = message(response.chat_mode, response.text, name, response.source)
+      const reply = { ...message(response.chat_mode, response.text, name, response.source), decision: response.decision }
       if (response.diagnosis && response.diagnosis.order_id !== activeId) {
         showOrder(response.diagnosis)
         setMessages(previous => ({ ...previous, [activeId]: (previous[activeId] ?? []).filter(entry => entry.id !== buyer.id) }))
@@ -202,7 +211,7 @@ export default function OrderWorkspace() {
       setHandoff(next)
       setSolution(null)
       setPanel('chat')
-      add(id, message('HANDOFF', `Đã chuyển hồ sơ #${id} đến ${next.contact.name}`))
+      add(id, message('HANDOFF', `Mở hồ sơ #${id} trong hội thoại mô phỏng`))
       window.clearTimeout(greetingTimer.current)
       setTyping({ id, name: next.contact.name })
       greetingTimer.current = window.setTimeout(() => {
@@ -222,7 +231,7 @@ export default function OrderWorkspace() {
   function openPickup() {
     const hub = order?.route_points.find(point => point.status === 'stuck')
     if (!hub) return
-    void perform('pickup', async () => setSolution({ type: 'pickup', pickup: await orderApi.pickup(activeId, hub.location_id) }))
+    void perform('pickup', async () => setSolution({ type: 'pickup', pickup: await orderApi.pickup(activeId, hub.location_id, order!.assessment_id) }))
   }
   function openCancel(shop?: Shop) {
     if (!order?.rules.instant_cancel_eligible || cancelled) return
@@ -234,7 +243,7 @@ export default function OrderWorkspace() {
     if (!order || !cancelOptions) return
     const shop = cancelOptions.suggest ? cancelOptions.shop : null
     void perform('cancel', async () => {
-      const result = await orderApi.cancel(order.order_id, shop?.shop_id ?? null)
+      const result = await orderApi.cancel(order.order_id, shop?.shop_id ?? null, order.assessment_id)
       setOrder({ ...order, cancellation: result })
       setItems(previous => previous.map(item => item.order_id === activeId ? { ...item, cancelled: true } : item))
       setCancelOptions(null)
@@ -245,13 +254,13 @@ export default function OrderWorkspace() {
   }
   function reorder(shop: Shop) {
     void perform('draft', async () => {
-      const result = await orderApi.reorder(activeId, shop.shop_id)
+      const result = await orderApi.reorder(activeId, shop.shop_id, order!.assessment_id)
       setDraftNotice(`Đã lưu bản nháp đặt lại tại ${result.shop_name}. Đang chờ duyệt.`)
     })
   }
   function refundCard(receipt: Cancellation) {
     return <div className="refund-card"><span className="refund-icon"><Check size={20} /></span><div>
-      <h3>Đã hủy đơn #{activeId}</h3><p>Hoàn tiền mô phỏng <strong>{money.format(receipt.refund_amount)}</strong> về ví trong {receipt.refund_minutes} phút.</p>
+      <h3>Đã lưu nháp kiểm tra hủy #{activeId}</h3><p><strong>{receipt.receipt}</strong> · Chờ người duyệt. Đơn chưa bị hủy, chưa hoàn tiền.</p>
       {receipt.alternative_shops.length > 0 && <button className="text-action" type="button" onClick={() => { setSolution({ type: 'alternatives' }); setPanel('map') }}>
         Xem gợi ý đặt lại<ArrowRight size={15} /></button>}
       {draftNotice && <p className="draft-notice" role="status">{draftNotice}</p>}
@@ -267,7 +276,7 @@ export default function OrderWorkspace() {
 
     <main id="order-workspace" className="workspace-body">
       <div className="workspace-title"><h2>Theo dõi đơn hàng</h2>
-        {demoNow && <p><Clock3 size={15} /> Dữ liệu demo ghi nhận lúc {demoNow.slice(11)} · {demoNow.slice(0, 10).split('-').reverse().join('/')}</p>}
+        {demoNow && <p><Clock3 size={15} /> Dữ liệu demo · {demoNow.slice(11, 16)} UTC+7 · {demoNow.slice(0, 10).split('-').reverse().join('/')}</p>}
       </div>
       <nav className="workspace-tabs" aria-label="Nội dung theo dõi đơn">
         {tabs.map(({ key, label, Icon }) => <button key={key} type="button" aria-pressed={panel === key} onClick={() => setPanel(key)}><Icon size={16} />{label}</button>)}
@@ -282,10 +291,10 @@ export default function OrderWorkspace() {
             {loadError && <div className="panel-feedback"><p role="alert">{loadError}</p><button className="button button-neutral" type="button" onClick={() => { setLoadError(''); setLoading(true); setLoadAttempt(loadAttempt + 1) }}>Thử lại</button></div>}
             {items.map(item => <button className="order-list-item" type="button" key={item.order_id} aria-pressed={activeId === item.order_id} disabled={!!pending} onClick={() => selectOrder(item.order_id)}>
               <Thumbnail category={item.product.category} /><div className="order-list-copy"><span className="order-code">#{item.order_id}</span><strong>{item.product.name}</strong>
-                <span className={`order-status ${tone(item)}`}><i />{item.cancelled ? 'Đã hủy (Hoàn tiền)' : item.status_label}</span></div><ChevronRight className="order-chevron" size={15} />
+                <span className={`order-status ${tone(item)}`}><i />{item.cancelled ? 'Có nháp chờ duyệt' : item.status_label}</span></div><ChevronRight className="order-chevron" size={15} />
             </button>)}
           </div>
-          <div className="orders-footer"><PackageOpen size={15} />Chọn đơn để xem hành trình</div>
+          <div className="orders-footer"><PackageOpen size={15} />Dữ liệu tổng hợp · thao tác chỉ là nháp</div>
         </section>
 
         <section className="workspace-panel chat-panel" aria-label="Khung trò chuyện">
@@ -306,11 +315,15 @@ export default function OrderWorkspace() {
               <ChatMessage message={{ id: 'diagnosis', role: 'AI_AGENT', text: order.summary }} />
               <div className="diagnosis-card"><div className="diagnosis-product"><Thumbnail category={order.product.category} />
                 <div><span className="order-code">#{activeId}</span><h3>{order.product.name}</h3><p>{order.shop_name}</p></div><strong className="price">{money.format(order.product.price)}</strong></div>
-                <div className="diagnosis-facts"><div><span>Trạng thái</span><strong>{order.status_label}</strong></div><div><span>Đứng yên</span><strong className={order.rules.instant_cancel_eligible ? 'fact-alert' : ''}>{number.format(order.rules.stuck_days)} ngày</strong></div>
+                <details className="decision-inspector evidence-inspector"><summary>Căn cứ dữ liệu · ảnh chụp, không trực tiếp</summary>
+                  <p>Mốc đối chiếu: {order.as_of}. Tọa độ bản đồ được làm thô; đường nối minh họa.</p>
+                  <ul>{order.facts.map(fact => <li key={fact.id}><code>{fact.source_ref}</code> · {fact.value}</li>)}</ul>
+                </details>
+                <div className="diagnosis-facts"><div><span>Trạng thái</span><strong>{order.status_label}</strong></div><div><span>Từ lần cập nhật</span><strong className={order.rules.instant_cancel_eligible ? 'fact-alert' : ''}>{number.format(order.rules.stuck_days)} ngày</strong></div>
                   <div><span>Dời lịch</span><strong className={order.rules.instant_cancel_eligible ? 'fact-alert' : ''}>{order.rules.delay_count} lần</strong></div></div>
                 {!handoff && !cancelled && (order.handoff || order.rules.instant_cancel_eligible) && <div className="diagnosis-actions">
                   {order.handoff && <button type="button" className="button button-primary" disabled={!!pending} onClick={startHandoff}><MessageCircle size={16} />{order.handoff.label}<ChevronRight className="button-end" size={16} /></button>}
-                  {order.rules.instant_cancel_eligible && <button type="button" className="button button-danger" disabled={!!pending} onClick={() => openCancel()}><CircleAlert size={16} />Hủy &amp; Hoàn tiền tức thì</button>}
+                  {order.rules.instant_cancel_eligible && <button type="button" className="button button-danger" disabled={!!pending} onClick={() => openCancel()}><CircleAlert size={16} />Yêu cầu kiểm tra hủy</button>}
                 </div>}
               </div>
             </>}
@@ -321,10 +334,10 @@ export default function OrderWorkspace() {
           <div className="composer">
             {handoff && <div className="quick-chips" aria-label="Gợi ý trả lời nhanh">{handoff.quick_chips.map(chip => <button type="button" key={chip} disabled={!!pending || typing?.id === activeId} onClick={() => send(chip)}>{chip}</button>)}</div>}
             <form className="composer-form" onSubmit={submit}>
-              <textarea ref={inputRef} aria-label="Tin nhắn" rows={1} value={input} maxLength={1000} disabled={loading || !!loadError || !!cancelled} onChange={event => setInput(event.target.value)}
-                placeholder={cancelled ? 'Đơn đã hủy trong phiên demo' : handoff ? `Nhắn cho ${handoff.contact.name}…` : 'Hỏi về đơn hàng của bạn…'}
+              <textarea ref={inputRef} aria-label="Tin nhắn" rows={1} value={input} maxLength={1000} disabled={loading || !!loadError} onChange={event => setInput(event.target.value)}
+                placeholder={handoff ? `Nhắn cho ${handoff.contact.name}…` : 'Hỏi về đơn hàng của bạn…'}
                 onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(input) } }} />
-              <button className="send-button" type="submit" aria-label="Gửi tin nhắn" disabled={!input.trim() || !!pending || !!cancelled || typing?.id === activeId}><Send size={18} /></button>
+              <button className="send-button" type="submit" aria-label="Gửi tin nhắn" disabled={!input.trim() || !!pending || typing?.id === activeId}><Send size={18} /></button>
             </form>
           </div>
         </section>
@@ -333,29 +346,29 @@ export default function OrderWorkspace() {
           <div className="panel-heading"><span className="panel-icon map-icon"><MapPin size={20} /></span><div><h2 id="map-heading">Bản đồ hành trình</h2><p>{activeId ? `Đơn hàng #${activeId}` : 'Hành trình giao nhận'}</p></div>
             <span className="map-city">HÀ NỘI</span></div>
           <div className={`map-stage ${solution ? 'with-solution' : ''}`}>
-            <JourneyMap order={order} pickup={solution?.type === 'pickup' ? solution.pickup : undefined} shops={altShops} overlay={!!solution} />
+            <JourneyMap order={order} shops={altShops} overlay={!!solution} />
             <div className={`map-details ${solution ? 'map-overlay' : ''}`}>
             {!order && <div className="map-card no-route"><MapPin size={20} /><p>Chọn một đơn để xem các điểm giao nhận.</p></div>}
             {solution?.type === 'pickup' && <><PickupCard pickup={solution.pickup} /><button className="text-action close-solution" type="button" onClick={() => setSolution(null)}><ArrowLeft size={15} /> Về hành trình đơn</button></>}
-            {altShops && altShops.length > 0 && <><h3 className="alternatives-title"><ShoppingBag size={17} /> Shop thay thế giao 2h</h3>
+            {altShops && altShops.length > 0 && <><h3 className="alternatives-title"><ShoppingBag size={17} /> Điểm bán tham khảo</h3>
               {altShops.map(shop => <div className="map-card solution-card shop-card" key={shop.shop_id}>
                 <div className="solution-caption">{number.format(shop.distance_km)} km đường chim bay <strong>{number.format(shop.rating)} ★</strong></div>
-                <h3>{shop.product.name}</h3><p><strong>{money.format(shop.product.price)}</strong> · {shop.name}</p><p>{shop.address}</p><p><Truck size={14} /> Giao dự kiến trong 2 giờ</p>
+                <h3>{shop.product.name}</h3><p><strong>{money.format(shop.product.price)}</strong> · {shop.name}</p><p>{shop.address}</p><p><Truck size={14} /> Chưa xác minh tồn kho hoặc thời gian giao</p>
                 <button className="button button-primary" disabled={!!pending || (!!cancelled && !!draftNotice)} type="button" onClick={() => cancelled ? reorder(shop) : openCancel(shop)}>
-                  {cancelled ? (draftNotice ? 'Đã lưu bản nháp' : 'Tạo bản nháp đặt lại') : 'Hủy đơn cũ & Đặt lại ngay'}<ArrowRight size={16} /></button>
+                  {cancelled ? (draftNotice ? 'Đã lưu bản nháp' : 'Tạo bản nháp đặt lại') : 'Lưu yêu cầu kiểm tra & xem gợi ý'}<ArrowRight size={16} /></button>
               </div>)}
               {draftNotice && <p className="draft-notice" role="status">{draftNotice}</p>}
               <button className="text-action close-solution" type="button" onClick={() => setSolution(null)}><ArrowLeft size={15} /> Về hành trình đơn</button>
             </>}
             {order && !solution && <div className="map-card map-summary"><div className="map-summary-title"><span className="map-point-icon"><MapPin size={17} /></span><div>
-              <h3>{cancelled ? 'Hành trình trước khi hủy' : order.status_label}</h3><p>{cancelled ? 'Đơn đã hủy trong phiên demo' : `Dự kiến trên đơn ${order.current_eta_display}`}</p></div></div>
-              {!cancelled && order.rules.hub_pickup_eligible && <button className="button button-primary" type="button" disabled={!!pending} onClick={openPickup}><Navigation size={16} />Tự ra bưu cục lấy hàng<ChevronRight className="button-end" size={16} /></button>}
+              <h3>{order.status_label}</h3><p>{`Dự kiến trên đơn ${order.current_eta_display}`}</p></div></div>
+              {!cancelled && order.rules.hub_pickup_eligible && <button className="button button-primary" type="button" disabled={!!pending} onClick={openPickup}><MapPin size={16} />Hỏi điều kiện nhận tại bưu cục<ChevronRight className="button-end" size={16} /></button>}
               {(!cancelled ? order.rules.alternative_shops : cancelled.alternative_shops).length > 0 && <button className="button button-primary" type="button" disabled={!!pending} onClick={() => setSolution({ type: 'alternatives' })}><ShoppingBag size={16} />
-                {cancelled ? 'Xem Shop thay thế' : 'Tìm Shop thay thế giao 2h'}<ChevronRight className="button-end" size={16} /></button>}
+                {cancelled ? 'Xem Shop thay thế' : 'Tìm Điểm bán tham khảo'}<ChevronRight className="button-end" size={16} /></button>}
             </div>}
             </div>
           </div>
-          <div className="map-legend" aria-label="Chú thích bản đồ"><span><i className="complete" /> Đã qua</span><span><i className="stuck" /> Đang kẹt</span><span><i className="active" /> Đang giao</span><span><i className="receive" /> Điểm nhận</span></div>
+          <div className="map-legend" aria-label="Chú thích bản đồ"><span><i className="complete" /> Đã qua</span><span><i className="stuck" /> Ghi nhận cuối</span><span><i className="active" /> Sự kiện giao</span><span><i className="receive" /> Điểm nhận</span></div>
         </section>
       </div>
     </main>

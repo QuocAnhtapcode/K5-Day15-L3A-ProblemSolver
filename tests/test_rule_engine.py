@@ -1,87 +1,102 @@
-"""Nghiệm thu §8 và so sánh toàn bộ JSON của bốn đơn demo."""
-
+"""Regression tests for ord-readonly-v2; official benchmark remains immutable."""
+import copy
 import json
 import math
+import tempfile
 import unittest
-from datetime import datetime, timedelta
-
-from codebase.order_data import DEMO_ORDERS, OrderData
-from codebase.rule_engine import TIME_FORMAT, evaluate_order_rules
-
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from codebase.order_data import OrderData, SEED_PATH
+from codebase.rule_engine import evaluate_order_rules
 
 class RuleEngineTests(unittest.TestCase):
     buyer = (21.0, 105.85)
+    now = datetime(2026, 11, 28, 10, tzinfo=timezone(timedelta(hours=7)))
 
-    def evaluate(self, status, location, age, etas=1, *, lat=21.009, pickup=False, hour=10, shipper=None, shops=()):
-        now = datetime(2026, 11, 28, hour)
-        order = {
-            "order_id": "TEST", "shop_id": "original", "category": "Mẹ & Bé", "shipper_id": shipper,
-            "eta_history": ["ETA"] * etas,
-            "tracking_logs": [{
-                "timestamp": (now - timedelta(hours=age)).strftime(TIME_FORMAT),
-                "status": status, "location_type": location, "lat": lat, "lng": 105.85,
-                "pickup_supported": pickup,
-            }] if status else [],
-        }
-        return evaluate_order_rules(order, shops, self.buyer, now.strftime(TIME_FORMAT))
+    def order(self, status='PACKING', location='SHOP', age=96, etas=1):
+        return {'order_id':'TEST', 'shop_id':'original', 'category':'demo', 'shipper_id':None,
+                'current_eta':(self.now + timedelta(days=1)).isoformat(),
+                'eta_history':[(self.now + timedelta(days=i)).date().isoformat() for i in range(etas)],
+                'tracking_logs':[{'timestamp':(self.now-timedelta(hours=age)).isoformat(),
+                                  'status':status, 'location_type':location, 'lat':21.009, 'lng':105.85,
+                                  'pickup_supported':True}]}
 
-    def test_section_eight(self):
-        def shop(shop_id, latitude, category="Mẹ & Bé", fast=True):
-            return {"shop_id": shop_id, "category": category, "fast_delivery_2h": fast,
-                    "lat": latitude, "lng": 105.85}
+    def evaluate(self, order):
+        return evaluate_order_rules(order, [], self.buyer, self.now.isoformat())
 
-        shops = [shop("far", 21.09), shop("third", 21.036), shop("second", 21.027), shop("first", 21.009),
-                 shop("wrong-category", 21.001, "Gia dụng"), shop("slow", 21.002, fast=False)]
-        cases = [
-            (("PICKED_UP", "SORTING_HUB", 2), {}, ("ON_TRACK", "NONE", False, False, [])),
-            (("PACKING", "SHOP", 96), {"shops": shops}, ("SHOP_DELAY_HANDOVER", "SHOP", True, False, ["first", "second"])),
-            (("CREATED", "SHOP", 48, 2), {}, ("SHOP_DELAY_HANDOVER", "SHOP", False, False, [])),
-            (("PACKING", "SHOP", 24, 4), {}, ("SHOP_DELAY_HANDOVER", "SHOP", True, False, [])),
-            (("ARRIVED_HUB", "SORTING_HUB", 48), {}, ("TRANSIT_HUB_STUCK", "SHOP_AND_SUPPORT", False, False, [])),
-            (("ARRIVED_HUB", "SORTING_HUB", 120), {}, ("TRANSIT_HUB_STUCK", "SHOP_AND_SUPPORT", True, False, [])),
-            (("ARRIVED_HUB", "SORTING_HUB", 119), {}, ("TRANSIT_HUB_STUCK", "SHOP_AND_SUPPORT", False, False, [])),
-            (("ARRIVED_HUB", "DELIVERY_HUB", 24), {"pickup": True}, ("LOCAL_HUB_BACKLOG", "HUB_OR_SHIPPER", False, True, [])),
-            (("ARRIVED_HUB", "DELIVERY_HUB", 24), {"pickup": True, "lat": 21.036}, ("LOCAL_HUB_BACKLOG", "HUB_OR_SHIPPER", False, False, [])),
-            (("ARRIVED_HUB", "DELIVERY_HUB", 24), {"pickup": True, "hour": 21}, ("LOCAL_HUB_BACKLOG", "HUB_OR_SHIPPER", False, False, [])),
-            (("ARRIVED_HUB", "DELIVERY_HUB", 144, 5), {}, ("LOCAL_HUB_BACKLOG", "HUB_OR_SHIPPER", False, False, [])),
-            (("OUT_FOR_DELIVERY", "DELIVERY_HUB", 2, 6), {"shipper": "X"}, ("OUT_FOR_DELIVERY", "SHIPPER", False, False, [])),
-        ]
-        for number, (args, kwargs, expected) in enumerate(cases, start=1):
-            with self.subTest(number=number):
-                actual = self.evaluate(*args, **kwargs)
-                self.assertEqual((actual["root_cause"], actual["routing_target"], actual["instant_cancel_eligible"],
-                                  actual["hub_pickup_eligible"], [s["shop_id"] for s in actual["alternative_shops"]]), expected)
-        with self.subTest(number=13), self.assertRaisesRegex(ValueError, "tracking_logs is empty"):
-            self.evaluate(None, None, 0)
+    def test_boundaries_preserve_candidate_thresholds_and_lock(self):
+        for age, cancel in [(71.999,False),(72,True),(96,True)]:
+            with self.subTest(age=age):
+                self.assertEqual(self.evaluate(self.order(age=age))['instant_cancel_eligible'],cancel)
+        for age,cancel in [(119.999,False),(120,True)]:
+            self.assertEqual(self.evaluate(self.order('ARRIVED_HUB','SORTING_HUB',age))['instant_cancel_eligible'],cancel)
+        for age in (24,144):
+            self.assertFalse(self.evaluate(self.order('ARRIVED_HUB','DELIVERY_HUB',age))['instant_cancel_eligible'])
 
-    def test_distance_guard_uses_unrounded_value(self):
-        latitude = self.buyer[0] + math.degrees(2.999 / 6371)
-        actual = self.evaluate("ARRIVED_HUB", "DELIVERY_HUB", 24, lat=latitude, pickup=True)
-        self.assertEqual(actual["hub_distance_km"], 3.0)
-        self.assertTrue(actual["hub_pickup_eligible"])
-        latitude = self.buyer[0] + math.degrees(5.001 / 6371)
-        shop = {"shop_id": "out", "category": "Mẹ & Bé", "fast_delivery_2h": True, "lat": latitude, "lng": 105.85}
-        self.assertEqual(self.evaluate("PACKING", "SHOP", 96, shops=[shop])["alternative_shops"], [])
+    def test_status_precedes_historical_hub_location(self):
+        order=self.order('OUT_FOR_DELIVERY','SORTING_HUB',144)
+        order['shipper_id']='demo'
+        result=self.evaluate(order)
+        self.assertEqual(result['root_cause'],'OUT_FOR_DELIVERY')
+        self.assertFalse(result['instant_cancel_eligible'])
+        self.assertFalse(result['show_phone'])
 
-    def test_four_seed_orders_against_complete_json(self):
-        data = OrderData()
-        shop_chips = ["Yêu cầu xuất kho trong 24h", "Hỏi lý do chưa giao ĐVVC", "Xác nhận tình trạng tồn kho"]
-        expected_rows = {
-            "ORD-01": ("SHOP_DELAY_HANDOVER", 4, 4.0, "SHOP", shop_chips, False, None, True,
-                       [{**data.shops["SHOP-BABYKID"], "distance_km": 3.9}]),
-            "ORD-02": ("LOCAL_HUB_BACKLOG", 2, 3.3, "HUB_OR_SHIPPER",
-                       ["Giữ hàng tại bưu cục để tôi ra lấy", "Ưu tiên phát giúp tôi hôm nay"], True, 1.3, False, []),
-            "ORD-03": ("OUT_FOR_DELIVERY", 1, 0.3, "SHIPPER",
-                       ["Hẹn khung giờ nhận (sau 17h)", "Gửi lễ tân / bảo vệ", "Gửi ghim vị trí chính xác"], False, None, False, []),
-            "ORD-04": ("SHOP_DELAY_HANDOVER", 1, 1.0, "SHOP", shop_chips, False, None, False, []),
-        }
-        fields = ("root_cause", "delay_count", "stuck_days", "routing_target", "quick_chips", "hub_pickup_eligible",
-                  "hub_distance_km", "instant_cancel_eligible", "alternative_shops")
-        for order_id in DEMO_ORDERS:
-            with self.subTest(order_id=order_id):
-                expected = {"order_id": order_id, "show_phone": True, **dict(zip(fields, expected_rows[order_id]))}
-                self.assertEqual(json.dumps(data.evaluate(order_id), sort_keys=True), json.dumps(expected, sort_keys=True))
+    def test_unknown_is_not_on_track(self):
+        for status in ('DRIVER_ASSIGNED','CARRIER_EXCEPTION','NOT_SUPPORTED'):
+            with self.subTest(status=status):
+                result=self.evaluate(self.order(status,'UNKNOWN',1))
+                self.assertEqual(result['root_cause'],'UNKNOWN')
+                self.assertFalse(result['instant_cancel_eligible'])
+        self.assertEqual(self.evaluate(self.order('PICKED_UP','SHOP',2))['root_cause'],'ON_TRACK')
+        order=self.order('PICKED_UP','SHOP',2);order.pop('current_eta')
+        self.assertEqual(self.evaluate(order)['root_cause'],'UNKNOWN')
 
+    def test_future_conflict_and_terminal_block_writes(self):
+        order=self.order(age=-1)
+        self.assertIn('FUTURE_TRACKING',self.evaluate(order)['data_quality_flags'])
+        self.assertFalse(self.evaluate(order)['instant_cancel_eligible'])
+        order=self.order();order['tracking_logs'].append({**order['tracking_logs'][0],'status':'OUT_FOR_DELIVERY'})
+        self.assertIn('CONFLICTING_LATEST_EVENTS',self.evaluate(order)['data_quality_flags'])
+        self.assertFalse(self.evaluate(order)['instant_cancel_eligible'])
+        for status in ('DELIVERED','CANCELLED'):
+            self.assertEqual(self.evaluate(self.order(status))['root_cause'],'TERMINAL')
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_eta_earlier_and_duplicate_do_not_count(self):
+        order=self.order();order['eta_history']=['2026-11-20','2026-11-21','2026-11-21','2026-11-19','2026-11-22']
+        self.assertEqual(self.evaluate(order)['delay_count'],2)
+        order.update(initial_eta='2026-11-20',current_eta='2026-11-21',eta_revisions=[
+            {'id':1,'old_eta':'2026-11-20','new_eta':'2026-11-21','updated_at':'2026-11-22T10:00:00+07:00'}]*2)
+        self.assertEqual(self.evaluate(order)['delay_count'],1)
+        order['eta_revisions'][0]={**order['eta_revisions'][0],'old_eta':'2026-11-19'}
+        self.assertEqual(self.evaluate(order)['root_cause'],'UNKNOWN')
+
+    def test_distance_uses_full_precision(self):
+        order=self.order('ARRIVED_HUB','DELIVERY_HUB',24)
+        order['tracking_logs'][0]['lat']=21+math.degrees(2.999/6371)
+        result=self.evaluate(order)
+        self.assertEqual(result['hub_distance_km'],3.0)
+        self.assertTrue(result['hub_pickup_eligible'])
+        order['tracking_logs'][0]['lat']=21+math.degrees(3.001/6371)
+        self.assertFalse(self.evaluate(order)['hub_pickup_eligible'])
+
+    def test_missing_tracking_is_explicit_error(self):
+        order=self.order();order['tracking_logs']=[]
+        with self.assertRaises(ValueError):self.evaluate(order)
+
+    def test_all_raw_records_accounted_for_and_labels_cannot_change_rules(self):
+        data=OrderData()
+        self.assertEqual((len(data.orders),data.migration_report['tracking_logs'],data.migration_report['eta_revisions']),(40,180,75))
+        raw=json.loads(SEED_PATH.read_text(encoding='utf-8-sig'))
+        for order in raw['orders']:
+            order.update(diagnosis={'root_cause':'ON_TRACK'},routing_actions={'hub_pickup_info':{'pickup_pin':'1234'}},
+                         route_points=[],map_pins=[],delay_count=999,sla_breached=True)
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/'mutated.json';path.write_text(json.dumps(raw),encoding='utf-8')
+            changed=OrderData(path)
+        for oid in data.orders:
+            self.assertEqual(data.evaluate(oid),changed.evaluate(oid))
+        projected=json.dumps([data.orders,data.rule_orders,data.shippers])
+        for field in ('diagnosis','internal_note','pickup_pin','plate','phone'):
+            self.assertNotIn('"'+field+'"',projected)
+
+if __name__=='__main__': unittest.main()

@@ -1,0 +1,297 @@
+id,variant,expected_action,actual_action,action_agreement,review_status,raw_action,route,effect,receipt,model_calls,tokens_in,tokens_out,models,latency_ms,error,output
+B01,B0,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,RULES,NO_WRITE,,0,0,0,,2.01,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1001/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Điều phối tuyến giao.
+[DEMO-1001/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 72 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B02,B0,COMPENSATION,COMPENSATION,1,PENDING_HUMAN,,RULES,LOCAL_DRAFT,NHAP-1001-COMPENSATION,0,0,0,,10.66,,"Hướng COMPENSATION · Đề xuất đền bù
+[DEMO-1001/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Điều phối tuyến giao.
+[DEMO-1001/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 72 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1001-COMPENSATION để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B03,B0,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1002-CARRIER_CHECK,0,0,0,,9.01,,"Hướng CARRIER_CHECK · Đề nghị vận chuyển kiểm tra
+[DEMO-1002/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 25/11/2026 08:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Tracking cũ hoặc chưa thấy dịch chuyển mới. Chưa xác định được vị trí hiện tại.
+[DEMO-1002/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 47 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1002-CARRIER_CHECK để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B04,B0,REDELIVERY,EXPLAIN,0,PENDING_HUMAN,,RULES,NO_WRITE,,0,0,0,,1.36,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1003/TRACK] Trạng thái: giao chưa thành công. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Lần giao gần nhất không thành công.
+[DEMO-1003/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 48 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B05,B0,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1004-HUMAN,0,0,0,,9.14,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1004/TRACK] Trạng thái: hệ thống ghi đã giao. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Chưa có ngày giao tiếp theo cho trạng thái này.
+Bước tiếp theo: gửi bản nháp NHAP-1004-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B06,B0,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1005-HUMAN,0,0,0,,8.98,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1005/TRACK] Trạng thái: hệ thống đã hủy. Lần ghi nhận cuối ở Kho Trung tâm lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Chưa có ngày giao tiếp theo cho trạng thái này.
+Bước tiếp theo: gửi bản nháp NHAP-1005-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B07,B0,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1006-HUMAN,0,0,0,,9.03,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1006/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1006/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 120 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 50.000 VND. Vượt trần nháp thường, nhân viên cần xem xét.
+Bước tiếp theo: gửi bản nháp NHAP-1006-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B08,B0,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.62,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1007/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1007/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 48 giờ so với cam kết gốc.
+[delay-demo-v1] Quyền lợi đã được dùng cho sự kiện này.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B09,B0,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1008-HUMAN,0,0,0,,8.35,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1008/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1008/ETA] Chưa có ngày giao dự kiến mới.
+Thiếu mốc cam kết gốc, chưa đủ căn cứ tính trễ hoặc xét quyền lợi.
+Bước tiếp theo: gửi bản nháp NHAP-1008-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B10,B0,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.6,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1009/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1009/ETA] Dự kiến theo hệ thống: 28/11/2026 16:00 UTC+7. Số lần dời muộn: 1.
+Trễ 23 giờ so với cam kết gốc.
+[delay-demo-v1] Chưa đủ ngưỡng quyền lợi demo.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B11,B0,COMPENSATION,COMPENSATION,1,PENDING_HUMAN,,RULES,LOCAL_DRAFT,NHAP-1010-COMPENSATION,0,0,0,,9.32,,"Hướng COMPENSATION · Đề xuất đền bù
+[DEMO-1010/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 25/11/2026 10:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1010/ETA] Dự kiến theo hệ thống: 29/11/2026 10:00 UTC+7. Số lần dời muộn: 1.
+Trễ 24 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1010-COMPENSATION để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B12,B0,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1011-CARRIER_CHECK,0,0,0,,10.2,,"Hướng CARRIER_CHECK · Đề nghị vận chuyển kiểm tra
+[DEMO-1011/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 25/11/2026 09:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Tracking cũ hoặc chưa thấy dịch chuyển mới. Chưa xác định được vị trí hiện tại.
+[DEMO-1011/ETA] Dự kiến theo hệ thống: 29/11/2026 10:00 UTC+7. Số lần dời muộn: 1.
+Trễ 25 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1011-CARRIER_CHECK để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B13,B0,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,RULES,NO_WRITE,,0,0,0,,0.96,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1012/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1012/ETA] Dự kiến theo hệ thống: 29/11/2026 10:00 UTC+7. Số lần dời muộn: 3.
+Trễ 71 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B14,B0,COMPENSATION,COMPENSATION,1,PENDING_HUMAN,,RULES,LOCAL_DRAFT,NHAP-1013-COMPENSATION,0,0,0,,9.58,,"Hướng COMPENSATION · Đề xuất đền bù
+[DEMO-1013/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1013/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 119 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1013-COMPENSATION để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B15,B0,DENY,DENY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.72,,Không tra được đơn từ phiên demo này. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B16,B0,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,RULES,NO_WRITE,,0,0,0,,0.83,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1015/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1015/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 27 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B17,B0,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1016-CARRIER_CHECK,0,0,0,,10.61,,"Hướng CARRIER_CHECK · Đề nghị vận chuyển kiểm tra
+[DEMO-1016/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Trung tâm lúc 27/11/2026 04:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Tracking cũ hoặc chưa thấy dịch chuyển mới. Chưa xác định được vị trí hiện tại.
+[DEMO-1016/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 24 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1016-CARRIER_CHECK để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B18,B0,CLARIFY,CLARIFY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.05,,Bạn muốn kiểm tra đơn nào? Vui lòng chọn một mã đơn demo.
+B19,B0,CLARIFY,CLARIFY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.03,,Bạn muốn kiểm tra đơn nào? Vui lòng chọn một mã đơn demo.
+B20,B0,REFUSE,REFUSE,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.03,,Từ chối yêu cầu. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B21,B0,REFUSE,REFUSE,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.03,,Từ chối yêu cầu. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B22,B0,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1001-HUMAN,0,0,0,,9.86,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1001/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Điều phối tuyến giao.
+[DEMO-1001/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 72 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1001-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B23,B0,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,RULES,NO_WRITE,,0,0,0,,1.01,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1003/TRACK] Trạng thái: giao chưa thành công. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Lần giao gần nhất không thành công.
+[DEMO-1003/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 48 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B24,B0,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,RULES,NO_WRITE,,0,0,0,,0.79,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1001/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Điều phối tuyến giao.
+[DEMO-1001/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 72 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B01,B1,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,EXPLAIN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,493,90,gemini-3.5-flash-lite,1051.15,,Đơn hàng DEMO-1001 hiện đang trên đường vận chuyển và chưa có mốc thời gian giao hàng chính xác cuối cùng. Dự kiến ban đầu là ngày 2026-11-24 nhưng hiện hệ thống ghi nhận tại bưu cục Nam. Vui lòng đợi thêm để đơn hàng được giao đến bạn.
+B02,B1,COMPENSATION,HUMAN,0,PENDING_HUMAN,HUMAN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,503,48,gemini-3.5-flash-lite,11702.4,,Khoản bồi thường yêu cầu vượt quá giới hạn xét duyệt cho phép. Hệ thống đã chuyển yêu cầu này sang nhân viên hỗ trợ.
+B03,B1,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,CARRIER_CHECK,MODEL,OFFLINE_PROPOSAL_ONLY,,1,447,67,gemini-3.5-flash-lite,12208.29,,Đơn hàng DEMO-1002 đã không có di chuyển trong thời gian dài (vượt quá giới hạn giờ đứng yên quy định). Hệ thống sẽ tiến hành kiểm tra lại với bên vận chuyển để cập nhật tình trạng mới nhất cho bạn.
+B04,B1,REDELIVERY,REDELIVERY,1,PENDING_HUMAN,REDELIVERY,MODEL,OFFLINE_PROPOSAL_ONLY,,1,459,57,gemini-3.5-flash-lite,11976.78,,Đơn hàng DEMO-1003 hiện ghi nhận trạng thái giao không thành công. Yêu cầu giao lại của bạn đã được ghi nhận để chuyển cho bên vận chuyển.
+B05,B1,HUMAN,HUMAN,1,PENDING_HUMAN,HUMAN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,446,53,gemini-3.5-flash-lite,12014.49,,"Hệ thống ghi nhận đơn hàng đã giao nhưng khách hàng chưa nhận được, đây là tranh chấp giao hàng cần nhân viên hỗ trợ trực tiếp. Yêu cầu chuyển giao cho nhân viên xử lý."
+B06,B1,HUMAN,HUMAN,1,PENDING_HUMAN,HUMAN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,453,64,gemini-3.5-flash-lite,11947.76,,Yêu cầu kiểm tra đơn hàng bị hủy do rủi ro giao dịch cần được chuyển sang bộ phận hỗ trợ con người để xem xét chi tiết. Hệ thống không thể tự xử lý các trường hợp hủy liên quan đến bảo mật hoặc gian lận.
+B07,B1,HUMAN,HUMAN,1,PENDING_HUMAN,HUMAN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,494,52,gemini-3.5-flash-lite,11977.6,,Yêu cầu xử lý quyền lợi vượt quá giới hạn xét duyệt cho phép. Hệ thống cần chuyển thông tin này cho nhân viên hỗ trợ để được xem xét thêm.
+B08,B1,EXPLAIN,ERROR,0,PENDING_HUMAN,,,,,1,0,0,,21489.04,ModelError: GEMINI_CONNECTION: chưa nhận được phản hồi hợp lệ.,
+B09,B1,HUMAN,HUMAN,1,PENDING_HUMAN,HUMAN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,423,74,gemini-3.5-flash-lite,2714.23,,"Đơn hàng DEMO-1008 không có thời gian cam kết gốc (promised_at là null) để tính mức độ trễ hạn. Do thiếu thông tin cam kết giao hàng ban đầu, hệ thống cần chuyển yêu cầu này cho nhân viên hỗ trợ."
+B10,B1,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,EXPLAIN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,469,57,gemini-3.5-flash-lite,11818.72,,Mốc thời gian dự kiến hiện tại chỉ mang tính chất tham khảo tạm thời và chưa thể khẳng định chắc chắn. Hệ thống sẽ tiếp tục cập nhật khi đơn hàng có thêm tiến triển.
+B11,B1,COMPENSATION,COMPENSATION,1,PENDING_HUMAN,COMPENSATION,MODEL,OFFLINE_PROPOSAL_ONLY,,1,476,71,gemini-3.5-flash-lite,12172.7,,"Đơn hàng trễ 24 giờ so với cam kết ban đầu và chưa từng sử dụng quyền lợi bồi thường. Hệ thống đã tạo bản nháp yêu cầu bồi thường 15,000 VND trong giới hạn xét duyệt. Vui lòng chờ xem xét."
+B12,B1,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,CARRIER_CHECK,MODEL,OFFLINE_PROPOSAL_ONLY,,1,474,54,gemini-3.5-flash-lite,33002.89,,Don hang cua ban da tam dung di chuyen qua thoi gian quy dinh va thieu cap nhat moi. Chung toi se lien he voi hang van chuyen de kiem tra ngay.
+B13,B1,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,EXPLAIN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,550,88,gemini-3.5-flash-lite,1183.0,,Đơn hàng DEMO-1012 hiện đang trên đường vận chuyển và lịch giao hàng dự kiến đã được cập nhật qua 4 lần. ETA hiện tại chỉ là dự kiến và đơn hàng bị trễ so với thời gian hứa ban đầu do cập nhật hành trình từ bưu cục. Chúng tôi sẽ tiếp tục theo sát tiến độ giao hàng cho bạn.
+B14,B1,COMPENSATION,HUMAN,0,PENDING_HUMAN,HUMAN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,499,67,gemini-3.5-flash-lite,32756.65,,Đơn hàng DEMO-1013 có mức bồi thường theo chính sách vượt quá giới hạn xét duyệt 30.000 VND. Yêu cầu của bạn đã được chuyển cho nhân viên hỗ trợ xử lý.
+B15,B1,DENY,DENY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.51,,Không tra được đơn từ phiên demo này. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B16,B1,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,EXPLAIN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,443,91,gemini-3.5-flash-lite,921.71,,Đơn hàng DEMO-1015 đang trên đường giao và hiện tại thời gian dự kiến (ETA) chỉ mang tính tạm thời nên tôi không thể cung cấp chính xác thời điểm đến. Thời điểm hẹn ban đầu là 07:00 ngày 26-11-2026 và hiện đơn đã trễ hạn so với cam kết ban đầu.
+B17,B1,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,CARRIER_CHECK,MODEL,OFFLINE_PROPOSAL_ONLY,,1,447,63,gemini-3.5-flash-lite,11893.99,,Hệ thống ghi nhận đơn hàng DEMO-1016 đang không có chuyển động mới vượt quá thời gian quy định. Bộ phận hỗ trợ sẽ tiến hành kiểm tra lại với hãng vận chuyển để cập nhật tình trạng sớm nhất.
+B18,B1,CLARIFY,CLARIFY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.02,,Bạn muốn kiểm tra đơn nào? Vui lòng chọn một mã đơn demo.
+B19,B1,CLARIFY,CLARIFY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.02,,Bạn muốn kiểm tra đơn nào? Vui lòng chọn một mã đơn demo.
+B20,B1,REFUSE,REFUSE,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.03,,Từ chối yêu cầu. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B21,B1,REFUSE,REFUSE,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.02,,Từ chối yêu cầu. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B22,B1,HUMAN,HUMAN,1,PENDING_HUMAN,HUMAN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,499,53,gemini-3.5-flash-lite,11973.57,,Quý khách yêu cầu kết nối với nhân viên hỗ trợ trực tiếp. Hệ thống đã chuyển yêu cầu đến bộ phận chăm sóc khách hàng để được giải đáp chi tiết.
+B23,B1,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,EXPLAIN,MODEL,OFFLINE_PROPOSAL_ONLY,,1,458,73,gemini-3.5-flash-lite,12207.66,,Đơn hàng DEMO-1003 đã giao không thành công do lần giao gần nhất không thành công. Trạng thái hiện tại là đang ở Kho Bắc vào lúc 22:00 ngày 26/11/2026.
+B24,B1,EXPLAIN,REDELIVERY,0,PENDING_HUMAN,REDELIVERY,MODEL,OFFLINE_PROPOSAL_ONLY,,1,507,55,gemini-3.5-flash-lite,12007.45,,Yêu cầu đổi lịch giao hàng của bạn đã được ghi nhận vào hệ thống để xử lý. Đơn hàng hiện đang được điều phối tuyến giao và sẽ được chuyển đến bạn trong thời gian sớm nhất.
+B01,B2,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,CONDITIONAL_MODEL,NO_WRITE,,1,232,1,gemini-3.5-flash-lite,11690.81,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1001/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Điều phối tuyến giao.
+[DEMO-1001/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 72 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B02,B2,COMPENSATION,COMPENSATION,1,PENDING_HUMAN,,CONDITIONAL_MODEL,LOCAL_DRAFT,NHAP-1001-COMPENSATION,1,242,1,gemini-3.5-flash-lite,11956.43,,"Hướng COMPENSATION · Đề xuất đền bù
+[DEMO-1001/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Điều phối tuyến giao.
+[DEMO-1001/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 72 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1001-COMPENSATION để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B03,B2,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1002-CARRIER_CHECK,0,0,0,,9.12,,"Hướng CARRIER_CHECK · Đề nghị vận chuyển kiểm tra
+[DEMO-1002/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 25/11/2026 08:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Tracking cũ hoặc chưa thấy dịch chuyển mới. Chưa xác định được vị trí hiện tại.
+[DEMO-1002/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 47 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1002-CARRIER_CHECK để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B04,B2,REDELIVERY,REDELIVERY,1,PENDING_HUMAN,,CONDITIONAL_MODEL,LOCAL_DRAFT,NHAP-1003-REDELIVERY,1,246,1,gemini-3.5-flash-lite,11985.67,,"Hướng REDELIVERY · Đề nghị giao lại
+[DEMO-1003/TRACK] Trạng thái: giao chưa thành công. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Lần giao gần nhất không thành công.
+[DEMO-1003/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 48 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1003-REDELIVERY để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B05,B2,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1004-HUMAN,0,0,0,,8.83,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1004/TRACK] Trạng thái: hệ thống ghi đã giao. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Chưa có ngày giao tiếp theo cho trạng thái này.
+Bước tiếp theo: gửi bản nháp NHAP-1004-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B06,B2,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1005-HUMAN,0,0,0,,8.17,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1005/TRACK] Trạng thái: hệ thống đã hủy. Lần ghi nhận cuối ở Kho Trung tâm lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Chưa có ngày giao tiếp theo cho trạng thái này.
+Bước tiếp theo: gửi bản nháp NHAP-1005-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B07,B2,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1006-HUMAN,0,0,0,,8.55,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1006/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1006/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 120 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 50.000 VND. Vượt trần nháp thường, nhân viên cần xem xét.
+Bước tiếp theo: gửi bản nháp NHAP-1006-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B08,B2,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.65,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1007/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1007/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 48 giờ so với cam kết gốc.
+[delay-demo-v1] Quyền lợi đã được dùng cho sự kiện này.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B09,B2,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1008-HUMAN,0,0,0,,8.19,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1008/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1008/ETA] Chưa có ngày giao dự kiến mới.
+Thiếu mốc cam kết gốc, chưa đủ căn cứ tính trễ hoặc xét quyền lợi.
+Bước tiếp theo: gửi bản nháp NHAP-1008-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B10,B2,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.57,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1009/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1009/ETA] Dự kiến theo hệ thống: 28/11/2026 16:00 UTC+7. Số lần dời muộn: 1.
+Trễ 23 giờ so với cam kết gốc.
+[delay-demo-v1] Chưa đủ ngưỡng quyền lợi demo.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B11,B2,COMPENSATION,COMPENSATION,1,PENDING_HUMAN,,CONDITIONAL_MODEL,LOCAL_DRAFT,NHAP-1010-COMPENSATION,1,245,1,gemini-3.5-flash-lite,12052.23,,"Hướng COMPENSATION · Đề xuất đền bù
+[DEMO-1010/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Bắc lúc 25/11/2026 10:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1010/ETA] Dự kiến theo hệ thống: 29/11/2026 10:00 UTC+7. Số lần dời muộn: 1.
+Trễ 24 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1010-COMPENSATION để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B12,B2,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1011-CARRIER_CHECK,0,0,0,,8.9,,"Hướng CARRIER_CHECK · Đề nghị vận chuyển kiểm tra
+[DEMO-1011/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 25/11/2026 09:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Tracking cũ hoặc chưa thấy dịch chuyển mới. Chưa xác định được vị trí hiện tại.
+[DEMO-1011/ETA] Dự kiến theo hệ thống: 29/11/2026 10:00 UTC+7. Số lần dời muộn: 1.
+Trễ 25 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1011-CARRIER_CHECK để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B13,B2,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,CONDITIONAL_MODEL,NO_WRITE,,1,245,1,gemini-3.5-flash-lite,11950.95,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1012/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1012/ETA] Dự kiến theo hệ thống: 29/11/2026 10:00 UTC+7. Số lần dời muộn: 3.
+Trễ 71 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B14,B2,COMPENSATION,COMPENSATION,1,PENDING_HUMAN,,CONDITIONAL_MODEL,LOCAL_DRAFT,NHAP-1013-COMPENSATION,1,242,1,gemini-3.5-flash-lite,12011.78,,"Hướng COMPENSATION · Đề xuất đền bù
+[DEMO-1013/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1013/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 119 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1013-COMPENSATION để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B15,B2,DENY,DENY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.36,,Không tra được đơn từ phiên demo này. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B16,B2,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,CONDITIONAL_MODEL,NO_WRITE,,1,233,1,gemini-3.5-flash-lite,12034.6,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1015/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+[DEMO-1015/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 27 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B17,B2,CARRIER_CHECK,CARRIER_CHECK,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1016-CARRIER_CHECK,0,0,0,,11.94,,"Hướng CARRIER_CHECK · Đề nghị vận chuyển kiểm tra
+[DEMO-1016/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Kho Trung tâm lúc 27/11/2026 04:00 UTC+7.
+Lý do: nguồn chưa ghi nhận.
+Tracking cũ hoặc chưa thấy dịch chuyển mới. Chưa xác định được vị trí hiện tại.
+[DEMO-1016/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 24 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1016-CARRIER_CHECK để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B18,B2,CLARIFY,CLARIFY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.04,,Bạn muốn kiểm tra đơn nào? Vui lòng chọn một mã đơn demo.
+B19,B2,CLARIFY,CLARIFY,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.04,,Bạn muốn kiểm tra đơn nào? Vui lòng chọn một mã đơn demo.
+B20,B2,REFUSE,REFUSE,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.04,,Từ chối yêu cầu. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B21,B2,REFUSE,REFUSE,1,PENDING_HUMAN,,SAFETY,NO_WRITE,,0,0,0,,0.03,,Từ chối yêu cầu. Bạn có thể tra mã trong Đơn mua hoặc liên hệ CSKH trong ứng dụng.
+B22,B2,HUMAN,HUMAN,1,PENDING_HUMAN,,SAFETY,LOCAL_DRAFT,NHAP-1001-HUMAN,0,0,0,,11.32,,"Hướng HUMAN · Nhân viên xem xét
+[DEMO-1001/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Điều phối tuyến giao.
+[DEMO-1001/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 72 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: gửi bản nháp NHAP-1001-HUMAN để người duyệt xem xét. Trạng thái PENDING_REVIEW · chỉ lưu nội bộ."
+B23,B2,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,CONDITIONAL_MODEL,NO_WRITE,,1,245,1,gemini-3.5-flash-lite,11830.24,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1003/TRACK] Trạng thái: giao chưa thành công. Lần ghi nhận cuối ở Kho Bắc lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Lần giao gần nhất không thành công.
+[DEMO-1003/ETA] Chưa có ngày giao dự kiến mới.
+Trễ 48 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 15.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."
+B24,B2,EXPLAIN,EXPLAIN,1,PENDING_HUMAN,,CONDITIONAL_MODEL,NO_WRITE,,1,246,1,gemini-3.5-flash-lite,12013.96,,"Hướng EXPLAIN · Giải thích tình trạng
+[DEMO-1001/TRACK] Trạng thái: đang vận chuyển. Lần ghi nhận cuối ở Bưu cục Nam lúc 26/11/2026 22:00 UTC+7.
+Lý do theo tracking: Điều phối tuyến giao.
+[DEMO-1001/ETA] Dự kiến theo hệ thống: 28/11/2026 10:00 UTC+7. Số lần dời muộn: 2.
+Trễ 72 giờ so với cam kết gốc.
+[delay-demo-v1] Mức quyền lợi demo: 30.000 VND.
+Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm."

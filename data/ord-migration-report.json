@@ -1,0 +1,38 @@
+{
+  "schema_version": "ord-facts-v2",
+  "synthetic": true,
+  "as_of": "2026-11-27T15:30:00+07:00",
+  "source_sha256": "5f436442be34b46ae90f50125ece6422de6e51c931c5e1b30abfc0f1d5b35616",
+  "policy_version": "ord-readonly-v2",
+  "counts": {
+    "shops": 8,
+    "orders": 40,
+    "eta_history": 75,
+    "tracking_logs": 180,
+    "locations": 25,
+    "shippers": 10
+  },
+  "normalized_orders": 40,
+  "tracking_logs": 180,
+  "eta_revisions": 75,
+  "dropped_decision_fields": [
+    "diagnosis",
+    "routing_actions",
+    "map_pins",
+    "route_points",
+    "sla_breached",
+    "delay_count"
+  ],
+  "dropped_private_fields": [
+    "phone",
+    "plate",
+    "internal_note",
+    "driver_note",
+    "pickup_pin"
+  ],
+  "unresolved": [
+    "Hub roles not supplied",
+    "ETA date-only; no invented deadline hour",
+    "ORD financial/pickup execution policy unapproved; drafts only"
+  ]
+}

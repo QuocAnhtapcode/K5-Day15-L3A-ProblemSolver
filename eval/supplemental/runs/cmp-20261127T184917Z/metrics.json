@@ -1,0 +1,26 @@
+{
+  "B0": {
+    "n": 24,
+    "action_agreement": 23,
+    "model_calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "technical_errors": 0
+  },
+  "B1": {
+    "n": 24,
+    "action_agreement": 20,
+    "model_calls": 19,
+    "tokens_in": 8540,
+    "tokens_out": 1177,
+    "technical_errors": 1
+  },
+  "B2": {
+    "n": 24,
+    "action_agreement": 24,
+    "model_calls": 9,
+    "tokens_in": 2176,
+    "tokens_out": 9,
+    "technical_errors": 0
+  }
+}
