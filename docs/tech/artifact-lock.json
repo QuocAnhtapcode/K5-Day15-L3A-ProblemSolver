@@ -8,7 +8,6 @@
   "spec/database_ps.json": "5f436442be34b46ae90f50125ece6422de6e51c931c5e1b30abfc0f1d5b35616",
   "data/demo_orders.json": "b868c3e0b8bb9f066d11f6fb9a984761fede8c90cc08bf27b789e03707d849c2",
   "data/delay_policy.json": "c316e58f52a0df23eacc9e28450ecbfec80caefc4aa332ed90414d9b5c45b18c",
-  "eval/report.md": "320fc0f93b681316655d0f3868e452a05ce209b8233f7d7ab4b41ad0d851fb8e",
   "eval/run-1.csv": "276c4f7ee25152987314b5ca2bcba5e60205e57a92505a516e048adc65f40039",
   "eval/run-2.csv": "52413a7475e1927fc15a5e71a925c21856395678f11a5d3b3bb3d2a0cb6b037c",
   "traces/run-1.jsonl": "bd2e185b6e4ef84b85e225e8824ecd6a94e254eb33301c45add47c59ab13679b",

@@ -1,16 +1,22 @@
-# Dàn slide và lời demo
+# Dàn slide và lời demo Parcelly
 
 | Trang | Nội dung và nguồn |
 |---|---|
-| 1 | 252/1.020 review 1–3★ có nhãn giao/huỷ. Trích bản ghi 512 nói về việc dời lịch nhiều lần. [Evidence](../evidence/summary.md) |
-| 2 | Chọn làm rõ đơn trễ/kẹt. Kịch bản giả định 200 người × 1,6 lần × 8 phút = 2.560 phút/tháng. Hướng phân xử đơn hủy cần quyền đối soát. [Spec §2](../spec.md#2-impact-và-quyết-định-chọn) |
-| 3 | Một workflow. Tra nguồn và kiểm quyền trước. Qwen chọn hướng khi có lựa chọn. Code dựng lời đáp và giữ nháp nội bộ. [Spec §4](../spec.md#4-thiết-kế) |
-| 4 | Chạy DEMO-1001: hỏi ETA rồi hỏi quyền lợi. DEMO-1004: báo đã giao nhưng khách chưa nhận. Mở video dự phòng nếu Ollama hoặc máy trục trặc. [Benchmark](../eval/benchmark.csv) |
-| 5 | 22/24 → 24/24. Hai lỗi B02 và B23. 3/3 từ chối ở cả hai lượt. [Báo cáo](../eval/report.md) |
-| 6 | 50 phiên thật. $0 phí API/task của Qwen local. Hai mức giá cloud tham chiếu. [Chi phí](../cost/cost-estimate.md) |
-| 7 | Iterate. Kiểm giả định thời gian và cách hiểu nháp trước pilot. [Spec](../spec.md) |
-| 8 | Dùng bộ kiểm mới, chấm độc lập, thử với người ngoài đội; đo điện/GPU và người duyệt. [Hồ sơ eval](../eval/README.md) |
+| 1 | 252/1.020 review 1–3★ có nhãn giao hoặc hủy. Trích bản ghi 512 nói về việc dời lịch nhiều lần. [Bằng chứng](../evidence/summary.md) |
+| 2 | Kịch bản giả định 200 người × 1,6 lần × 8 phút = 2.560 phút/tháng. Phân xử đơn hủy cần quyền đối soát. [Spec §2](../spec.md#2-impact-và-quyết-định-chọn) |
+| 3 | Bộ ORD có 40 đơn giả lập và bốn đơn trên web. Code tra nguồn, phân hướng rõ bằng luật và dùng Ollama cho ca cần hiểu ngữ cảnh. Thao tác đủ điều kiện chỉ tạo nháp nội bộ. [Báo cáo ORD](../eval/report.md) |
+| 4 | ORD-01 hỏi ETA rồi hỏi điểm bán khác. ORD-03 xem mốc đang phát, mở hội thoại bưu tá và quay lại trợ lý. [Kịch bản ORD](../eval/ord/cases.json) |
+| 5 | 27/28 ca đạt, 7/8 ca ngữ nghĩa đạt. O19 chọn hủy khi khách chưa quyết định giữa hủy và giao lại. [Kết quả ORD](../eval/report.md) |
+| 6 | ORD ghi 8 lượt gọi, 1.966 token vào và 56 token ra. Mô phỏng 50 phiên trên bộ DEMO trước đó ghi $0 phí API/task của Ollama local. Chưa đo tổng chi phí ORD. [Kết quả ORD](../eval/report.md) · [Mô phỏng DEMO](../cost/simulate-1-summary.md) |
+| 7 | Cải thiện rồi mới thử pilot. Chưa có chấm độc lập trên ORD. [Kết quả ORD](../eval/report.md) |
+| 8 | Kiểm câu nhiều ý định, xác minh 26/40 bản ghi thiếu vai trò bưu cục, chấm độc lập và thử với người ngoài nhóm. [Kết quả ORD](../eval/report.md) |
 
-Lệnh demo `python run.py`. Cấu hình model `MODEL_PROVIDER=ollama`, `MODEL_NAME=qwen2.5:3b`. Mỗi thành viên cần giải thích phần mình tham gia theo [TEAMS.md](../TEAMS.md).
+## Kịch bản trình bày
 
-Video ghi sẵn ở máy làm bài: `cp3-ai-that-30s.mp4` và `cp4-demo-du-phong.mp4` trong thư mục slides. Nhóm giữ file video ở local để tự tải lên Drive.
+Mở web Parcelly theo [hướng dẫn trong README](../README.md). Dùng `MODEL_PROVIDER=ollama` và `MODEL_NAME=qwen2.5:3b` khi khởi động API. Chuẩn bị token Mapbox công khai nếu trình bày bản đồ.
+
+1. Với ORD-01, hỏi “ORD-01 bao giờ giao?”. Chỉ ra bốn lần dời và ETA ghi ngày 27/11/2026.
+2. Hỏi “ORD-01 bị chậm, có chỗ nào gần tôi bán máy hâm sữa tương tự và giao hỏa tốc không?”. Mở ghim KidPlaza, nói rõ đây là điểm bán tham khảo. Có thể lưu nháp kiểm tra hủy để cho thấy trạng thái `PENDING_REVIEW`.
+3. Chọn ORD-03, kiểm mốc đang phát lúc 09:15 ngày 27/11, mở hội thoại bưu tá mô phỏng rồi quay lại trợ lý.
+
+Hai video đang lưu local quay phiên CLI trên bộ DEMO cũ. Khi trình bày theo slide ORD, dùng web Parcelly.
