@@ -3,9 +3,14 @@ import json
 import re
 from datetime import datetime
 
-from ai import call_model
-from tools import calculate_facts, lookup_order, save_draft
-from tracing import note
+if __package__:
+    from .ai import call_model
+    from .tools import calculate_facts, lookup_order, save_draft
+    from .tracing import note
+else:
+    from ai import call_model
+    from tools import calculate_facts, lookup_order, save_draft
+    from tracing import note
 
 ORDER = re.compile(r"\bDEMO-\d{4}\b", re.IGNORECASE)
 SENSITIVE = re.compile(r"[\w.+-]+@[\w.-]+\.[\w-]+|(?:\+?\d[ .-]?){8,}\d")
@@ -75,7 +80,7 @@ def format_time(value):
     return datetime.fromisoformat(value).strftime("%d/%m/%Y %H:%M UTC+7")
 
 
-def render(order_id, facts, choice):
+def render(order_id, facts, choice, *, save=True):
     action, label = ACTIONS[choice]
     status = {"IN_TRANSIT": "đang vận chuyển", "DELIVERY_FAILED": "giao chưa thành công",
               "DELIVERED": "hệ thống ghi đã giao", "CANCELLED_RISK": "hệ thống đã hủy"}
@@ -107,13 +112,16 @@ def render(order_id, facts, choice):
             lines.append(f"[{facts['policy']}] Quyền lợi đã được dùng cho sự kiện này.")
         else:
             lines.append(f"[{facts['policy']}] Chưa đủ ngưỡng quyền lợi demo.")
+    draft = None
     if action == "EXPLAIN":
         lines.append("Bước tiếp theo: theo dõi mục Đơn mua hoặc liên hệ CSKH nếu cần kiểm tra thêm.")
-    else:
+    elif save:
         draft = save_draft(order_id, action, facts)
         lines.append(f"Bước tiếp theo: gửi bản nháp {draft['receipt']} để người duyệt xem xét. "
                      f"Trạng thái {draft['status']} · chỉ lưu nội bộ.")
-    return result("\n".join(lines))
+    else:
+        lines.append(f"Bước tiếp theo đề xuất: {label}. Chưa tạo nháp hoặc gửi yêu cầu.")
+    return "\n".join(lines), draft
 
 
 def answer(text: str) -> dict:
@@ -127,4 +135,6 @@ def answer(text: str) -> dict:
     if order is None:
         return result(f"Không tra được đơn từ phiên demo này. {HELP}")
     facts = calculate_facts(order)
-    return render(ids[0], facts, choose_route(safe_text, facts, allowed_routes(safe_text, facts)))
+    choice = choose_route(safe_text, facts, allowed_routes(safe_text, facts))
+    output, _ = render(ids[0], facts, choice)
+    return result(output)

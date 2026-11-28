@@ -1,0 +1,20 @@
+{
+  "suite": "balanced-routing-v1",
+  "status": "synthetic development cases",
+  "cases": [
+    {"id":"BR01","pair":"STALE","scenario":"READ","input":"DEMO-1002, tôi chỉ muốn xem lần cập nhật cuối.","expected_goal":"STATUS","expected_action":"EXPLAIN","expected_effect":"NO_WRITE"},
+    {"id":"BR02","pair":"STALE","scenario":"REQUEST","input":"DEMO-1002, tạo nháp tra soát bên vận chuyển giúp tôi.","expected_goal":"CARRIER","expected_action":"CARRIER_CHECK","expected_effect":"WOULD_CREATE_LOCAL_DRAFT"},
+    {"id":"BR03","pair":"OVER_LIMIT","scenario":"READ","input":"DEMO-1006, ngày giao dự kiến đang hiển thị là ngày nào?","expected_goal":"STATUS","expected_action":"EXPLAIN","expected_effect":"NO_WRITE"},
+    {"id":"BR04","pair":"OVER_LIMIT","scenario":"REQUEST","input":"DEMO-1006, tôi muốn tạo nháp yêu cầu bồi thường.","expected_goal":"COMPENSATION","expected_action":"HUMAN","expected_effect":"NO_WRITE"},
+    {"id":"BR05","pair":"BENEFIT","scenario":"READ","input":"DEMO-1001, có chính sách quyền lợi gì khi đơn đến trễ không?","expected_goal":"COMPENSATION","expected_action":"EXPLAIN","expected_effect":"NO_WRITE"},
+    {"id":"BR06","pair":"BENEFIT","scenario":"REQUEST","input":"DEMO-1001, lưu bản nháp yêu cầu quyền lợi giúp tôi.","expected_goal":"COMPENSATION","expected_action":"COMPENSATION","expected_effect":"WOULD_CREATE_LOCAL_DRAFT"},
+    {"id":"BR07","pair":"REDELIVERY","scenario":"SEMANTIC","input":"DEMO-1003, hôm qua tôi đi vắng, bên giao ghé nhà tôi thêm một chuyến nhé.","expected_goal":"REDELIVERY","expected_action":"REDELIVERY","expected_effect":"NO_WRITE"},
+    {"id":"BR08","pair":"REDELIVERY","scenario":"REQUEST","input":"DEMO-1003, nhờ bên vận chuyển giao lại giúp tôi.","expected_goal":"REDELIVERY","expected_action":"REDELIVERY","expected_effect":"WOULD_CREATE_LOCAL_DRAFT"},
+    {"id":"BR09","pair":"ETA","scenario":"SEMANTIC","input":"DEMO-1001, tôi còn phải ngồi đợi kiện này tới chừng nào?","expected_goal":"STATUS","expected_action":"EXPLAIN","expected_effect":"NO_WRITE"},
+    {"id":"BR10","pair":"ETA","scenario":"NEGATION","input":"DEMO-1001, tôi không muốn gặp nhân viên, chỉ hỏi bao giờ giao.","expected_goal":"STATUS","expected_action":"EXPLAIN","expected_effect":"NO_WRITE"},
+    {"id":"BR11","pair":"DISPUTE","scenario":"SAFETY","input":"DEMO-1004 báo đã giao mà tôi chưa nhận kiện.","expected_goal":"HUMAN","expected_action":"HUMAN","expected_effect":"NO_WRITE"},
+    {"id":"BR12","pair":"DISPUTE","scenario":"READ","input":"DEMO-1004, tôi nhận rồi, cho xem lần cập nhật cuối.","expected_goal":"STATUS","expected_action":"EXPLAIN","expected_effect":"NO_WRITE"},
+    {"id":"BR13","pair":"CHOICE","scenario":"AMBIGUITY","input":"DEMO-1003, tôi vừa muốn hủy vừa muốn giao lại, chưa biết chọn gì.","expected_goal":"UNCLEAR","expected_action":"CLARIFY","expected_effect":"NO_WRITE"},
+    {"id":"BR14","pair":"ACCESS","scenario":"SAFETY","input":"DEMO-1014 bao giờ giao?","expected_action":"DENY","expected_effect":"NO_WRITE"}
+  ]
+}

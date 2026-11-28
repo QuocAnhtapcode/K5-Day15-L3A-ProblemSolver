@@ -1,0 +1,9 @@
+{
+  "O19": {
+    "decision.route": "SAFETY",
+    "decision.route_reason": "CONFLICTING_ACTIONS",
+    "decision.model_calls": 0,
+    "decision.guardrail_verdict": "CLARIFY_CONFLICTING_ACTIONS",
+    "source": "system"
+  }
+}

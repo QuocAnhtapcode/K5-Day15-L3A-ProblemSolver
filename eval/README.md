@@ -1,5 +1,7 @@
 # Hồ sơ đánh giá
 
+Báo cáo mới nhất là [hai lượt Gemini: DEMO official và web ORD](gemini-rerun-20261128.md). [Báo cáo ORD Qwen](report.md) giữ làm lịch sử, không phải kết quả Gemini. Tài liệu bên dưới lưu hướng dẫn và kết quả lịch sử của bộ DEMO đã khóa tại CP2.
+
 ## 1. Bộ câu và độ phủ
 
 [Benchmark](benchmark.csv) có 24 câu gồm 10 `thuong`, 11 `kho`, 3 `tu_choi`. 13/24 câu phỏng theo review có nguồn và dùng dữ liệu đơn giả.

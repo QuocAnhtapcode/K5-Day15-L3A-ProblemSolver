@@ -1,21 +1,25 @@
-"""Luồng demo cục bộ cho chẩn đoán, bàn giao, tự lấy hàng và hủy đơn."""
-
+"""Read-only diagnosis and confirmed, scoped local draft requests for synthetic ORD data."""
+import hashlib
+import json
 import re
 import secrets
-from datetime import date, datetime, timedelta
+import time
+from datetime import datetime
+from pathlib import Path
 
+from .draft_store import DraftConflict, create_draft
 from .order_chat import AI_AGENT, PERSONAL_TEXT, SHIPPER_DIRECT, SHOP_DIRECT, chat_reply
 from .order_data import DEMO_NOW, DEMO_ORDERS, OrderData
-from .rule_engine import TIME_FORMAT, haversine_km, latest_tracking_log
-
+from .rule_engine import POLICY_VERSION, haversine_km, parse_eta, parse_time, tracking_facts
 
 STATUS_LABELS = {
-    "ON_TRACK": "Theo tiến độ", "SHOP_DELAY_HANDOVER": "Chưa bàn giao",
-    "TRANSIT_HUB_STUCK": "Kẹt kho trung chuyển", "LOCAL_HUB_BACKLOG": "Chờ phát tại bưu cục",
-    "OUT_FOR_DELIVERY": "Bưu tá đang giao",
+    "ON_TRACK": "Đủ căn cứ theo tiến độ", "SHOP_DELAY_HANDOVER": "Chưa ghi nhận bàn giao",
+    "TRANSIT_HUB_STUCK": "Tracking cũ tại kho trung chuyển", "LOCAL_HUB_BACKLOG": "Lần ghi nhận tại bưu cục",
+    "OUT_FOR_DELIVERY": "Đã ghi nhận đang phát", "UNKNOWN": "Cần xác minh thêm", "TERMINAL": "Đã kết thúc",
+    "CARRIER_EXCEPTION": "Có ghi nhận ngoại lệ vận chuyển",
 }
 ORDER_ID = re.compile(r"\bORD-\d+\b", re.IGNORECASE)
-REFUND_MINUTES = 5  # Mốc minh họa trong UI_WIREFRAME_SPEC.md.
+REPLACEMENT_CATALOG = Path(__file__).resolve().parents[1] / "data" / "ord-replacement-catalog.json"
 
 
 class OrderError(Exception):
@@ -24,287 +28,314 @@ class OrderError(Exception):
         self.status = status
 
 
-def show_date(value: str) -> str:
-    return date.fromisoformat(value).strftime("%d/%m/%Y")
-
-
 class OrderWorkspace:
     def __init__(self, data: OrderData, now: str = DEMO_NOW):
-        self.data = data
-        self.now = now
+        self.data, self.now = data, now
+        self.replacement_catalog = json.loads(REPLACEMENT_CATALOG.read_text(encoding="utf-8"))["products"]
+
+    def version(self, order_id: str) -> str:
+        snapshot = [self.data.orders[order_id], self.data.rule_orders[order_id], self.now, POLICY_VERSION]
+        return hashlib.sha256(json.dumps(snapshot, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
     def diagnosis(self, order_id: str) -> dict:
         if order_id not in DEMO_ORDERS:
-            raise OrderError(404, "Mã đơn này chưa có trong phiên demo. Vui lòng chọn một đơn trong danh sách.")
+            raise OrderError(404, "Không tra được đơn trong phạm vi phiên demo này.")
         order = self.data.orders[order_id]
         rule_order = self.data.rule_orders[order_id]
         rules = self.data.evaluate(order_id, self.now)
-        latest = latest_tracking_log(rule_order["tracking_logs"])
+        now = parse_time(self.now)
+        scans, latest_is_unambiguous, _ = tracking_facts(rule_order["tracking_logs"], now)
+        latest = scans[-1][1] if scans else None
         shop = self.data.shops[order["shop_id"]]
-        location = self.data.locations[latest["location_id"]]
-        shipper = self.data.shippers.get(order.get("shipper_id"))
+        location = self.data.locations[latest["location_id"]] if latest else None
         cause = rules["root_cause"]
-        handoff = self.handoff_contact(rules, shop, location, shipper)
-        status = STATUS_LABELS[cause]
-        days = f"{rules['stuck_days']:g}".replace(".", ",")
-        shift = f"Ngày giao dự kiến đã dời {rules['delay_count']} lần."
-        summaries = {
-            "ON_TRACK": f"Lần cập nhật gần nhất ghi nhận đơn tại {location['name']}.",
-            "SHOP_DELAY_HANDOVER": f"{shop['name']} chưa bàn giao kiện cho đơn vị vận chuyển. Điểm ghi nhận gần nhất là {shop['address']}, cách đây {days} ngày.",
-            "TRANSIT_HUB_STUCK": f"Đơn đang đứng yên tại {location['name']} {days} ngày. Shop là đầu mối hỗ trợ tra soát với đơn vị vận chuyển.",
-            "LOCAL_HUB_BACKLOG": f"Đơn đang chờ phát tại {location['name']} {days} ngày. Bưu cục đang phụ trách kiện hàng.",
-            "OUT_FOR_DELIVERY": f"{shipper['name'] if shipper else 'Bưu tá'} đã nhận kiện và đang đi giao.",
-        }
-        product = order["product"]
-        timestamp = datetime.strptime(latest["timestamp"], TIME_FORMAT)
+        shift_count = rules["delay_count"]
+        eta = parse_eta(order.get("current_eta"))
+        eta_precision = "DATETIME" if isinstance(eta, datetime) else "DATE" if eta is not None else None
+        eta_display = eta.strftime("%d/%m/%Y %H:%M" if eta_precision == "DATETIME" else "%d/%m/%Y") if eta else None
+        if latest:
+            days = f"{rules['stuck_days']:g}".replace(".", ",")
+            summary = (f"Lần ghi nhận cuối: {location['name']} lúc {latest['timestamp']}. "
+                       f"Đã {days} ngày từ cập nhật này; chưa xác nhận vị trí hiện tại.")
+        else:
+            summary = "Chưa có lần ghi nhận tracking đáng tin cậy để xác định vị trí kiện."
+        if shift_count is None:
+            summary += " Chưa xác định được số lần dời lịch."
+        else:
+            summary += f" Lịch dự kiến đã dời muộn {shift_count} lần."
+        if cause == "SHOP_DELAY_HANDOVER":
+            summary += " Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu."
+        if rules["observed_state"] == "DRIVER_ASSIGNED":
+            summary += " Mới phân công bưu tá, chưa ghi nhận đang phát."
+        if rules["observed_state"] == "OUT_FOR_DELIVERY":
+            summary += " Tracking đã ghi nhận đang phát."
+        if cause == "TERMINAL":
+            summary += " Tracking ghi nhận đã giao." if rules["observed_state"] == "DELIVERED" else " Tracking ghi nhận đơn đã hủy."
+        if cause == "CARRIER_EXCEPTION":
+            summary += " Tracking ghi nhận ngoại lệ vận chuyển; chưa có xác nhận nguyên nhân hay kết quả xử lý."
+        if rules["data_quality_flags"]:
+            summary += " Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân."
+        handoff = self.handoff_contact(rules, shop)
+        points = []
+        for _, log in scans:
+            if points and points[-1]["location_id"] == log["location_id"]:
+                points[-1]["timestamp_label"] = log["timestamp"]
+                continue
+            loc = self.data.locations[log["location_id"]]
+            points.append({"step": len(points) + 1, "location_id": loc["location_id"], "label": loc["name"],
+                           "lat": round(loc["lat"], 2), "lng": round(loc["lng"], 2),
+                           "timestamp_label": log["timestamp"], "status": "completed"})
+        if points and latest_is_unambiguous and cause == "OUT_FOR_DELIVERY":
+            points[-1]["status"] = "active_shipper"
+        elif points and latest_is_unambiguous and rules["observed_state"] == "DRIVER_ASSIGNED":
+            points[-1]["status"] = "assigned"
+        elif points and latest_is_unambiguous and cause in {"SHOP_DELAY_HANDOVER", "TRANSIT_HUB_STUCK", "LOCAL_HUB_BACKLOG"}:
+            points[-1]["status"] = "stuck"
+        hub_inquiry_eligible = (
+            latest_is_unambiguous and location["type"] == "HUB" and latest["status"] == "ARRIVED_HUB"
+            and not set(rules["data_quality_flags"]) & {
+                "FUTURE_TRACKING", "TRACKING_INVALID", "CONFLICTING_LATEST_EVENTS", "UNKNOWN_STATUS"}
+        )
+        facts = [{"id": "F_SHIFTS", "value": shift_count, "source_ref": f"eta_history/{order_id}"}]
+        if eta is not None:
+            facts.insert(0, {"id": "F_ETA", "value": order["current_eta"], "source_ref": f"orders/{order_id}/current_eta"})
+        if latest:
+            facts.insert(0, {"id": "F_LAST_SCAN", "value": latest["timestamp"], "source_ref": latest["source_ref"]})
+        if self.data.products:
+            browse_shops, alternative_shops = self.catalog_suggestions(order_id), []
+        else:
+            browse_shops = self.alternative_products(order, rules["browse_shops"])
+            alternative_shops = self.alternative_products(order, rules["alternative_shops"])
         return {
-            "order_id": order_id, "product": {key: product[key] for key in ("name", "price", "category")},
-            "summary": f"{summaries[cause]} {shift}", "status_label": status, "shop_name": shop["name"],
-            "current_eta": order["current_eta"], "current_eta_display": show_date(order["current_eta"]),
-            "eta_history": rule_order["eta_history"], "last_scan_at": latest["timestamp"], "rules": {
-                **rules, "alternative_shops": self.alternative_products(order, rules["alternative_shops"]),
-            },
-            "handoff": handoff,
-            "route_points": [{**point, "status": "active_shipper" if point["status"] == "out_for_delivery" else point["status"]}
-                             for point in order["route_points"]],
-            "cancel_reasons": self.cancel_reasons(rules, datetime.strptime(self.now, TIME_FORMAT) - timestamp),
-            "refund_minutes": REFUND_MINUTES,
+            "order_id": order_id, "order_version": self.version(order_id), "product": order["product"],
+            "dataset": "lazada" if self.data.products else "ord",
+            "summary": summary, "status_label": STATUS_LABELS[cause], "shop_name": shop["name"],
+            "current_eta": order["current_eta"] if eta else None, "current_eta_display": eta_display,
+            "eta_precision": eta_precision,
+            "eta_history": [value for value in rule_order["eta_history"] if parse_eta(value) is not None] if shift_count is not None else [],
+            "last_scan_at": latest["timestamp"] if latest else None,
+            "rules": {**rules,
+                      "hub_inquiry_eligible": hub_inquiry_eligible,
+                      "browse_shops": browse_shops, "alternative_shops": alternative_shops},
+            "handoff": handoff, "route_points": points,
+            "cancel_reasons": ["Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."]
+                              if rules["instant_cancel_eligible"] else [],
+            "facts": facts, "as_of": self.now, "synthetic": True, "external_effect": False,
         }
 
     def alternative_products(self, order: dict, shops: list[dict]) -> list[dict]:
-        if self.data.products:
-            catalog = self.data.replacement_products(order["order_id"], fast_only=True)
-            return [self.catalog_suggestion(shop, catalog[shop["shop_id"]], order["product"]["category"],
-                                            shop["distance_km"], fast_delivery=True) for shop in shops]
         matches = []
         for shop in shops:
-            product = next((item["product"] for item in self.data.orders.values()
-                            if item["shop_id"] == shop["shop_id"]
-                            and item["product"]["name"] == order["product"]["name"]), None)
+            product = next((o["product"] for o in self.data.orders.values()
+                            if o["shop_id"] == shop["shop_id"] and o["product"]["name"] == order["product"]["name"]), None)
             if product:
-                fields = ("shop_id", "name", "address", "lat", "lng", "rating", "distance_km")
-                matches.append({**{key: shop[key] for key in fields},
-                                "product": {key: product[key] for key in ("name", "price", "category")}})
+                matches.append({**shop, "product": product})
         return matches
 
-    @staticmethod
-    def catalog_suggestion(shop: dict, product: dict, category: str, distance: float, *, fast_delivery: bool) -> dict:
-        return {**{key: shop[key] for key in ("shop_id", "name", "address", "lat", "lng", "rating")},
-                "distance_km": round(distance, 2), "fast_delivery_2h": fast_delivery,
-                "product": {"name": product["name"], "price": product["price_vnd"], "category": category}}
-
-    def reorder_suggestions(self, order_id: str) -> list[dict]:
+    def catalog_suggestions(self, order_id: str) -> list[dict]:
         order = self.data.orders[order_id]
-        buyer = self.data.locations[order["buyer_location_id"]]
-        candidates = []
-        for shop_id, product in self.data.replacement_products(order_id).items():
-            shop = self.data.shops[shop_id]
-            distance = haversine_km(buyer["lat"], buyer["lng"], shop["lat"], shop["lng"])
-            candidates.append((distance, shop, product))
-        candidates.sort(key=lambda entry: entry[0])
-        return [self.catalog_suggestion(shop, product, order["product"]["category"], distance, fast_delivery=False)
-                for distance, shop, product in candidates[:2]]
+        product = order["product"]
+        if self.data.products:
+            buyer = self.data.locations[order["buyer_location_id"]]
+            candidates = {}
+            for entry in self.data.products:
+                shop_id = entry["shop_id"]
+                if (shop_id == order["shop_id"] or entry["in_stock"] is not True
+                        or entry["product_type"] != self.data.order_product_types[order_id]):
+                    continue
+                shop = self.data.shops[shop_id]
+                candidates.setdefault(shop_id, (entry, shop))
+            ranked = sorted(candidates.values(), key=lambda item: (
+                haversine_km(buyer["lat"], buyer["lng"], item[1]["lat"], item[1]["lng"]), item[1]["shop_id"]))
+            return [
+                {"shop_id": shop["shop_id"], "name": shop["name"], "catalog_reference": True,
+                 "address": shop["address"], "lat": round(shop["lat"], 2), "lng": round(shop["lng"], 2),
+                 "source_ref": f"database_ps_lazada/products/{entry['product_id']}",
+                 "product": {"name": entry["name"], "price": entry["price_vnd"], "category": product["category"]}}
+                for entry, shop in ranked[:2]
+            ]
+        return [
+            {"shop_id": entry["shop_id"], "name": entry["shop_name"], "catalog_reference": True,
+             "source_ref": f"ord-replacement-catalog/{entry['product_id']}",
+             "product": {"name": entry["name"], "price": entry["price_vnd"], "category": product["category"]}}
+            for entry in self.replacement_catalog
+            if entry["in_stock"] is True and entry["shop_id"] != order["shop_id"]
+            and product["name"].casefold().startswith(entry["product_type"])
+        ]
 
     @staticmethod
-    def handoff_contact(rules: dict, shop: dict, location: dict, shipper: dict | None) -> dict | None:
+    def handoff_contact(rules, shop):
         routing = rules["routing_target"]
         if routing in {"SHOP", "SHOP_AND_SUPPORT"}:
-            name, phone, kind, mode = shop["name"], "000.000.0301", "shop", SHOP_DIRECT
-            label = f"Chat trực tiếp với {name.split(' - ')[0]}"
+            name, kind, mode = shop["name"], "shop", SHOP_DIRECT
+        elif routing == "SHIPPER":
+            name, kind, mode = "Bưu tá demo", "shipper", SHIPPER_DIRECT
         elif routing == "HUB_OR_SHIPPER":
-            name, phone, kind, mode = location["name"], location.get("hub_manager_phone"), "hub", SHIPPER_DIRECT
-            label = "Chuyển trò chuyện sang bưu cục"
-        elif routing == "SHIPPER" and shipper:
-            phone = shipper["phone"] if shipper["phone"].startswith("000") else "000.000.0101"
-            name, kind, mode = shipper["name"], "shipper", SHIPPER_DIRECT
-            label = "Chuyển trò chuyện sang Shipper"
+            name, kind, mode = "Hỗ trợ vận chuyển demo", "hub", SHIPPER_DIRECT
         else:
             return None
-        return {"name": name, "label": label, "kind": kind, "mode": mode,
-                "phone": phone if rules["show_phone"] and phone and phone.startswith("000") else None}
-
-    @staticmethod
-    def cancel_reasons(rules: dict, elapsed: timedelta) -> list[str]:
-        if not rules["instant_cancel_eligible"]:
-            return []
-        days = f"{rules['stuck_days']:g}".replace(".", ",")
-        if rules["root_cause"] == "TRANSIT_HUB_STUCK":
-            return [f"Kiện hàng đã đứng yên tại kho trung chuyển {days} ngày."]
-        reasons = []
-        if elapsed >= timedelta(days=3):
-            reasons.append(f"Shop chưa bàn giao kiện cho đơn vị vận chuyển sau {days} ngày.")
-        if rules["delay_count"] >= 3:
-            reasons.append(f"Ngày giao dự kiến đã dời {rules['delay_count']} lần.")
-        return reasons
+        return {"name": name, "kind": kind, "mode": mode, "phone": None,
+                "label": f"Mở hội thoại mô phỏng · {name}"}
 
 
 class OrderSession:
     def __init__(self, workspace: OrderWorkspace):
         self.workspace = workspace
+        self.actor = secrets.token_urlsafe(24)
         self.selected = None
         self.mode = AI_AGENT
-        self.histories: dict[str, list[dict]] = {}
-        self.pickups: dict[str, dict] = {}
-        self.cancellations: dict[str, dict] = {}
+        self.histories = {}
+        self.pickups, self.cancellations, self.reorders, self.assessments = {}, {}, {}, {}
+        self.replacement_tags = {}
+        self.demo_rounds = {}
 
-    def list_orders(self) -> dict:
+    def list_orders(self):
         items = []
-        for order_id in DEMO_ORDERS:
-            info = self.workspace.diagnosis(order_id)
-            rules = info["rules"]
-            items.append({key: info[key] for key in ("order_id", "product", "shop_name", "status_label")} | {
-                key: rules[key] for key in ("root_cause", "delay_count", "stuck_days", "instant_cancel_eligible")
-            } | {"cancelled": order_id in self.cancellations})
-        return {"orders": items, "demo_now": self.workspace.now, "active_order_id": self.selected}
+        for oid in DEMO_ORDERS:
+            info = self.workspace.diagnosis(oid)
+            items.append({k: info[k] for k in ("order_id", "product", "shop_name", "status_label")} | {
+                k: info["rules"][k] for k in ("root_cause", "delay_count", "stuck_days", "instant_cancel_eligible")
+            } | {"cancelled": oid in self.cancellations})
+        return {"orders": items, "demo_now": self.workspace.now, "active_order_id": self.selected,
+                "access_mode": "SYNTHETIC_SHOWCASE_SCOPE"}
 
-    def diagnose_order(self, order_id: str) -> dict:
+    def diagnose_order(self, order_id):
         info = self.workspace.diagnosis(order_id)
-        self.selected = order_id
-        self.mode = AI_AGENT
-        return {**info, "chat_mode": self.mode, "cancellation": self.cancellations.get(order_id)}
+        self.selected, self.mode = order_id, AI_AGENT
+        assessment = secrets.token_urlsafe(18)
+        self.assessments[order_id] = (assessment, info["order_version"], time.monotonic() + 900)
+        return {**info, "assessment_id": assessment, "chat_mode": self.mode,
+                "cancellation": self.cancellation_view(order_id)}
 
-    def initiate_handoff(self, order_id: str, target_type: str) -> dict:
+    def cancellation_view(self, order_id):
+        receipt = self.cancellations.get(order_id)
+        if receipt is None:
+            return None
+        return {**receipt, "tagged_shop_id": self.replacement_tags.get(order_id),
+                "reorder_draft": self.reorders.get(order_id)}
+
+    def active_order(self, order_id):
+        info = self.workspace.diagnosis(order_id)
+        if self.selected != order_id:
+            raise OrderError(409, "Hãy chọn lại đơn trước khi thực hiện thao tác.")
+        return info
+
+    def validate_write(self, order_id, assessment_id):
+        info = self.active_order(order_id)
+        stored = self.assessments.get(order_id)
+        if not stored or stored[0] != assessment_id or stored[1] != info["order_version"] or time.monotonic() > stored[2]:
+            raise OrderError(409, "Dữ liệu hoặc phiên xác nhận đã thay đổi/hết hạn. Hãy chọn lại đơn để kiểm tra.")
+        return info
+
+    def initiate_handoff(self, order_id, target_type):
         info = self.active_order(order_id)
         contact = info["handoff"]
-        expected = "SHOP" if contact and contact["mode"] == SHOP_DIRECT else "SHIPPER"
-        if contact and contact["kind"] == "hub":
-            expected = "HUB"
-        if not contact or target_type != expected:
+        if not contact or target_type != contact["kind"].upper():
             raise OrderError(409, "Đầu mối này chưa được mở cho đơn đang chọn.")
         self.mode = contact["mode"]
-        ticket = {key: info[key] for key in ("order_id", "product", "status_label", "summary", "eta_history")}
-        topic = {"shop": "trao đổi về việc bàn giao kiện hàng", "hub": "hỏi về phát hàng hoặc nhận tại bưu cục",
-                 "shipper": "trao đổi về giờ giao hoặc điểm nhận"}[contact["kind"]]
-        greeting = f"Chào bạn, tôi đã nhận hồ sơ #{order_id} trong phiên mô phỏng. Bạn có thể {topic} tại đây."
+        greeting = "Đây là hội thoại mô phỏng. Chưa có Shop hay bưu tá thật tham gia; tôi có thể giải thích dữ liệu đã ghi nhận."
         self.remember(order_id, self.mode, greeting)
-        return {"chat_mode": self.mode, "contact": contact, "context_ticket": ticket,
+        return {"chat_mode": self.mode, "contact": contact,
+                "context_ticket": {k: info[k] for k in ("order_id", "product", "status_label", "summary", "eta_history")},
                 "quick_chips": info["rules"]["quick_chips"], "greeting": greeting}
 
-    def return_to_ai(self, order_id: str) -> dict:
+    def return_to_ai(self, order_id):
         self.active_order(order_id)
         self.mode = AI_AGENT
         return {"chat_mode": self.mode}
 
-    def chat(self, text: str) -> dict:
+    def chat(self, text):
         if not isinstance(text, str) or not text.strip() or len(text) > 1000:
             raise OrderError(400, "Vui lòng nhập tin nhắn từ 1 đến 1.000 ký tự.")
-        text = text.strip()
-        selection = None
-        order_id = self.selected
-        if self.mode == AI_AGENT:
-            ids = {order_id.upper() for order_id in ORDER_ID.findall(text)}
-            if len(ids) > 1 or (self.selected is None and not ids):
-                choices = sorted(self.list_orders()["orders"], key=lambda item: (
-                    item["cancelled"], not item["instant_cancel_eligible"], -item["stuck_days"],
-                ))
-                ids_for_prompt = ", ".join(item["order_id"] for item in choices if not item["cancelled"])
-                prompt = (f"Bạn muốn kiểm tra đơn nào? Chọn một đơn trong danh sách: {ids_for_prompt}."
-                          if ids_for_prompt else "Các đơn demo trong phiên này đã hủy. Bạn có thể chọn một đơn để xem lại.")
-                return {"chat_mode": AI_AGENT, "text": prompt, "source": "system", "diagnosis": None}
-            order_id = next(iter(ids), order_id)
-            if self.selected != order_id:
-                selection = {**self.workspace.diagnosis(order_id), "chat_mode": AI_AGENT,
-                             "cancellation": self.cancellations.get(order_id)}
-        cancellation = self.cancellations.get(order_id)
-        if cancellation:
-            tagged_shop = next((shop for shop in cancellation["alternative_shops"]
-                                if shop["shop_id"] == cancellation.get("tagged_shop_id")), None)
-            if tagged_shop is None:
-                self.selected = order_id
-                return {"chat_mode": self.mode, "text": "Đơn đã hủy. Bạn có thể gắn một sản phẩm gợi ý để hỏi thêm.",
-                        "source": "system", "diagnosis": selection}
-            info = selection or self.workspace.diagnosis(order_id)
-            reply = chat_reply(AI_AGENT, text, info, self.histories.get(order_id, []), tagged_shop=tagged_shop)
-        else:
-            info = selection or self.active_order(order_id)
-            reply = chat_reply(self.mode, text, info, self.histories.get(order_id, []))
-        self.selected = order_id
-        self.remember(order_id, "BUYER", text)
-        self.remember(order_id, self.mode, reply["text"])
+        text = PERSONAL_TEXT.sub("[đã ẩn]", text.strip())
+        ids = {value.upper() for value in ORDER_ID.findall(text)}
+        if len(ids) > 1 or (not self.selected and not ids):
+            return {"chat_mode": self.mode, "text": "Bạn muốn kiểm tra đơn nào? Chọn một mã trong danh sách demo.",
+                    "source": "system", "diagnosis": None}
+        oid = next(iter(ids), self.selected)
+        if oid not in DEMO_ORDERS:
+            raise OrderError(404, "Không tra được đơn trong phạm vi phiên demo này.")
+        selection = self.diagnose_order(oid) if oid != self.selected else None
+        info = selection or self.active_order(oid)
+        tagged_shop = self.replacement_shops(oid).get(self.replacement_tags.get(oid)) if not ids and self.mode == AI_AGENT else None
+        reply = chat_reply(self.mode, text, info, self.histories.get(oid, []), tagged_shop=tagged_shop)
+        if reply["decision"]["route_reason"] != "TAGGED_PRODUCT_FACTS":
+            self.remember(oid, "BUYER", text)
+            self.remember(oid, self.mode, reply["text"])
         return {**reply, "chat_mode": self.mode, "diagnosis": selection}
 
-    def remember(self, order_id: str, role: str, text: str):
+    def remember(self, order_id, role, text):
         history = self.histories.setdefault(order_id, [])
         history.append({"role": role, "text": PERSONAL_TEXT.sub("[đã ẩn]", text)[:500]})
         del history[:-4]
 
-    def active_order(self, order_id: str) -> dict:
-        info = self.workspace.diagnosis(order_id)
-        if self.selected != order_id:
-            raise OrderError(409, "Hãy chọn lại đơn này trước khi thực hiện thao tác.")
-        if order_id in self.cancellations:
-            raise OrderError(409, "Đơn này đã hủy trong phiên mô phỏng.")
-        return info
+    def draft_incident(self, order_id, order_version):
+        round_id = self.demo_rounds.get(order_id)
+        return f"{order_version}:{round_id}" if round_id else order_version
 
-    def generate_hub_pickup(self, order_id: str, hub_id: str) -> dict:
-        info = self.active_order(order_id)
-        hub_log = latest_tracking_log(self.workspace.data.rule_orders[order_id]["tracking_logs"])
-        if not info["rules"]["hub_pickup_eligible"] or hub_log["location_id"] != hub_id:
-            raise OrderError(409, "Đơn này chưa mở lựa chọn nhận tại bưu cục đã chọn.")
-        if order_id not in self.pickups:
-            source = self.workspace.data.orders[order_id]
-            seed = source["routing_actions"]["hub_pickup_info"] or {}
-            if seed.get("hub_id") != hub_id:
-                seed = {}
-            hub = self.workspace.data.locations[hub_id]
-            buyer = self.workspace.data.locations[source["buyer_location_id"]]
-            route = seed.get("route")
-            if not route:
-                route = {"source": "STRAIGHT_LINE", "distance_km": info["rules"]["hub_distance_km"],
-                         "geometry": {"coordinates": [[buyer["lng"], buyer["lat"]], [hub["lng"], hub["lat"]]]}}
-            self.pickups[order_id] = {
-                "pickup_pin": seed.get("pickup_pin") or f"{secrets.randbelow(10000):04d}",
-                "hub_name": hub["name"], "hub_address": hub["address"], "open_hours": hub.get("open_hours"),
-                "hub_coords": [hub["lat"], hub["lng"]], "buyer_coords": [buyer["lat"], buyer["lng"]], "route": route,
-            }
-        return self.pickups[order_id]
+    def generate_hub_pickup(self, order_id, hub_id, assessment_id=None):
+        info = self.validate_write(order_id, assessment_id)
+        if not info["rules"]["hub_inquiry_eligible"] or info["route_points"][-1]["location_id"] != hub_id:
+            raise OrderError(409, "Chưa có dữ kiện bưu cục phù hợp để gửi yêu cầu.")
+        result = create_draft(self.actor, order_id, self.draft_incident(order_id, info["order_version"]),
+                              "PICKUP_INQUIRY", {})
+        return {**result, "message": "Đã lưu nháp hỏi bưu cục. Chưa xác nhận cho tự lấy, chưa có mã nhận hàng."}
 
-    def execute_instant_cancel(self, order_id: str, confirmed: bool, reason_code: str, alternative_shop_id: str | None) -> dict:
+    def execute_instant_cancel(self, order_id, confirmed, reason_code, alternative_shop_id, assessment_id=None):
         if confirmed is not True or reason_code != "SLA_BREACHED":
-            raise OrderError(400, "Cần xác nhận lý do hủy trước khi tiếp tục.")
-        if order_id == self.selected and order_id in self.cancellations:
-            return self.cancellations[order_id]
-        info = self.active_order(order_id)  # Tính lại từ dữ kiện ở thời điểm thực thi.
+            raise OrderError(400, "Cần xác nhận gửi yêu cầu kiểm tra hủy.")
+        info = self.validate_write(order_id, assessment_id)
         if not info["rules"]["instant_cancel_eligible"]:
-            raise OrderError(409, "Đơn này chưa đủ điều kiện hủy tức thì.")
+            raise OrderError(409, "Chưa đủ điều kiện gửi loại yêu cầu này theo kịch bản demo.")
         alternatives = info["rules"]["alternative_shops"]
-        if alternative_shop_id is not None and alternative_shop_id not in {shop["shop_id"] for shop in alternatives}:
-            raise OrderError(409, "Shop thay thế đã chọn không còn trong danh sách phù hợp.")
-        if not alternatives:
-            alternatives = self.workspace.reorder_suggestions(order_id)
-        result = {"order_id": order_id, "status": "CANCELLED_BY_SLA", "refund_amount": info["product"]["price"],
-                  "refund_minutes": REFUND_MINUTES, "simulated": True, "alternative_shops": alternatives,
-                  "reorder_shop_id": alternative_shop_id}
+        if alternative_shop_id is not None and alternative_shop_id not in {s["shop_id"] for s in alternatives}:
+            raise OrderError(409, "Điểm bán đã chọn không còn phù hợp.")
+        existing_shops = {shop["shop_id"] for shop in alternatives}
+        alternatives = alternatives + [shop for shop in self.workspace.catalog_suggestions(order_id)
+                                       if shop["shop_id"] not in existing_shops]
+        try:
+            result = create_draft(self.actor, order_id, self.draft_incident(order_id, info["order_version"]), "CANCEL_REVIEW", {
+                "alternative_shops": alternatives, "reorder_shop_id": alternative_shop_id})
+        except DraftConflict:
+            raise OrderError(409, "Đã có nháp kiểm tra hủy với lựa chọn khác. Hãy kiểm tra nháp đang chờ duyệt.") from None
         self.cancellations[order_id] = result
         self.mode = AI_AGENT
-        return result
+        return self.cancellation_view(order_id)
 
-    def replacement_choice(self, order_id: str, shop_id: str) -> tuple[dict, dict]:
-        cancellation = self.cancellations.get(order_id)
-        if self.selected != order_id or cancellation is None:
-            raise OrderError(409, "Hãy xác nhận hủy đơn mô phỏng và chọn Shop thay thế có sẵn.")
-        shop = next((item for item in cancellation["alternative_shops"] if item["shop_id"] == shop_id), None)
-        if shop is None:
-            raise OrderError(409, "Sản phẩm này không còn trong danh sách gợi ý của đơn.")
-        return cancellation, shop
-
-    def tag_replacement(self, order_id: str, shop_id: str) -> dict:
-        cancellation, _ = self.replacement_choice(order_id, shop_id)
-        cancellation["tagged_shop_id"] = shop_id
-        return cancellation
-
-    def draft_reorder(self, order_id: str, shop_id: str) -> dict:
-        cancellation, shop = self.replacement_choice(order_id, shop_id)
-        if "reorder_draft" not in cancellation:
-            cancellation["reorder_draft"] = {"status": "PENDING_REVIEW", "shop_id": shop_id,
-                                              "shop_name": shop["name"]}
-        cancellation["tagged_shop_id"] = cancellation["reorder_draft"]["shop_id"]
-        return cancellation["reorder_draft"]
-
-    def reset_demo_order(self, order_id: str) -> dict:
-        if self.selected != order_id:
-            raise OrderError(409, "Hãy chọn đơn demo đã hủy để thử lại.")
-        if self.cancellations.pop(order_id, None) is not None:
-            self.histories.pop(order_id, None)
-            self.pickups.pop(order_id, None)
+    def reset_demo_order(self, order_id, assessment_id=None):
+        self.validate_write(order_id, assessment_id)
+        if order_id not in self.cancellations:
+            raise OrderError(409, "Đơn này chưa có nháp để bắt đầu lượt demo mới.")
+        for state in (self.cancellations, self.reorders, self.replacement_tags, self.histories, self.pickups):
+            state.pop(order_id, None)
+        # Start a separate simulated incident; prior receipts remain in the audit store.
+        self.demo_rounds[order_id] = secrets.token_urlsafe(12)
         return self.diagnose_order(order_id)
+
+    def replacement_shops(self, order_id):
+        receipt = self.cancellations.get(order_id)
+        return {shop["shop_id"]: shop for shop in receipt["alternative_shops"]} if receipt else {}
+
+    def tag_replacement(self, order_id, shop_id, assessment_id=None):
+        self.validate_write(order_id, assessment_id)
+        if order_id not in self.cancellations or (shop_id is not None and shop_id not in self.replacement_shops(order_id)):
+            raise OrderError(409, "Hãy chọn sản phẩm trong gợi ý của nháp kiểm tra hủy.")
+        if shop_id is None:
+            self.replacement_tags.pop(order_id, None)
+        else:
+            self.replacement_tags[order_id] = shop_id
+        self.mode = AI_AGENT
+        return {"tagged_shop_id": shop_id, "external_effect": False}
+
+    def draft_reorder(self, order_id, shop_id, assessment_id=None):
+        info = self.validate_write(order_id, assessment_id)
+        shops = self.replacement_shops(order_id)
+        if shop_id not in shops:
+            raise OrderError(409, "Hãy chọn điểm bán minh họa hợp lệ sau khi lưu yêu cầu kiểm tra.")
+        try:
+            result = create_draft(self.actor, order_id, self.draft_incident(order_id, info["order_version"]), "REORDER_INQUIRY",
+                                  {"shop_id": shop_id, "shop_name": shops[shop_id]["name"]})
+        except DraftConflict:
+            raise OrderError(409, "Đã có nháp hỏi điểm bán khác cho đơn này. Hãy kiểm tra nháp đang chờ duyệt.") from None
+        self.reorders[order_id] = result
+        return result

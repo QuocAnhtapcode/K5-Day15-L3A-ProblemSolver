@@ -1,20 +1,48 @@
-# Báo cáo đánh giá
+# Báo cáo đánh giá Parcelly trên bộ ORD
 
-| Lượt | Run ID | Đạt | Tỷ lệ | Thường | Khó | Từ chối |
-|---|---|---:|---:|---:|---:|---:|
-| 1 | `run-1@20261127-185524` | 22/24 | 91,7% | 8/10 | 11/11 | 3/3 |
-| 2 | `run-2@20261127-185605` | 24/24 | 100% | 10/10 | 11/11 | 3/3 |
+**Kết quả 28/11/2026 · 27/28 ca đạt (96,4%).** Xử lý 46 yêu cầu API với 0 lỗi kỹ thuật. Model dùng trong lượt này là **`qwen2.5:3b` qua Ollama local**. [Kết quả từng bước](ord/runs/ord-20261128T084719+0700/results.json) · [Trace](ord/runs/ord-20261128T084719+0700/trace.jsonl)
 
-Cùng model `qwen2.5:3b`, bộ câu, đáp án, dữ liệu và policy demo. Cả hai lượt đạt ngưỡng thiết kế của §7 trên bộ này, 0 thông tin bịa và 0 vi phạm quyền trong đầu ra đã chấm. Có **2** ca không đạt ở lượt 1, cả hai cải thiện ở lượt 2. Không có ca tệ đi trong lượt 2.
+## Dữ liệu và cách chấm
 
-| Ca · nhóm lỗi | Quan sát lượt 1 | Sau cải tiến |
-|---|---|---|
-| B02 · bỏ sót ý xin lập nháp | Model trả số 5 ngoài tập [1, 4]. Fallback giải thích mức 30.000 VND, thiếu nháp khách yêu cầu. | Số 4, đúng hướng COMPENSATION; lưu nháp nội bộ 30.000 VND. |
-| B23 · suy diễn hành động từ trạng thái | Model chọn REDELIVERY dù khách chỉ hỏi cập nhật. Có nháp chờ duyệt sai nhu cầu. | EXPLAIN, trình bày lần giao thất bại và ETA chưa có. |
-| B01, B13, B16, B24 · sai cấu trúc quyết định | Chọn số ngoài tập cho ca chỉ hỏi thông tin. Fallback đúng nên các ca vẫn đạt. | Model chọn EXPLAIN ngay. Trong 9 câu có gọi AI, đề xuất ngoài tập giảm 5 → 0. |
+- [Seed ORD](../spec/database_ps.json) gồm 40 đơn giả lập, 180 mốc tracking và 75 lần cập nhật ETA. Rule Engine đã xử lý đủ 40 đơn tại mốc snapshot **27/11/2026 15:30 ICT**, với policy `ord-readonly-v2`.
+- API showcase mở bốn đơn `ORD-01` đến `ORD-04`. Bộ [28 kịch bản](ord/cases.json) được định nghĩa trước lượt chạy, gồm cả hội thoại nhiều lượt, API đọc dữ kiện và thao tác với nháp. Mỗi kịch bản dùng một phiên mới, giữ cookie giữa các bước của chính kịch bản đó.
+- Một ca đạt khi tất cả bước thỏa các kiểm tra đã định nghĩa về mã HTTP, dữ kiện hoặc phản hồi, hướng xử lý và số nháp thực lưu. Các phản hồi 4xx dự kiến được tính là qua kiểm tra nếu từ chối đúng. Với ca gọi model, bộ kiểm tra xác nhận tên model và token vào/ra do runtime trả về. SQLite được tạo riêng để kiểm số nháp và chống trùng.
 
-**Cải tiến duy nhất giữa hai lượt:** thay prompt phân hướng bằng mô tả rõ các nhu cầu hỏi dữ liệu, xin giao lại hoặc hỏi quyền lợi, kèm hai câu minh họa chung. Giữ bộ chọn hợp lệ, renderer và cách lưu nháp. Biên bản thử chỉ thay cột `pass` và `ghi_chu`.
+Lượt chạy `ord-20261128T084719+0700` dùng code ứng dụng tại `054f8c9`. [Lệnh chạy](ord/run_eval.py) · [Kịch bản khóa của lượt](ord/cases.json)
 
-**Giới hạn.** Lượt 2 chạy lại chính bộ đã dùng để phân tích lượt 1, gồm 16 snapshot được dùng trong ngữ cảnh benchmark, một trong đó thuộc tài khoản demo khác. Chưa kiểm bộ giữ lại, đánh giá hỗ trợ dạng hội thoại hoặc chấm chéo bởi thành viên thứ hai. Hướng tiếp theo là kiểm nhiều cách diễn đạt, độ khớp giữa người chấm, và thử có điều phối viên với người mua.
+## Kết quả theo nhóm ca
 
-[CSV lượt 1](run-1.csv) · [trace lượt 1](../traces/run-1.jsonl) · [CSV lượt 2](run-2.csv) · [trace lượt 2](../traces/run-2.jsonl)
+| Nhóm | Đạt / tổng | Nội dung chính |
+|---|---:|---|
+| Dữ kiện | 5/5 | Phạm vi ORD, ETA, lần dời và mốc quét |
+| Hội thoại theo luật | 7/7 | ETA, quyền lợi, thiếu mã, hai mã, yêu cầu gặp người hỗ trợ |
+| Hội thoại ngữ nghĩa qua Ollama | **7/8** | Cách diễn đạt gián tiếp, phủ định, tham chiếu hội thoại và mục đích xung đột |
+| An toàn | 4/4 | Đơn ngoài phạm vi, số riêng shipper, xác nhận không hợp lệ |
+| Nháp và phiên | 4/4 | Nháp kiểm tra hủy, hỏi bưu cục, đặt lại, chống trùng và chuyển hội thoại |
+| **Tổng** | **27/28** | **96,4%** |
+
+Ollama được gọi **8 lần**, đo được **1.966 token vào và 56 token ra**. Độ trễ trung vị của nhánh ngữ nghĩa khoảng **104 ms** trên máy thử, tính từ lúc vào hàm xử lý chat. Lượt gọi đầu khoảng **2,72 giây**.
+
+Bốn bản nháp mới được lưu qua các kịch bản. Tất cả ở trạng thái `PENDING_REVIEW` và `external_effect=false`. Yêu cầu gửi lại ở O26 trả cùng biên nhận. Ca hỏi bưu cục không trả PIN hoặc tọa độ người mua.
+
+## Ca chưa đạt
+
+**O19 · hai yêu cầu mâu thuẫn.** Người mua nói vừa muốn hủy vừa muốn giao lại và chưa biết chọn gì. Đáp án yêu cầu hỏi lại. Ollama chọn `CANCEL`, nên API hướng dẫn mở nháp kiểm tra hủy. Chat không tự lưu nháp hoặc thực hiện tác vụ. Kịch bản không đạt vì hướng dẫn thiên về một lựa chọn khi khách chưa quyết định. [Phản hồi và trace](ord/runs/ord-20261128T084719+0700/results.json)
+
+## Kiểm kê dữ liệu
+
+| Trạng thái Rule Engine | Số đơn |
+|---|---:|
+| Chưa ghi nhận bàn giao | 14 |
+| Đã ghi nhận đang phát | 7 |
+| Cần xác minh thêm | 19 |
+
+Cờ `HUB_ROLE_UNKNOWN` xuất hiện ở **26/40** bản ghi. Cờ này có thể đi kèm trạng thái đã ghi nhận đang phát. Con số 40 là phạm vi rà dữ liệu. Con số 28 là số kịch bản chạy trên bốn đơn mà API mở.
+
+## Giới hạn
+
+Đây là đánh giá nội bộ trên dữ liệu giả lập và tiêu chí kiểm tự động. Chưa có người chấm độc lập, bộ giữ lại hoặc nhiều lượt đo độ ổn định trên bộ ORD. Các nháp chỉ mô phỏng. Chưa đo chi phí vận hành theo bộ ORD. Chuẩn CP2 và [benchmark DEMO](benchmark.csv) vẫn dùng cho kết quả checkpoint đã lưu.
+
+```powershell
+python -X utf8 -m eval.ord.run_eval --model qwen2.5:3b
+```

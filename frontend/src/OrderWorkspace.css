@@ -41,7 +41,6 @@ body:has(.order-app) { min-width: 320px; }
 .panel-heading > div { min-width: 0; }
 .panel-heading h2 { font-size: 15px; line-height: 1.35; font-weight: 750; overflow-wrap: anywhere; }
 .panel-heading p { font-size: 11px; color: var(--quiet); line-height: 1.45; margin-top: 3px; }
-.orders-heading .orders-toggle { margin-left: auto; }
 .panel-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; background: #e9f4ee; color: #28644c; flex: 0 0 auto; }
 .ai-icon { background: #eaf0fe; color: #204fbd; }
 .map-icon { background: #e8f3ec; color: #28644c; }
@@ -49,7 +48,7 @@ body:has(.order-app) { min-width: 320px; }
 
 .orders-list { overflow-y: auto; padding: 11px 10px; display: grid; align-content: start; gap: 7px; flex: 1; }
 .orders-list[hidden] { display: none; }
-.reorder-preview { display: none; }
+.orders-toggle { margin-left: auto; flex: 0 0 auto; }
 .order-list-item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 9px; width: 100%; min-height: 83px; text-align: left; padding: 10px 8px; border: 1px solid transparent; border-radius: 9px; }
 .order-list-item + .order-list-item::before { content: ''; position: absolute; top: -5px; left: 8px; right: 8px; border-top: 1px solid #edf2ef; }
 .order-list-item:hover { border-color: #dceae4; background: #f6faf8; }
@@ -129,11 +128,11 @@ body:has(.order-app) { min-width: 320px; }
 .diagnosis-facts .fact-alert { color: #9c2d2a; }
 .diagnosis-actions { display: grid; gap: 6px; padding: 10px; }
 .composer { flex: 0 0 auto; border-top: 1px solid var(--line); background: #fff; padding: 12px; }
-.tagged-product { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; padding: 8px 9px; border: 1px solid #d8e6f9; border-radius: 8px; background: #f6faff; }
-.tagged-product-icon { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 7px; background: #eaf0fe; color: #204fbd; }
-.tagged-product > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.tagged-product strong { font-size: 12px; line-height: 1.4; }
-.tagged-product p, .tagged-product > div > span { color: var(--quiet); font-size: 11px; line-height: 1.4; }
+.tagged-product { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); }
+.tagged-product > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tagged-product strong, .tagged-product span { display: block; font-size: 11px; }
+.tagged-product span { margin-top: 2px; color: var(--quiet); }
+.tagged-product > svg, .tagged-product > button { flex: 0 0 auto; }
 .composer-form { display: flex; align-items: center; gap: 8px; border: 1px solid #d6e2dc; padding: 5px; border-radius: 9px; background: #fbfdfb; }
 .composer-form:focus-within { border-color: var(--blue); }
 .composer-form > textarea { flex: 1; min-width: 0; outline: 0; resize: none; padding: 8px 5px 8px 7px; background: transparent; border: 0; color: var(--ink); font-size: 12px; line-height: 1.35; }
@@ -208,7 +207,6 @@ body:has(.order-app) { min-width: 320px; }
 .refund-card { display: flex; align-items: start; gap: 8px; border: 1px solid #bde5d2; background: #ecf9f1; border-radius: 9px; padding: 12px; }
 .refund-icon { display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; width: 32px; height: 32px; color: #17684a; background: #d2f1e0; }
 .refund-card h3 { font-size: 13px; color: #17543e; }
-.refund-actions { display: flex; flex-wrap: wrap; gap: 3px 14px; }
 .refund-card p, .draft-notice { color: #285c49; margin: 4px 0; font-size: 11px; line-height: 1.5; }
 .cancel-dialog { color: var(--ink); width: min(465px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid #efdad7; border-radius: 15px; box-shadow: 0 25px 80px #2619163d; }
 .cancel-dialog::backdrop { background: #10231db3; }
@@ -228,9 +226,9 @@ body:has(.order-app) { min-width: 320px; }
 .inline-error { color: #a32b27 !important; }
 
 @media (min-width: 921px) {
-  .workspace-grid.orders-collapsed { grid-template-columns: 56px minmax(0, 45fr) minmax(0, 33fr); }
-  .orders-collapsed .orders-panel { height: auto; align-self: start; }
-  .orders-collapsed .orders-heading { justify-content: center; padding-inline: 0; min-height: 54px; border-bottom: 0; }
+  .orders-collapsed { grid-template-columns: 56px minmax(0, 45fr) minmax(0, 33fr); }
+  .orders-collapsed .orders-panel { align-self: start; height: auto; }
+  .orders-collapsed .orders-heading { justify-content: center; min-height: 54px; padding-inline: 0; border-bottom: 0; }
   .orders-collapsed .orders-heading > .panel-icon { display: none; }
   .orders-collapsed .orders-heading-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .orders-collapsed .orders-toggle { margin-left: 0; }
@@ -258,8 +256,6 @@ body:has(.order-app) { min-width: 320px; }
   .with-solution .journey-frame { flex-basis: clamp(385px, 55dvh, 540px); }
   .map-details { max-height: none; overflow: visible; }
   .map-details.map-overlay { max-height: 55%; overflow: auto; }
-  .orders-collapsed .orders-heading { border-bottom: 0; }
-  .refund-card .reorder-preview { display: block; margin-top: 6px; }
 }
 @media (max-width: 480px) {
   .workspace-header { height: 59px; padding-inline: 13px; }

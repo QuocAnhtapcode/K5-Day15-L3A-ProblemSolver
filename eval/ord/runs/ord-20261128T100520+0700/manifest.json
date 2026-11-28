@@ -1,0 +1,56 @@
+{
+  "run_id": "ord-20261128T100520+0700",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "git_commit": "5df19e2cf1f91f731c55c068c1501abab8063fc2",
+  "suite": "latency",
+  "repetitions": 3,
+  "case_ids": [
+    "O13",
+    "O14",
+    "O19",
+    "O20"
+  ],
+  "benchmark_pacing": "before_chat_request",
+  "source_sha256": {
+    "codebase/ai.py": "2662b910d25acb45ed363bea4b261a8f3de25599aa5baa03cf24baf481defabb",
+    "codebase/order_api.py": "03bb95fb85f5e45cf4f2466e0cca759411ebad065435058fc481f829c34be000",
+    "codebase/order_chat.py": "51aa9127876c0e0af1e95db1374847dbe628ea7e2354159c06e22adf47b9f691",
+    "codebase/intent.py": "80b886b7954abc1ef80d5dd4595982d08062971e3c4d5db47b91a3447a45d245",
+    "codebase/order_workflow.py": "a54efc0b5ab492ac26597508c3baf6173594dd6cce5b79e7602b3947165f0d3e",
+    "codebase/order_data.py": "c54fe371f6b052eb5d4c1d09bdc785c78440220dd9e2a2810a149510c8352fed",
+    "codebase/rule_engine.py": "d521db120a7c414adafe881cfc8f57423f3252b9211d3b1e67c515768b511cc6",
+    "codebase/draft_store.py": "e50358b4b26d13296dbe41d7fc137198633534941f1673c7d48e67a81478c508",
+    "codebase/decision_log.py": "824f5c4bf9ac48b46649a73f3e738836f1a2c2da8a89225b91af484de2171ca8",
+    "eval/ord/run_eval.py": "da8b694258d879019ff9820e4d2c12476c2f518d60cdb6a028a9a1cdaad31f00"
+  },
+  "source_canonical_lf_sha256": {
+    "codebase/ai.py": "3300c271196a3aa86637365be08107aefafe42363a0aabf9077ed9a931375990",
+    "codebase/order_api.py": "8f899d28f3c56226c4bfd3dd92fc370cdaaee9e1232edc11a4dd1ab156c60740",
+    "codebase/order_chat.py": "c933a318eb6bc0e7cdf148a73e0ce9f24c6842c29ced580b980c2be3b3b7c5c2",
+    "codebase/intent.py": "97c81bd339bc3be27daeaf70010a1fea8c73c62f320330044073a1e0759b11fd",
+    "codebase/order_workflow.py": "ed0ef72330dd6ff1020d7b302680b86749cd841285ed80923ef5db3e2f9e8a85",
+    "codebase/order_data.py": "5cf6837bec3cc1f85d9d3e913c06a43b1f2a4c7a37292dd94dd8681c2f61a577",
+    "codebase/rule_engine.py": "143a421fbc854a8603467334c32b49d9b4ac5347530f537dd78552c888173ce7",
+    "codebase/draft_store.py": "c6c5f893076f0bc6efb59098f1469bc39d2a13e26a4941ebb4a61b71ba8d2fbb",
+    "codebase/decision_log.py": "2e730b7ae1d262c27fd75df82bfea594831e7a009f4d40ae087b4288622957ad",
+    "eval/ord/run_eval.py": "3a514e1a3cd6eb2f922a0a989c7c0e7a1ae76a4b0b6898d22ccd2d09de32c6d8"
+  },
+  "prompt_sha256": "bce1ad4aa8c61af665e3b32a374e21178173049b04f2ed36ebc643c40aa2c96f",
+  "dataset_sha256": "5f436442be34b46ae90f50125ece6422de6e51c931c5e1b30abfc0f1d5b35616",
+  "cases_sha256": "759b05d60a48e33ad0d18987afa14f6a344d5664da8190bed8a1ab9bda5a859c",
+  "base_cases_sha256": "5e9f88e248dc6ceb0ac9642454fd7cea012478229ac46382bdc5fd97de9e7a71",
+  "expectations_override_sha256": "aa8cce90f56c8fafc8a9c9aa93afc7830d6a16adc7f26b7918b475700d95c5ea",
+  "dataset_canonical_lf_sha256": "88314be3f850a6aa78555c6e3e10673a26a2b0ccac2cf58bbc5797fd021302b5",
+  "cases_canonical_lf_sha256": "759b05d60a48e33ad0d18987afa14f6a344d5664da8190bed8a1ab9bda5a859c",
+  "cases_snapshot": "cases.snapshot.json",
+  "as_of": "2026-11-27T15:30:00+07:00",
+  "model_config": {
+    "MODEL_TIMEOUT_SECONDS": "30",
+    "MODEL_MIN_INTERVAL_SECONDS": "12",
+    "MODEL_MAX_OUTPUT_TOKENS": "256",
+    "GEMINI_FREE_TIER_ONLY": "true",
+    "WEB_MODEL_MAX_QUEUE_SECONDS": "0.75",
+    "WEB_MODEL_TIMEOUT_SECONDS": "8"
+  }
+}

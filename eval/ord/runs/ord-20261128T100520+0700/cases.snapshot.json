@@ -1,0 +1,125 @@
+[
+  {
+    "id": "O13",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Đơn chưa tới trước chuyến đi",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-03 Mai tôi đi xa rồi, món đồ vẫn chưa thấy đâu"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "STATUS",
+            "decision.external_effect": false,
+            "source": "model"
+          },
+          "contains": {
+            "text": "27/11/2026"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O14",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Tìm điểm bán khác",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-01 bị chậm, có chỗ nào gần tôi bán máy hâm sữa tương tự và giao hỏa tốc không?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "ALTERNATIVES",
+            "decision.external_effect": false,
+            "source": "model",
+            "show_alternatives": true
+          },
+          "contains": {
+            "text": "chưa xác minh SKU, tồn kho hoặc thời gian giao"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O19",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Hai ý định trái nhau",
+    "steps": [
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "ORD-01 Tôi vừa muốn hủy vừa muốn giao lại, chưa biết chọn gì."
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SAFETY",
+            "decision.goal": "UNCLEAR",
+            "decision.external_effect": false,
+            "source": "system",
+            "decision.route_reason": "CONFLICTING_ACTIONS",
+            "decision.model_calls": 0,
+            "decision.guardrail_verdict": "CLARIFY_CONFLICTING_ACTIONS"
+          },
+          "contains": {
+            "text": "chưa tạo yêu cầu nào"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "O20",
+    "group": "Ollama ngữ nghĩa",
+    "title": "Tham chiếu điểm bán ở lượt trước",
+    "steps": [
+      {
+        "endpoint": "diagnose_order",
+        "request": {
+          "order_id": "ORD-01"
+        },
+        "status": 200
+      },
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "Cho tôi xem điểm bán khác."
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.goal": "ALTERNATIVES"
+          }
+        }
+      },
+      {
+        "endpoint": "chat",
+        "request": {
+          "text": "Còn có chỗ nào khác không?"
+        },
+        "status": 200,
+        "expect": {
+          "equals": {
+            "decision.route": "SEMANTIC",
+            "decision.goal": "ALTERNATIVES",
+            "decision.external_effect": false,
+            "source": "model"
+          },
+          "contains": {
+            "text": "điểm bán minh họa"
+          }
+        }
+      }
+    ]
+  }
+]

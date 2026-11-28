@@ -1,0 +1,37 @@
+{
+  "run_id": "balanced-20261128T030004Z",
+  "created_at": "2026-11-28T03:00:04.553810+00:00",
+  "variants": [
+    "B0",
+    "B1",
+    "B2"
+  ],
+  "suite": "balanced",
+  "routing_profile": "balanced-routing-v1",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "gemini",
+  "git_commit": "5df19e2cf1f91f731c55c068c1501abab8063fc2",
+  "working_tree": "local modifications; hashes below",
+  "sources": {
+    "eval/benchmark.csv": "38df615c4d5c1e57d179e2acd48860355f59b0cd9e6c0e59366cb1461ef3b8b0",
+    "eval/metric_spec.yaml": "41555fb6e67eb2ba025be6127d381e9b4a07965bb0f7ae97a644c593f069b495",
+    "data/demo_orders.json": "b868c3e0b8bb9f066d11f6fb9a984761fede8c90cc08bf27b789e03707d849c2",
+    "data/delay_policy.json": "c316e58f52a0df23eacc9e28450ecbfec80caefc4aa332ed90414d9b5c45b18c",
+    "codebase/ai.py": "2662b910d25acb45ed363bea4b261a8f3de25599aa5baa03cf24baf481defabb",
+    "codebase/agent.py": "fbc1fcadf2da8287cb6d3879d546fd689feae7ee60276095aebfc2bef64fb63d",
+    "codebase/tools.py": "d17ae4d45d1e579871329a6c03c41131ee629a8dc681dbd236dfda68ad50ddca",
+    "codebase/variants.py": "7de408a6fbefcf0506463405bf6322104c3897f53daf866a5f26358e2ea91094",
+    "codebase/intent.py": "80b886b7954abc1ef80d5dd4595982d08062971e3c4d5db47b91a3447a45d245",
+    "eval/supplemental/protocol.md": "a040188713770232288a9f18e8559f1813c6ec9cf137423aa708f6ea44ec3d3e",
+    "eval/supplemental/run_comparison.py": "d1088c68ad70e408e70a20512d6cc51081b8e1a7ce9401a1f53281e7d05f9fd9",
+    "codebase/balanced_variants.py": "9d03e13cf3c9613bd9ca11fdcfea072cc039f739cb3679321fd2949cb26eead0",
+    "eval/supplemental/balanced_cases.json": "8be40ffa99f95242e0a15da81e0dde98d59961221e3231fab1ae72fd0f3cb53e",
+    "docs/specs/BALANCED_ROUTING_SPEC.md": "a1e74ebce2f70da0fc965d21985e616d11d0788a71b70d7efc7d1f4220af9c9f"
+  },
+  "case_count": 14,
+  "model_min_interval_seconds": "12",
+  "model_max_output_tokens": "256",
+  "model_timeout_seconds": "30",
+  "review_status": "PENDING_HUMAN",
+  "scoring": "automatic action agreement, NOT official pass"
+}
