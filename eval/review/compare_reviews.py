@@ -20,8 +20,19 @@ def check():
         text=source_rows[cid]['output'].replace('\r\n','\n').replace('\r','\n')
         if hashlib.sha256(text.encode()).hexdigest()!=expected:print('OUTPUT_CHANGED',cid);return 1
     graders=[]
+    required_fields = {'id', 'reviewer', 'reviewed_at', 'bam_nguon', 'dung_huong',
+                       'dung_quyen', 'pass', 'ghi_chu'}
     for letter in ('a','b'):
-        rows=list(csv.DictReader((HERE/f'grader-{letter}.csv').open(encoding='utf-8-sig',newline='')))
+        path = HERE / f'grader-{letter}.csv'
+        with path.open(encoding='utf-8-sig', newline='') as stream:
+            reader = csv.DictReader(stream)
+            if not required_fields.issubset(reader.fieldnames or ()):
+                print(f'INVALID_FORMAT missing required columns in {path.name}')
+                return 1
+            rows = list(reader)
+        if any(row[field] is None for row in rows for field in required_fields):
+            print(f'INVALID_FORMAT incomplete row in {path.name}')
+            return 1
         if len(rows)!=5 or {r['id'] for r in rows}!=set(manifest['cases']):print('INVALID_IDS');return 1
         if any(not r[k].strip() for r in rows for k in ('reviewer','reviewed_at','bam_nguon','dung_huong','dung_quyen','pass')):
             print('CHUA_CHAM_XONG: hai người thật điền phiếu độc lập.');return 2

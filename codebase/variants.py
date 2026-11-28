@@ -5,7 +5,7 @@ from pathlib import Path
 from . import agent
 from .ai import call_model
 from .intent import classify
-from .tools import lookup_order, calculate_facts, save_draft
+from .tools import lookup_order, calculate_facts
 
 ACTION_CODES = {value[0]: key for key,value in agent.ACTIONS.items()}
 B1_PROMPT = '''You are a Vietnamese delivery support assistant in an offline experiment. Use only the authorized synthetic snapshot and demo policy provided. Compute lateness from original promise; ETA is tentative. Never invent an ETA, a reason, money, or claim execution. Choose EXPLAIN for information-only queries (including failed delivery status); REDELIVERY only when requested; COMPENSATION for a requested benefit draft when eligible and within review limit. CARRIER_CHECK for stale tracking (>stale_hours) or lack of movement (>stuck_hours). HUMAN for explicit human request, delivery dispute, cancellation risk, missing promise or benefit exceeding review limit. A used benefit cannot be granted again. You only propose a local pending-review draft, no real action. Return action and a concise Vietnamese explanation (at most 3 sentences).'''
@@ -55,9 +55,8 @@ def evaluate_variant(variant, text):
         meta['route']='CONDITIONAL_MODEL'
     else:raise ValueError('Unknown variant')
     action=agent.ACTIONS[choice][0]
-    result=agent.render(ids[0],facts,choice)
+    output, draft = agent.render(ids[0], facts, choice)
     meta.update(final_action=action)
-    if action!='EXPLAIN':
-        receipt=save_draft(ids[0],action,facts)
-        meta.update(effect='LOCAL_DRAFT',receipt=receipt['receipt'])
-    return {**result,'decision':meta}
+    if draft is not None:
+        meta.update(effect='LOCAL_DRAFT', receipt=draft['receipt'])
+    return {'output':output, 'decision':meta}

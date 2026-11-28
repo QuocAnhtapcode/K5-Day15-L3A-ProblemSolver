@@ -22,16 +22,21 @@ def parse_time(value: str) -> datetime:
     return stamp.astimezone(ZONE)
 
 
+def ordered_eta_revisions(rows: list[dict]) -> list[tuple[datetime, dict]]:
+    revisions = {}
+    for row in rows:
+        updated_at = parse_time(row["updated_at"])
+        key = (row["old_eta"], row["new_eta"], updated_at)
+        revisions.setdefault(key, (updated_at, row))
+    return sorted(revisions.values(), key=lambda revision: revision[0])
+
+
 def eta_shifts(order: dict, now: datetime) -> tuple[int, list[str]]:
-    flags, shifts, seen = [], 0, set()
+    flags, shifts = [], 0
     if "eta_revisions" in order:
         previous = order.get("initial_eta")
-        for row in sorted(order["eta_revisions"], key=lambda row: row["updated_at"]):
-            key = (row["old_eta"], row["new_eta"], row["updated_at"])
-            if key in seen:
-                continue
-            seen.add(key)
-            if parse_time(row["updated_at"]) > now or row["old_eta"] != previous:
+        for updated_at, row in ordered_eta_revisions(order["eta_revisions"]):
+            if updated_at > now or row["old_eta"] != previous:
                 flags.append("ETA_REVISION_CONFLICT")
                 continue
             old, new = date.fromisoformat(row["old_eta"]), date.fromisoformat(row["new_eta"])

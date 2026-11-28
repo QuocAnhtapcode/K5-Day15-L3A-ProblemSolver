@@ -43,11 +43,17 @@ class OrderWorkspace:
         order = self.data.orders[order_id]
         rule_order = self.data.rule_orders[order_id]
         rules = self.data.evaluate(order_id, self.now)
-        latest = latest_tracking_log(rule_order["tracking_logs"])
+        now = parse_time(self.now)
+        logs = sorted(
+            (log for log in rule_order["tracking_logs"] if parse_time(log["timestamp"]) <= now),
+            key=lambda log: parse_time(log["timestamp"]),
+        )
+        latest = latest_tracking_log(logs)
         shop = self.data.shops[order["shop_id"]]
         location = self.data.locations[latest["location_id"]]
         cause = rules["root_cause"]
-        days = f"{rules['stuck_days']:g}".replace(".", ",")
+        observed_age_days = round((now - parse_time(latest["timestamp"])).total_seconds() / 86400, 1)
+        days = f"{observed_age_days:g}".replace(".", ",")
         summary = (f"Lần ghi nhận cuối: {location['name']} lúc {latest['timestamp']}. "
                    f"Đã {days} ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. "
                    f"Lịch dự kiến đã dời muộn {rules['delay_count']} lần.")
@@ -59,24 +65,27 @@ class OrderWorkspace:
             summary += " Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân."
         handoff = self.handoff_contact(rules, shop, location, None)
         points = []
-        seen = set()
-        logs = sorted(rule_order["tracking_logs"], key=lambda log: parse_time(log["timestamp"]))
         for log in logs:
-            if log["location_id"] in seen or parse_time(log["timestamp"]) > parse_time(self.now):
+            if points and points[-1]["location_id"] == log["location_id"]:
+                points[-1]["timestamp_label"] = log["timestamp"]
                 continue
-            seen.add(log["location_id"])
             loc = self.data.locations[log["location_id"]]
             points.append({"step": len(points) + 1, "location_id": loc["location_id"], "label": loc["name"],
                            "lat": round(loc["lat"], 2), "lng": round(loc["lng"], 2),
                            "timestamp_label": log["timestamp"], "status": "completed"})
-        if points:
-            points[-1]["status"] = "assigned" if latest["status"] == "DRIVER_ASSIGNED" else "stuck"
+        if cause == "OUT_FOR_DELIVERY":
+            points[-1]["status"] = "active_shipper"
+        elif latest["status"] == "DRIVER_ASSIGNED":
+            points[-1]["status"] = "assigned"
+        else:
+            points[-1]["status"] = "stuck"
         return {
             "order_id": order_id, "order_version": self.version(order_id), "product": order["product"],
             "summary": summary, "status_label": STATUS_LABELS[cause], "shop_name": shop["name"],
             "current_eta": order["current_eta"], "current_eta_display": show_date(order["current_eta"]),
             "eta_history": rule_order["eta_history"], "last_scan_at": latest["timestamp"],
-            "rules": {**rules, "alternative_shops": self.alternative_products(order, rules["alternative_shops"])},
+            "rules": {**rules, "stuck_days": observed_age_days,
+                      "alternative_shops": self.alternative_products(order, rules["alternative_shops"])},
             "handoff": handoff, "route_points": points,
             "cancel_reasons": ["Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."]
                               if rules["instant_cancel_eligible"] else [],
@@ -172,7 +181,7 @@ class OrderSession:
         text = PERSONAL_TEXT.sub("[đã ẩn]", text.strip())
         ids = {value.upper() for value in ORDER_ID.findall(text)}
         if len(ids) > 1 or (not self.selected and not ids):
-            return {"chat_mode": AI_AGENT, "text": "Bạn muốn kiểm tra đơn nào? Chọn một mã trong danh sách demo.",
+            return {"chat_mode": self.mode, "text": "Bạn muốn kiểm tra đơn nào? Chọn một mã trong danh sách demo.",
                     "source": "system", "diagnosis": None}
         oid = next(iter(ids), self.selected)
         if oid not in DEMO_ORDERS:
@@ -191,8 +200,8 @@ class OrderSession:
 
     def generate_hub_pickup(self, order_id, hub_id, assessment_id=None):
         info = self.validate_write(order_id, assessment_id)
-        latest = latest_tracking_log(self.workspace.data.rule_orders[order_id]["tracking_logs"])
-        if latest["location_id"] != hub_id or self.workspace.data.locations[hub_id]["type"] != "HUB":
+        latest_location_id = info["route_points"][-1]["location_id"]
+        if latest_location_id != hub_id or self.workspace.data.locations[hub_id]["type"] != "HUB":
             raise OrderError(409, "Chưa có dữ kiện bưu cục phù hợp để gửi yêu cầu.")
         result = create_draft(self.actor, order_id, info["order_version"], "PICKUP_INQUIRY", {})
         return {**result, "message": "Đã lưu nháp hỏi bưu cục. Chưa xác nhận cho tự lấy, chưa có mã nhận hàng."}

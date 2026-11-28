@@ -5,29 +5,30 @@ import type { MapRef } from 'react-map-gl/mapbox'
 import { LngLatBounds } from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import demoRoutes from './data/demo-road-routes.json'
-import type { Coordinates, Diagnosis, Pickup, Shop } from './services/orders'
+import type { Coordinates, Diagnosis, Shop } from './services/orders'
 
 const initialView = { longitude: 105.845, latitude: 21.013, zoom: 13 }
 const roadRoutes: Record<string, { coordinates: number[][]; distance_km: number }> = demoRoutes
 const emptyShops: Shop[] = []
+const emptyLocations: Diagnosis['route_points'] = []
 const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim()
 const mapStyle = import.meta.env.VITE_MAPBOX_STYLE || 'mapbox://styles/mapbox/light-v11'
 const symbols = { completed: '✓', stuck: '!', pending: '•', active_shipper: '🏍', assigned: '•', alternative: '+' }
 
-export default function JourneyMap({ order, pickup, shops = emptyShops, overlay }: {
-  order: Diagnosis | null; pickup?: Pickup; shops?: Shop[]; overlay: boolean;
+export default function JourneyMap({ order, shops = emptyShops, overlay }: {
+  order: Diagnosis | null; shops?: Shop[]; overlay: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<MapRef>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [mapError, setMapError] = useState(false)
-  const road = order ? roadRoutes[pickup ? `${order.order_id}-pickup` : order.order_id] : undefined
-  const locations = order?.route_points ?? []
+  const road = order ? roadRoutes[order.order_id] : undefined
+  const locations = order?.route_points ?? emptyLocations
   const pins = [
     ...locations.map((point, index) => ({
       id: `${order?.order_id}-${index}`, lat: point.lat, lng: point.lng, kind: point.status, label: point.label,
-      caption: point.status === 'stuck' ? `Kẹt ${order?.rules.stuck_days.toLocaleString('vi-VN')} ngày`
-        : point.status === 'active_shipper' ? 'Bưu tá đang giao' : undefined,
+      caption: point.status === 'stuck' ? 'Ghi nhận cuối'
+        : point.status === 'active_shipper' ? 'Đã ghi nhận đang phát' : undefined,
     })),
     ...shops.map(shop => ({
       id: shop.shop_id, lat: shop.lat, lng: shop.lng, kind: 'alternative' as const,
@@ -40,11 +41,9 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
     const view = map.current
     if (!view || !container.current?.clientWidth) return
     const bounds = new LngLatBounds()
-    const waypoints: number[][] = pickup ? [pickup.buyer_coords, pickup.hub_coords]
-      : (order?.route_points ?? []).map(point => [point.lat, point.lng])
-    for (const [lat, lng] of waypoints) bounds.extend([lng, lat])
+    for (const point of locations) bounds.extend([point.lng, point.lat])
     for (const [lat, lng] of road?.coordinates ?? []) bounds.extend([lng, lat])
-    if (!pickup) for (const shop of shops) bounds.extend([shop.lng, shop.lat])
+    for (const shop of shops) bounds.extend([shop.lng, shop.lat])
     if (bounds.isEmpty()) {
       view.jumpTo({ center: [initialView.longitude, initialView.latitude], zoom: initialView.zoom })
       return
@@ -52,7 +51,7 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
     const card = overlay ? container.current.closest('.map-stage')?.querySelector<HTMLElement>('.map-overlay') : null
     view.fitBounds(bounds, { padding: { top: 70, left: 34, right: 50, bottom: (card?.offsetHeight ?? 0) + 29 },
       maxZoom: 16, duration: animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 420 : 0 })
-  }, [order, pickup, shops, overlay, road])
+  }, [locations, shops, overlay, road])
 
   useEffect(() => {
     const element = container.current
@@ -103,7 +102,7 @@ export default function JourneyMap({ order, pickup, shops = emptyShops, overlay 
     </div>}
     {mapError && <p className="map-offline" role="status">Chưa tải được Mapbox. Kiểm tra token và kết nối.</p>}
     {order && road && <div className="map-region route-info" role="status">
-      <strong>{pickup ? 'Tuyến đi bộ gợi ý' : 'Tuyến giao gợi ý'}</strong> · {road.distance_km.toLocaleString('vi-VN')} km
+      <strong>Tuyến giao gợi ý</strong> · {road.distance_km.toLocaleString('vi-VN')} km
       <div><a href="https://routing.openstreetmap.de/about.html">OSRM / FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap">Báo lỗi bản đồ</a></div>
     </div>}
   </div>

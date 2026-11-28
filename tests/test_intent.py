@@ -1,4 +1,7 @@
+import os
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from codebase.intent import classify
 from codebase.order_chat import chat_reply
@@ -27,6 +30,23 @@ class IntentTests(unittest.TestCase):
              patch('codebase.agent.call_model',side_effect=AssertionError('B0 may not call a model')):
             result=evaluate_variant('B0','DEMO-1001 khi nào giao?')
         self.assertEqual(result['decision']['final_action'],'EXPLAIN')
+
+    def test_variant_draft_is_saved_once_and_receipt_matches_output(self):
+        for variant in ('B0', 'B2'):
+            with self.subTest(variant=variant), TemporaryDirectory() as directory:
+                with patch.dict(os.environ, {'DRAFT_DB': str(Path(directory) / 'draft.sqlite')}):
+                    tracing.begin('single-draft-test')
+                    try:
+                        result = evaluate_variant(variant, 'Bao giờ DEMO-1002 rời kho?')
+                    finally:
+                        _, events = tracing.end()
+                decision = result['decision']
+                self.assertEqual(decision['effect'], 'LOCAL_DRAFT')
+                self.assertIsNotNone(decision['receipt'])
+                self.assertIn(decision['receipt'], result['output'])
+                saves = [event for event in events if event.get('name') == 'save_draft']
+                self.assertEqual(len(saves), 1)
+
     def test_provider_failure_is_visible_without_write(self):
         info=OrderWorkspace(OrderData()).diagnosis('ORD-01')
         from codebase.ai import ModelError

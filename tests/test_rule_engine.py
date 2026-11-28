@@ -79,6 +79,26 @@ class RuleEngineTests(unittest.TestCase):
         order['tracking_logs'][0]['lat']=21+math.degrees(3.001/6371)
         self.assertFalse(self.evaluate(order)['hub_pickup_eligible'])
 
+    def test_eta_timeline_uses_actual_time_across_offsets(self):
+        seed = json.loads(SEED_PATH.read_text(encoding="utf-8-sig"))
+        revisions = [row for row in seed["eta_history"] if row["order_id"] == "ORD-01"]
+        revisions[1]["updated_at"] = "2026-11-21T04:30:00+00:00"  # 11:30 UTC+7, after the first update.
+        seed["eta_history"].append({
+            **revisions[0], "id": "ETA-ORD-01-DUPLICATE", "updated_at": "2026-11-21T03:00:00+00:00",
+        })
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "mixed-offsets.json"
+            path.write_text(json.dumps(seed), encoding="utf-8")
+            data = OrderData(path)
+
+        result = data.evaluate("ORD-01")
+        self.assertEqual(result["data_quality_flags"], [])
+        self.assertEqual(result["delay_count"], 4)
+        self.assertTrue(result["instant_cancel_eligible"])
+        self.assertEqual(data.rule_orders["ORD-01"]["eta_history"], [
+            "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-25", "2026-11-27",
+        ])
+
     def test_missing_tracking_is_explicit_error(self):
         order=self.order();order['tracking_logs']=[]
         with self.assertRaises(ValueError):self.evaluate(order)

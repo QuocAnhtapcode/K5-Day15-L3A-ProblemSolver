@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import timedelta, timezone
 from pathlib import Path
 
-from .rule_engine import evaluate_order_rules, record_rule_assessment
+from .rule_engine import evaluate_order_rules, ordered_eta_revisions, record_rule_assessment
 
 SEED_PATH = Path(__file__).resolve().parents[1] / "spec" / "database_ps.json"
 DEMO_NOW = "2026-11-27T15:30:00+07:00"
@@ -62,18 +62,24 @@ class OrderData:
                 "lat": location["lat"], "lng": location["lng"],
                 "pickup_supported": location["pickup_supported"], "source_ref": f"tracking_logs/{log['log_id']}",
             })
-        self.rule_orders = {oid: {
-            "order_id": oid, "shop_id": order["shop_id"], "category": order["product"]["category"],
-            "shipper_id": order.get("shipper_id"), "current_eta": order["current_eta"],
-            "initial_eta": order["initial_eta"], "eta_precision": "DATE", "eta_revisions": etas[oid],
-            "tracking_logs": logs[oid],
-            "eta_history": [order["initial_eta"], *[r["new_eta"] for r in sorted(etas[oid], key=lambda r: r["updated_at"])]],
-        } for oid, order in self.orders.items()}
+        self.rule_orders = {}
         for oid, order in self.orders.items():
             if (order["shop_id"] not in self.shops or order["buyer_location_id"] not in self.locations
                     or (order.get("shipper_id") and order["shipper_id"] not in self.shippers)):
                 raise ValueError("ORD_DATA_INVALID: orphan foreign key")
-            canonical = json.dumps(self.rule_orders[oid], sort_keys=True, ensure_ascii=False)
+            try:
+                chronology = [row for _, row in ordered_eta_revisions(etas[oid])]
+            except (TypeError, ValueError):
+                chronology = etas[oid]  # The evaluator reports invalid ETA timestamps separately.
+            rule_order = {
+                "order_id": oid, "shop_id": order["shop_id"], "category": order["product"]["category"],
+                "shipper_id": order.get("shipper_id"), "current_eta": order["current_eta"],
+                "initial_eta": order["initial_eta"], "eta_precision": "DATE", "eta_revisions": etas[oid],
+                "tracking_logs": logs[oid],
+                "eta_history": [order["initial_eta"], *(row["new_eta"] for row in chronology)],
+            }
+            self.rule_orders[oid] = rule_order
+            canonical = json.dumps(rule_order, sort_keys=True, ensure_ascii=False)
             order["version"] = hashlib.sha256(canonical.encode()).hexdigest()[:16]
         self.migration_report = {**self.metadata,
             "counts": {k: len(seed[k]) for k in seed}, "normalized_orders": len(self.orders),

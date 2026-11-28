@@ -87,6 +87,36 @@ class OrderApiTests(unittest.TestCase):
             self.request('chat',404,text='Xem ORD-40')
             self.request('chat',text='ORD-01 và ORD-02 thì sao?')
         model.assert_not_called()
+
+    def test_ambiguous_order_keeps_the_active_handoff_mode(self):
+        self.request('diagnose_order', order_id='ORD-01')
+        handoff = self.request('initiate_handoff', order_id='ORD-01', target_type='SHOP')
+        reply = self.request('chat', text='ORD-01 và ORD-02 thì sao?')
+        self.assertEqual(reply['chat_mode'], handoff['chat_mode'])
+        self.assertIsNone(reply['diagnosis'])
+        self.assertEqual(self.request('orders')['active_order_id'], 'ORD-01')
+
+    def test_route_marks_dispatch_using_the_latest_scan_at_that_stop(self):
+        info = self.request('diagnose_order', order_id='ORD-03')
+        last_point = info['route_points'][-1]
+        self.assertEqual(info['rules']['root_cause'], 'OUT_FOR_DELIVERY')
+        self.assertEqual(last_point['status'], 'active_shipper')
+        self.assertEqual(last_point['timestamp_label'], info['last_scan_at'])
+
+    def test_future_tracking_is_flagged_without_displaying_it_as_observed(self):
+        data = OrderData()
+        workspace = OrderWorkspace(data)
+        before = workspace.diagnosis('ORD-03')
+        logs = data.rule_orders['ORD-03']['tracking_logs']
+        future = {**logs[-1], 'timestamp': '2026-11-28T09:15:00+07:00'}
+        logs.append(future)
+        info = workspace.diagnosis('ORD-03')
+        self.assertIn('FUTURE_TRACKING', info['rules']['data_quality_flags'])
+        self.assertEqual(info['last_scan_at'], before['last_scan_at'])
+        self.assertEqual(info['route_points'][-1]['timestamp_label'], before['last_scan_at'])
+        self.assertEqual(info['rules']['stuck_days'], before['rules']['stuck_days'])
+        self.assertNotIn(future['timestamp'], info['summary'])
+
     def test_expired_and_changed_snapshot_reject_write(self):
         session=OrderSession(OrderWorkspace(OrderData()));info=session.diagnose_order('ORD-01')
         session.workspace.data.rule_orders['ORD-01']['current_eta']='2026-11-30'
