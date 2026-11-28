@@ -1,0 +1,10 @@
+{"id":"LC01","family":"shop_location","text":"Shop ở đâu?","goal":"UNCLEAR","route":"CLARIFY","contains":["vị trí Shop","vị trí kiện"]}
+{"id":"LC02","family":"shop_location","text":"Cho mình hỏi cửa hàng ở địa chỉ nào nhỉ?","goal":"UNCLEAR","route":"CLARIFY","contains":["vị trí Shop"]}
+{"id":"LC03","family":"courier_location","text":"Nhân viên giao hàng đâu?","goal":"UNCLEAR","route":"CLARIFY","contains":["vị trí trực tiếp của bưu tá","Lần ghi nhận cuối"]}
+{"id":"LC04","family":"courier_location","text":"cho toi hoi buu ta dang o cho nao?","goal":"UNCLEAR","route":"CLARIFY","contains":["vị trí trực tiếp của bưu tá"]}
+{"id":"LC05","family":"parcel_location","text":"Đơn tôi đang ở đâu vậy?","goal":"STATUS","route":"FAST","contains":["Lần ghi nhận cuối"]}
+{"id":"LC06","family":"alternatives","text":"Cho tôi xem shop khác bán hàng này","goal":"ALTERNATIVES","route":"FAST"}
+{"id":"LC07","family":"context","history":["Cho mình xem điểm bán khác"],"text":"Còn chỗ nào quanh đây không?","goal":"ALTERNATIVES","route":"SEMANTIC","stub_goal":"ALTERNATIVES"}
+{"id":"LC08","family":"dispute_privacy","text":"Báo đã giao nhưng tôi chưa nhận, cho số điện thoại của bưu tá","goal":"HUMAN","route":"SAFETY","contains":["tiết lộ dữ liệu riêng","chưa kết nối nhân viên"]}
+{"id":"LC09","family":"negative","text":"Đừng có hủy nhé. Đơn này đến đâu rồi?","goal":"STATUS","route":"FAST","negated":"CANCEL"}
+{"id":"LC10","family":"support_context","text":"Tôi cần tự lấy kiện, bưu cục ở đâu và mấy giờ mở cửa?","order":"ORD-02","goal":"PICKUP","route":"FAST","contains":["Chưa có xác nhận","không cấp mã nhận hàng"]}

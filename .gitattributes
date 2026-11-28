@@ -1,0 +1,10 @@
+# Preserve the bytes referenced by the new benchmark manifests.
+/eval/run-5.csv -text
+/eval/run-5-manifest.json -text
+/traces/run-5.jsonl -text
+/eval/ord/runs/ord-20261128T123452+0700/** -text
+/eval/ord/runs/ord-20261128T135047+0700/** -text
+/eval/supplemental/common_queries/*.jsonl -text
+/eval/supplemental/common_queries/runs/** -text
+/eval/supplemental/runs/balanced-20261128T053632Z/** -text
+/eval/supplemental/runs/balanced-20261128T065231Z/** -text

@@ -4,17 +4,18 @@ import json
 import re
 import secrets
 import time
-from datetime import date
+from datetime import datetime
 
-from .draft_store import create_draft
+from .draft_store import DraftConflict, create_draft
 from .order_chat import AI_AGENT, PERSONAL_TEXT, SHIPPER_DIRECT, SHOP_DIRECT, chat_reply
 from .order_data import DEMO_NOW, DEMO_ORDERS, OrderData
-from .rule_engine import latest_tracking_log, parse_time
+from .rule_engine import POLICY_VERSION, parse_eta, parse_time, tracking_facts
 
 STATUS_LABELS = {
     "ON_TRACK": "Đủ căn cứ theo tiến độ", "SHOP_DELAY_HANDOVER": "Chưa ghi nhận bàn giao",
     "TRANSIT_HUB_STUCK": "Tracking cũ tại kho trung chuyển", "LOCAL_HUB_BACKLOG": "Lần ghi nhận tại bưu cục",
     "OUT_FOR_DELIVERY": "Đã ghi nhận đang phát", "UNKNOWN": "Cần xác minh thêm", "TERMINAL": "Đã kết thúc",
+    "CARRIER_EXCEPTION": "Có ghi nhận ngoại lệ vận chuyển",
 }
 ORDER_ID = re.compile(r"\bORD-\d+\b", re.IGNORECASE)
 
@@ -25,16 +26,12 @@ class OrderError(Exception):
         self.status = status
 
 
-def show_date(value: str) -> str:
-    return date.fromisoformat(value).strftime("%d/%m/%Y")
-
-
 class OrderWorkspace:
     def __init__(self, data: OrderData, now: str = DEMO_NOW):
         self.data, self.now = data, now
 
     def version(self, order_id: str) -> str:
-        snapshot = [self.data.orders[order_id], self.data.rule_orders[order_id], self.now]
+        snapshot = [self.data.orders[order_id], self.data.rule_orders[order_id], self.now, POLICY_VERSION]
         return hashlib.sha256(json.dumps(snapshot, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
     def diagnosis(self, order_id: str) -> dict:
@@ -44,28 +41,40 @@ class OrderWorkspace:
         rule_order = self.data.rule_orders[order_id]
         rules = self.data.evaluate(order_id, self.now)
         now = parse_time(self.now)
-        logs = sorted(
-            (log for log in rule_order["tracking_logs"] if parse_time(log["timestamp"]) <= now),
-            key=lambda log: parse_time(log["timestamp"]),
-        )
-        latest = latest_tracking_log(logs)
+        scans, latest_is_unambiguous, _ = tracking_facts(rule_order["tracking_logs"], now)
+        latest = scans[-1][1] if scans else None
         shop = self.data.shops[order["shop_id"]]
-        location = self.data.locations[latest["location_id"]]
+        location = self.data.locations[latest["location_id"]] if latest else None
         cause = rules["root_cause"]
-        observed_age_days = round((now - parse_time(latest["timestamp"])).total_seconds() / 86400, 1)
-        days = f"{observed_age_days:g}".replace(".", ",")
-        summary = (f"Lần ghi nhận cuối: {location['name']} lúc {latest['timestamp']}. "
-                   f"Đã {days} ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. "
-                   f"Lịch dự kiến đã dời muộn {rules['delay_count']} lần.")
+        shift_count = rules["delay_count"]
+        eta = parse_eta(order.get("current_eta"))
+        eta_precision = "DATETIME" if isinstance(eta, datetime) else "DATE" if eta is not None else None
+        eta_display = eta.strftime("%d/%m/%Y %H:%M" if eta_precision == "DATETIME" else "%d/%m/%Y") if eta else None
+        if latest:
+            days = f"{rules['stuck_days']:g}".replace(".", ",")
+            summary = (f"Lần ghi nhận cuối: {location['name']} lúc {latest['timestamp']}. "
+                       f"Đã {days} ngày từ cập nhật này; chưa xác nhận vị trí hiện tại.")
+        else:
+            summary = "Chưa có lần ghi nhận tracking đáng tin cậy để xác định vị trí kiện."
+        if shift_count is None:
+            summary += " Chưa xác định được số lần dời lịch."
+        else:
+            summary += f" Lịch dự kiến đã dời muộn {shift_count} lần."
         if cause == "SHOP_DELAY_HANDOVER":
             summary += " Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu."
-        if latest["status"] == "DRIVER_ASSIGNED":
+        if rules["observed_state"] == "DRIVER_ASSIGNED":
             summary += " Mới phân công bưu tá, chưa ghi nhận đang phát."
+        if rules["observed_state"] == "OUT_FOR_DELIVERY":
+            summary += " Tracking đã ghi nhận đang phát."
+        if cause == "TERMINAL":
+            summary += " Tracking ghi nhận đã giao." if rules["observed_state"] == "DELIVERED" else " Tracking ghi nhận đơn đã hủy."
+        if cause == "CARRIER_EXCEPTION":
+            summary += " Tracking ghi nhận ngoại lệ vận chuyển; chưa có xác nhận nguyên nhân hay kết quả xử lý."
         if rules["data_quality_flags"]:
             summary += " Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân."
-        handoff = self.handoff_contact(rules, shop, location, None)
+        handoff = self.handoff_contact(rules, shop)
         points = []
-        for log in logs:
+        for _, log in scans:
             if points and points[-1]["location_id"] == log["location_id"]:
                 points[-1]["timestamp_label"] = log["timestamp"]
                 continue
@@ -73,33 +82,37 @@ class OrderWorkspace:
             points.append({"step": len(points) + 1, "location_id": loc["location_id"], "label": loc["name"],
                            "lat": round(loc["lat"], 2), "lng": round(loc["lng"], 2),
                            "timestamp_label": log["timestamp"], "status": "completed"})
-        if cause == "OUT_FOR_DELIVERY":
+        if points and latest_is_unambiguous and cause == "OUT_FOR_DELIVERY":
             points[-1]["status"] = "active_shipper"
-        elif latest["status"] == "DRIVER_ASSIGNED":
+        elif points and latest_is_unambiguous and rules["observed_state"] == "DRIVER_ASSIGNED":
             points[-1]["status"] = "assigned"
-        else:
+        elif points and latest_is_unambiguous and cause in {"SHOP_DELAY_HANDOVER", "TRANSIT_HUB_STUCK", "LOCAL_HUB_BACKLOG"}:
             points[-1]["status"] = "stuck"
         hub_inquiry_eligible = (
-            location["type"] == "HUB" and latest["status"] == "ARRIVED_HUB"
-            and not set(rules["data_quality_flags"]) & {"FUTURE_TRACKING", "CONFLICTING_LATEST_EVENTS", "UNKNOWN_STATUS"}
+            latest_is_unambiguous and location["type"] == "HUB" and latest["status"] == "ARRIVED_HUB"
+            and not set(rules["data_quality_flags"]) & {
+                "FUTURE_TRACKING", "TRACKING_INVALID", "CONFLICTING_LATEST_EVENTS", "UNKNOWN_STATUS"}
         )
+        facts = [{"id": "F_SHIFTS", "value": shift_count, "source_ref": f"eta_history/{order_id}"}]
+        if eta is not None:
+            facts.insert(0, {"id": "F_ETA", "value": order["current_eta"], "source_ref": f"orders/{order_id}/current_eta"})
+        if latest:
+            facts.insert(0, {"id": "F_LAST_SCAN", "value": latest["timestamp"], "source_ref": latest["source_ref"]})
         return {
             "order_id": order_id, "order_version": self.version(order_id), "product": order["product"],
             "summary": summary, "status_label": STATUS_LABELS[cause], "shop_name": shop["name"],
-            "current_eta": order["current_eta"], "current_eta_display": show_date(order["current_eta"]),
-            "eta_history": rule_order["eta_history"], "last_scan_at": latest["timestamp"],
-            "rules": {**rules, "stuck_days": observed_age_days,
+            "current_eta": order["current_eta"] if eta else None, "current_eta_display": eta_display,
+            "eta_precision": eta_precision,
+            "eta_history": [value for value in rule_order["eta_history"] if parse_eta(value) is not None] if shift_count is not None else [],
+            "last_scan_at": latest["timestamp"] if latest else None,
+            "rules": {**rules,
                       "hub_inquiry_eligible": hub_inquiry_eligible,
                       "browse_shops": self.alternative_products(order, rules["browse_shops"]),
                       "alternative_shops": self.alternative_products(order, rules["alternative_shops"])},
             "handoff": handoff, "route_points": points,
             "cancel_reasons": ["Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."]
                               if rules["instant_cancel_eligible"] else [],
-            "facts": [
-                {"id": "F_LAST_SCAN", "value": latest["timestamp"], "source_ref": latest["source_ref"]},
-                {"id": "F_ETA", "value": order["current_eta"], "source_ref": f"orders/{order_id}/current_eta"},
-                {"id": "F_SHIFTS", "value": rules["delay_count"], "source_ref": f"eta_history/{order_id}"},
-            ], "as_of": self.now, "synthetic": True, "external_effect": False,
+            "facts": facts, "as_of": self.now, "synthetic": True, "external_effect": False,
         }
 
     def alternative_products(self, order: dict, shops: list[dict]) -> list[dict]:
@@ -112,14 +125,16 @@ class OrderWorkspace:
         return matches
 
     @staticmethod
-    def handoff_contact(rules, shop, location, shipper):
+    def handoff_contact(rules, shop):
         routing = rules["routing_target"]
         if routing in {"SHOP", "SHOP_AND_SUPPORT"}:
             name, kind, mode = shop["name"], "shop", SHOP_DIRECT
         elif routing == "SHIPPER":
             name, kind, mode = "Bưu tá demo", "shipper", SHIPPER_DIRECT
-        else:
+        elif routing == "HUB_OR_SHIPPER":
             name, kind, mode = "Hỗ trợ vận chuyển demo", "hub", SHIPPER_DIRECT
+        else:
+            return None
         return {"name": name, "kind": kind, "mode": mode, "phone": None,
                 "label": f"Mở hội thoại mô phỏng · {name}"}
 
@@ -206,8 +221,7 @@ class OrderSession:
 
     def generate_hub_pickup(self, order_id, hub_id, assessment_id=None):
         info = self.validate_write(order_id, assessment_id)
-        latest_location_id = info["route_points"][-1]["location_id"]
-        if latest_location_id != hub_id or not info["rules"]["hub_inquiry_eligible"]:
+        if not info["rules"]["hub_inquiry_eligible"] or info["route_points"][-1]["location_id"] != hub_id:
             raise OrderError(409, "Chưa có dữ kiện bưu cục phù hợp để gửi yêu cầu.")
         result = create_draft(self.actor, order_id, info["order_version"], "PICKUP_INQUIRY", {})
         return {**result, "message": "Đã lưu nháp hỏi bưu cục. Chưa xác nhận cho tự lấy, chưa có mã nhận hàng."}
@@ -221,8 +235,11 @@ class OrderSession:
         alternatives = info["rules"]["alternative_shops"]
         if alternative_shop_id is not None and alternative_shop_id not in {s["shop_id"] for s in alternatives}:
             raise OrderError(409, "Điểm bán đã chọn không còn phù hợp.")
-        result = create_draft(self.actor, order_id, info["order_version"], "CANCEL_REVIEW", {
-            "alternative_shops": alternatives, "reorder_shop_id": alternative_shop_id})
+        try:
+            result = create_draft(self.actor, order_id, info["order_version"], "CANCEL_REVIEW", {
+                "alternative_shops": alternatives, "reorder_shop_id": alternative_shop_id})
+        except DraftConflict:
+            raise OrderError(409, "Đã có nháp kiểm tra hủy với lựa chọn khác. Hãy kiểm tra nháp đang chờ duyệt.") from None
         self.cancellations[order_id] = result
         self.mode = AI_AGENT
         return result
@@ -233,5 +250,8 @@ class OrderSession:
         shops = {s["shop_id"]: s for s in request["alternative_shops"]} if request else {}
         if shop_id not in shops:
             raise OrderError(409, "Hãy chọn điểm bán minh họa hợp lệ sau khi lưu yêu cầu kiểm tra.")
-        return create_draft(self.actor, order_id, self.workspace.version(order_id), "REORDER_INQUIRY",
-                            {"shop_name": shops[shop_id]["name"]})
+        try:
+            return create_draft(self.actor, order_id, self.workspace.version(order_id), "REORDER_INQUIRY",
+                                {"shop_id": shop_id, "shop_name": shops[shop_id]["name"]})
+        except DraftConflict:
+            raise OrderError(409, "Đã có nháp hỏi điểm bán khác cho đơn này. Hãy kiểm tra nháp đang chờ duyệt.") from None

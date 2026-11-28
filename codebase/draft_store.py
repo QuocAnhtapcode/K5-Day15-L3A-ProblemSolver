@@ -10,6 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class DraftConflict(Exception):
+    """The same local draft identity already has a different payload."""
+
+
 def create_draft(actor: str, order_id: str, incident: str, action: str, payload: dict) -> dict:
     path = Path(os.environ.get("WEB_DRAFT_DB") or ROOT / ".demo-state" / "web-drafts.sqlite")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -20,4 +24,7 @@ def create_draft(actor: str, order_id: str, incident: str, action: str, payload:
     with closing(sqlite3.connect(path, timeout=10)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS web_drafts (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
         db.execute("INSERT INTO web_drafts VALUES (?, ?) ON CONFLICT(id) DO NOTHING", (key, encoded))
-        return json.loads(db.execute("SELECT payload FROM web_drafts WHERE id=?", (key,)).fetchone()[0])
+        stored = db.execute("SELECT payload FROM web_drafts WHERE id=?", (key,)).fetchone()[0]
+        if stored != encoded:
+            raise DraftConflict()
+        return json.loads(stored)

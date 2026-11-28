@@ -8,6 +8,7 @@ from .tracing import tool
 
 TIME_FORMAT = "%Y-%m-%d %H:%M"
 ZONE = timezone(timedelta(hours=7))
+POLICY_VERSION = "ord-readonly-v2"
 KNOWN_STATUSES = {"CREATED", "PACKING", "PRE_HANDOVER", "PICKED_UP", "ARRIVED_HUB", "IN_TRANSIT",
                   "SORTED", "DRIVER_ASSIGNED", "OUT_FOR_DELIVERY", "CARRIER_EXCEPTION", "DELIVERED", "CANCELLED"}
 
@@ -20,6 +21,15 @@ def parse_time(value: str) -> datetime:
             raise ValueError("Timestamp ISO must include timezone")
         stamp = stamp.replace(tzinfo=ZONE)
     return stamp.astimezone(ZONE)
+
+
+def parse_eta(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        return date.fromisoformat(value) if len(value) == 10 else parse_time(value)
+    except ValueError:
+        return None
 
 
 def ordered_eta_revisions(rows: list[dict]) -> list[tuple[datetime, dict]]:
@@ -82,48 +92,72 @@ def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     return 6371.0 * 2 * math.asin(math.sqrt(min(1.0, a)))
 
 
-def latest_tracking_log(logs: list[dict]) -> dict:
-    if not logs:
-        raise ValueError("tracking_logs is empty")
-    return max(reversed(logs), key=lambda log: parse_time(log["timestamp"]))
+def tracking_facts(logs, now):
+    by_time, flags = {}, set()
+    for log in logs:
+        try:
+            raw_time = log["timestamp"]
+            if len(raw_time) <= 10:
+                raise ValueError("Tracking requires a time of day")
+            timestamp = parse_time(raw_time)
+            if timestamp > now:
+                flags.add("FUTURE_TRACKING")
+            elif log["status"] not in KNOWN_STATUSES:
+                flags.add("UNKNOWN_STATUS")
+                by_time.setdefault(timestamp, []).append(log)
+            else:
+                by_time.setdefault(timestamp, []).append(log)
+        except (KeyError, TypeError, ValueError):
+            flags.add("TRACKING_INVALID")
+    usable = []
+    newest = max(by_time, default=None)
+    for timestamp, events in sorted(by_time.items()):
+        facts = {(e["status"], e.get("location_id") or e.get("location_type")) for e in events}
+        if len(facts) > 1:
+            flags.add("CONFLICTING_LATEST_EVENTS" if timestamp == newest else "CONFLICTING_TRACKING_EVENTS")
+        elif events[0]["status"] in KNOWN_STATUSES:
+            usable.append((timestamp, events[0]))
+    if not usable:
+        flags.add("TRACKING_MISSING")
+    latest_is_unambiguous = bool(usable and usable[-1][0] == newest)
+    return usable, latest_is_unambiguous, flags
 
 
 def evaluate_order_rules(order: dict, all_shops: list[dict], buyer_coords: tuple[float, float], now_str: str) -> dict:
     """Pure evaluation; precise coordinates never enter the BTC tool decorator."""
-    logs = order["tracking_logs"]
-    last_log = latest_tracking_log(logs)
     now = parse_time(now_str)
-    last_time = parse_time(last_log["timestamp"])
-    flags = []
+    scans, latest_is_unambiguous, flags = tracking_facts(order["tracking_logs"], now)
+    last_time, last_log = scans[-1] if scans else (None, {})
+    current_eta = parse_eta(order.get("current_eta"))
     try:
         delay_count, eta_flags = eta_shifts(order, now)
-        flags.extend(eta_flags)
+        flags.update(eta_flags)
+        if eta_flags:
+            delay_count = None
     except (ValueError, KeyError, TypeError):
-        delay_count = 0
-        flags.append("ETA_INVALID")
-    if any(parse_time(log["timestamp"]) > now for log in logs):
-        flags.append("FUTURE_TRACKING")
-    if any(log["status"] not in KNOWN_STATUSES for log in logs):
-        flags.append("UNKNOWN_STATUS")
-    latest_states = {(log["status"], log.get("location_id", log["location_type"])) for log in logs
-                     if parse_time(log["timestamp"]) == last_time}
-    if len(latest_states) > 1:
-        flags.append("CONFLICTING_LATEST_EVENTS")
-    stuck_days = max(0, (now - last_time).total_seconds() / 86400)
-
-    status = last_log["status"]
-    location_type = last_log["location_type"]
-    picked_up = any(log["status"] in {"PICKED_UP", "ARRIVED_HUB", "IN_TRANSIT", "OUT_FOR_DELIVERY"} for log in logs)
+        delay_count = None
+        flags.add("ETA_INVALID")
+    if current_eta is None:
+        flags.add("ETA_MISSING" if not order.get("current_eta") else "ETA_INVALID")
+        delay_count = None
+    age_seconds = (now - last_time).total_seconds() if last_time else None
+    stuck_days = age_seconds / 86400 if age_seconds is not None else None
+    status = last_log["status"] if latest_is_unambiguous else "UNKNOWN"
+    location_type = last_log.get("location_type", "UNKNOWN")
+    picked_up = any(log["status"] in {"PICKED_UP", "ARRIVED_HUB", "IN_TRANSIT", "OUT_FOR_DELIVERY"} for _, log in scans)
     matched = []
-    if flags:
-        root_cause = "UNKNOWN"
-        matched.append("DATA_FAIL_CLOSED")
-    elif status in {"DELIVERED", "CANCELLED"}:
+    if status in {"DELIVERED", "CANCELLED"}:
         root_cause = "TERMINAL"
         matched.append("TERMINAL_FIRST")
-    elif status == "OUT_FOR_DELIVERY" and order.get("shipper_id"):
+    elif status == "OUT_FOR_DELIVERY":
         root_cause = "OUT_FOR_DELIVERY"
         matched.append("R1.5")
+    elif status == "CARRIER_EXCEPTION":
+        root_cause = "CARRIER_EXCEPTION"
+        matched.append("STATE_RECORDED_EXCEPTION")
+    elif flags:
+        root_cause = "UNKNOWN"
+        matched.append("DATA_FAIL_CLOSED")
     elif status in {"CREATED", "PACKING", "PRE_HANDOVER"} and not picked_up and (stuck_days >= 1 or delay_count >= 1):
         root_cause = "SHOP_DELAY_HANDOVER"
         matched.append("R1.2")
@@ -135,8 +169,7 @@ def evaluate_order_rules(order: dict, all_shops: list[dict], buyer_coords: tuple
         matched.append("R1.4")
     else:
         # A missing deadline or hub role is not evidence of being on time.
-        eta = order.get("current_eta")
-        if (eta and len(eta) > 10 and parse_time(eta) >= now and stuck_days < 1 and not delay_count
+        if (isinstance(current_eta, datetime) and current_eta >= now and stuck_days < 1 and not delay_count
                 and location_type != "UNKNOWN" and status not in {"DRIVER_ASSIGNED", "CARRIER_EXCEPTION"}):
             root_cause = "ON_TRACK"
             matched.append("R1.1_CONFIRMED")
@@ -144,10 +177,21 @@ def evaluate_order_rules(order: dict, all_shops: list[dict], buyer_coords: tuple
             root_cause = "UNKNOWN"
             matched.append("NO_CONFIRMED_RULE")
     if location_type == "UNKNOWN":
-        flags.append("HUB_ROLE_UNKNOWN")
+        flags.add("HUB_ROLE_UNKNOWN")
 
     routing_target, show_phone, quick_chips = ROUTING_MAP.get(root_cause, ("NONE", False, ()))
+    if root_cause == "OUT_FOR_DELIVERY" and not order.get("shipper_id"):
+        routing_target, quick_chips = "NONE", ()
     show_phone = False  # No verified public contact/permission in the ORD source.
+    original_eta = parse_eta(order.get("initial_eta"))
+    if status in {"DELIVERED", "CANCELLED"}:
+        sla_state = "NOT_APPLICABLE"
+    elif isinstance(original_eta, datetime):
+        sla_state = "OVERDUE" if original_eta < now else "DEADLINE_PENDING"
+    elif original_eta is not None:
+        sla_state = "DATE_PASSED" if original_eta < now.date() else "DATE_PENDING"
+    else:
+        sla_state = "UNKNOWN"
 
     hub_pickup_eligible = False
     hub_distance = None
@@ -182,7 +226,7 @@ def evaluate_order_rules(order: dict, all_shops: list[dict], buyer_coords: tuple
         "order_id": order["order_id"],
         "root_cause": root_cause,
         "delay_count": delay_count,
-        "stuck_days": round(stuck_days, 1),
+        "stuck_days": round(stuck_days, 1) if stuck_days is not None else None,
         "routing_target": routing_target,
         "show_phone": show_phone,
         "quick_chips": list(quick_chips),
@@ -190,9 +234,14 @@ def evaluate_order_rules(order: dict, all_shops: list[dict], buyer_coords: tuple
         "hub_distance_km": round(hub_distance, 2) if hub_distance is not None else None,
         "instant_cancel_eligible": instant_cancel_eligible,
         "alternative_shops": alternatives, "browse_shops": browse_shops,
-        "data_quality_flags": sorted(set(flags)), "matched_rule_ids": matched,
-        "policy_version": "ord-readonly-v2", "external_effect": False,
-        "tracking_age_hours": round(max(0, stuck_days * 24), 2),
+        "data_quality_flags": sorted(flags), "matched_rule_ids": matched,
+        "observed_state": status, "sla_state": sla_state,
+        "verified_exception": "CARRIER_EXCEPTION_RECORDED" if status == "CARRIER_EXCEPTION" else None,
+        "signals": [signal for signal, active in (
+            ("STALE_SCAN", age_seconds is not None and age_seconds >= 86400),
+            ("ETA_POSTPONED", bool(delay_count))) if active],
+        "policy_version": POLICY_VERSION, "external_effect": False,
+        "tracking_age_hours": round(age_seconds / 3600, 2) if age_seconds is not None else None,
         "cancel_mode": "LOCAL_DRAFT_ONLY", "pickup_mode": "LOCAL_DRAFT_ONLY",
     }
 

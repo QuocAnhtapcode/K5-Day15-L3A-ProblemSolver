@@ -8,6 +8,8 @@ Danh sách phần đánh giá còn thiếu và thứ tự làm tiếp: [BENCHMAR
 
 Điều kiện nghiệp vụ, ngưỡng, mã luật và cách đọc trace hiện hành: [RULE_BASE_LOG.md](RULE_BASE_LOG.md).
 
+Bằng chứng thực thi theo hai SPEC Backend Rule Routing V2/V3 nằm trong [báo cáo hardening ORD](../backend-hardening-report.md).
+
 - Đã triển khai: facts-only adapter, fail-closed với dữ liệu future/conflict/unknown, đếm ETA muộn, precedence trạng thái, privacy-safe projection, chat chọn goal/schema và code renderer, local pending draft có version/TTL/idempotency, trace web riêng, đối chứng B0/B1/B2 official và Gemini run-3.
 - Chưa phê duyệt: OQ-01…08, hub-role, policy tài chính/pickup ORD. Không thực thi hủy/hoàn tiền/cấp PIN hoặc giả người thật tham gia.
 - Chưa có bằng chứng hoàn tất: hai human reviewers, challenge/held-out độc lập, stability, strict/adaptive/token ablation và cost Gemini. Các mục PROPOSED không được đổi thành PASS.

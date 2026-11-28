@@ -63,16 +63,17 @@ Verdict lưu trong kết quả đối chứng gồm `REQUIRED_HANDOFF`, `CLARIFY
 
 | Thứ tự | `matched_rule_ids` | Khi nào | Kết quả |
 |---|---|---|---|
-| 1 | `DATA_FAIL_CLOSED` | Có lỗi ETA, mốc tương lai, trạng thái ngoài tập hoặc các sự kiện cuối cùng thời điểm mâu thuẫn | `UNKNOWN`, cần xác minh |
-| 2 | `TERMINAL_FIRST` | Mốc cuối là đã giao hoặc đã hủy | `TERMINAL` |
-| 3 | `R1.5` | Mốc cuối ghi nhận đang phát và có shipper | `OUT_FOR_DELIVERY`, đầu mối bưu tá mô phỏng |
-| 4 | `R1.2` | Đơn mới/tại Shop, chưa ghi nhận bàn giao, có ít nhất 1 ngày từ lần quét hoặc ít nhất 1 lần dời ETA muộn | `SHOP_DELAY_HANDOVER`, đầu mối Shop |
-| 5 | `R1.3` | Mốc cuối tại kho trung chuyển, tuổi mốc quét ít nhất 2 ngày | `TRANSIT_HUB_STUCK`, Shop và hỗ trợ |
-| 6 | `R1.4` | Đã đến bưu cục giao hàng, tuổi mốc quét ít nhất 1 ngày | `LOCAL_HUB_BACKLOG`, bưu cục hoặc bưu tá |
-| 7 | `R1.1_CONFIRMED` | ETA có giờ và còn hiệu lực, tuổi mốc quét dưới 1 ngày, chưa dời ETA muộn, vị trí có vai trò rõ và trạng thái phù hợp | `ON_TRACK` |
-| 8 | `NO_CONFIRMED_RULE` | Chưa đủ dữ kiện cho các luật trên | `UNKNOWN` |
+| 1 | `TERMINAL_FIRST` | Mốc quan sát cuối đủ căn cứ ghi nhận đã giao hoặc đã hủy, kể cả khi ETA lỗi | `TERMINAL`, không ghim kẹt hoặc gợi ý mở hội thoại |
+| 2 | `R1.5` | Mốc quan sát cuối ghi nhận đang phát | `OUT_FOR_DELIVERY`. Chỉ mở kênh bưu tá mô phỏng khi nguồn có shipper |
+| 3 | `STATE_RECORDED_EXCEPTION` | Mốc quan sát cuối ghi nhận ngoại lệ vận chuyển | `CARRIER_EXCEPTION`, đóng nháp kiểm tra hủy |
+| 4 | `DATA_FAIL_CLOSED` | Có lỗi ETA, mốc tương lai, tracking thiếu/sai, trạng thái ngoài tập hoặc các mốc xung đột | `UNKNOWN` đối với các suy luận còn lại. Các dữ kiện hợp lệ vẫn hiển thị |
+| 5 | `R1.2` | Đơn mới/tại Shop, chưa ghi nhận bàn giao, có ít nhất 1 ngày từ lần quét hoặc ít nhất 1 lần dời ETA muộn | `SHOP_DELAY_HANDOVER`, đầu mối Shop |
+| 6 | `R1.3` | Mốc cuối tại kho trung chuyển, tuổi mốc quét ít nhất 2 ngày | `TRANSIT_HUB_STUCK`, Shop và hỗ trợ |
+| 7 | `R1.4` | Đã đến bưu cục giao hàng, tuổi mốc quét ít nhất 1 ngày | `LOCAL_HUB_BACKLOG`, bưu cục hoặc bưu tá |
+| 8 | `R1.1_CONFIRMED` | ETA có giờ và còn hiệu lực, tuổi mốc quét dưới 1 ngày, chưa dời ETA muộn, vị trí có vai trò rõ và trạng thái phù hợp | `ON_TRACK` |
+| 9 | `NO_CONFIRMED_RULE` | Chưa đủ dữ kiện cho các luật trên | `UNKNOWN` |
 
-`HUB_ROLE_UNKNOWN` là cờ chất lượng dữ liệu độc lập. Đơn vẫn có thể mang `R1.5` nếu mốc đang phát cùng shipper được xác nhận. Hệ thống dùng đầu mối mô phỏng, giữ `show_phone=false`. [Mã luật và định tuyến](../../codebase/rule_engine.py#L91)
+`HUB_ROLE_UNKNOWN` là cờ chất lượng dữ liệu độc lập. Mốc đang phát có thể xác định bằng tracking kể cả khi thiếu liên hệ. ETA lỗi để `delay_count=null`. Tuổi cập nhật để null khi không có mốc dùng được. Hệ thống giữ `show_phone=false`. [Mã luật và định tuyến](../../codebase/rule_engine.py)
 
 ### 4.2. Luật đọc, gợi ý và lưu nháp
 
@@ -83,15 +84,15 @@ Verdict lưu trong kết quả đối chứng gồm `REQUIRED_HANDOFF`, `CLARIFY
 | Xem điểm bán | `browse_shops` lọc Shop khác cùng ngành có cờ giao nhanh demo, trong bán kính tối đa 5 km. Rule Engine lấy tối đa 2 điểm gần nhất, lớp hiển thị giữ sản phẩm trùng tên. Các điểm chỉ để tham khảo. |
 | Nháp kiểm tra hủy | `instant_cancel_eligible` mở khi chưa bàn giao và dời ETA muộn ít nhất 3 lần hoặc mốc quét cũ ít nhất 3 ngày. Nhánh kho trung chuyển yêu cầu ít nhất 5 ngày. Đang phát hoặc `LOCAL_HUB_BACKLOG` khóa nháp này. API kiểm xác nhận, mã lý do và Shop gắn kèm nếu có trước khi lưu `CANCEL_REVIEW`. |
 | Nháp hỏi đặt lại | Danh sách `alternative_shops` dùng cho nháp kiểm tra hủy nhánh Shop. API đặt lại chỉ lưu `REORDER_INQUIRY` sau khi có nháp kiểm tra hủy và điểm bán thuộc danh sách đã xác nhận. |
-| Bảo vệ ghi nháp | Kiểm đơn đang chọn, assessment ID, phiên bản snapshot và TTL 15 phút. SQLite dùng khóa theo actor, đơn, phiên bản và action. Mọi biên nhận ở `PENDING_REVIEW` với `external_effect=false`. |
+| Bảo vệ ghi nháp | Kiểm đơn đang chọn, assessment ID, phiên bản snapshot và policy, TTL 15 phút. SQLite dùng khóa theo actor, đơn, phiên bản và action. Payload trùng dùng biên nhận cũ, payload khác trả xung đột. Mọi biên nhận ở `PENDING_REVIEW` với `external_effect=false`. |
 
 Nguồn: [Rule Engine](../../codebase/rule_engine.py#L152) · [Kiểm điều kiện API](../../codebase/order_workflow.py#L160) · [SQLite](../../codebase/draft_store.py#L13).
 
 ### 4.3. Luật chat và vai trò Gemini
 
-- Câu rõ đi `FAST`. Yêu cầu người hoặc chặn quyền đi `SAFETY`. Câu mơ hồ/phức tạp đi `SEMANTIC`, tối đa một lần gọi model.
+- Câu rõ đi `FAST`. Yêu cầu người hoặc chặn quyền đi `SAFETY`. Câu chỉ hỏi vị trí Shop hoặc bưu tá đi `CLARIFY` với dữ kiện phù hợp. Câu mơ hồ/phức tạp đi `SEMANTIC`, tối đa một dispatch thực và giữ ngữ cảnh gần của đơn.
 - Nếu khách đồng thời muốn hủy và giao lại, code chọn `UNCLEAR` và hỏi lại trước khi gọi model. Trace ghi route `SAFETY`, `model_calls=0` và verdict `CLARIFY_CONFLICTING_ACTIONS`. Trên route ngữ nghĩa còn lại, model chỉ trả JSON gồm `goal`. Backend kiểm schema, phủ định và mâu thuẫn với mục đích đã nhận diện.
-- Nếu đề xuất sai schema hoặc goal bị phủ định, dùng `BLOCK_MODEL_PROPOSAL`. Nếu provider lỗi, dùng `PROVIDER_FALLBACK`. Cả hai đều hỏi lại bằng template.
+- Nếu đề xuất sai schema hoặc goal bị phủ định, dùng `BLOCK_MODEL_PROPOSAL`. Nếu provider lỗi, dùng `PROVIDER_FALLBACK`. Với mục đích đọc xác định được, trả lời từ dữ kiện. Nếu còn mơ hồ, trả tóm tắt an toàn và hỏi khách muốn xem tiến độ hay phương án hỗ trợ.
 - Code gắn nội dung theo nguồn tracking, ETA và policy đã tra. Nhánh chat chỉ đọc. Lưu nháp cần endpoint và các kiểm tra ở mục 4.2.
 
 Nguồn: [Parser](../../codebase/intent.py#L16) · [Chat và validator](../../codebase/order_chat.py#L50).

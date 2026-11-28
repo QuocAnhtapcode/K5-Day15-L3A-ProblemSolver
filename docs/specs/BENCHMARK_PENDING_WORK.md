@@ -1,5 +1,7 @@
 # Các phần benchmark còn thiếu hoặc chưa đánh giá
 
+[Báo cáo candidate V3](../backend-hardening-report.md) cập nhật Common Query, ORD, B0/B1/B2, latency và các lỗi provider quan sát vào chiều 28/11/2026. Bảng bên dưới lưu checkpoint và kết quả lịch sử theo từng scope.
+
 **Cập nhật:** 28/11/2026, đối chiếu artifact đang có trong repo. Đây là checklist công việc còn lại, không phải kết quả mới hay thay đổi rubric. Thư mục/artifact ghi “đề xuất” chưa được triển khai nếu chưa có bằng chứng tương ứng.
 
 **Bổ sung mới nhất:** xem mục 10 cho hai lượt Gemini chạy sau khi merge `main` vào nhánh feature. Các bảng mục 8–9 giữ snapshot đối chứng trước đó; không thay nhãn hoặc số liệu của run cũ.

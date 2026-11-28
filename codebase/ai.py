@@ -6,7 +6,7 @@ import threading
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 if __package__:
     from .tracing import model_call
@@ -38,6 +38,46 @@ class ModelError(RuntimeError):
     """Sanitized provider error: safe to expose in logs, never includes response body."""
 
 
+class NoProviderRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+urlopen = build_opener(NoProviderRedirect()).open
+
+
+class TurnBudget:
+    """Records actual dispatches on a single web turn, including failed I/O."""
+
+    def __init__(self):
+        self.attempts = 0
+        self.quota_wait_ms = 0.0
+        self.provider_latency_ms = None
+        self.failure_kind = None
+
+    def reserve(self):
+        if self.attempts:
+            raise ModelError("ONE_ATTEMPT_LIMIT: turn already dispatched.")
+        self.attempts += 1
+
+
+def request_json(request, timeout, budget):
+    if budget:
+        budget.reserve()
+    started = time.perf_counter()
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            return json.load(response)
+    except (URLError, OSError) as error:
+        cause = error.reason if isinstance(error, URLError) else error
+        if budget and isinstance(cause, TimeoutError):
+            budget.failure_kind = "TIMEOUT"
+        raise
+    finally:
+        if budget:
+            budget.provider_latency_ms = round((time.perf_counter() - started) * 1000, 2)
+
+
 def seconds_until_model_slot():
     with _rate_lock:
         return max(0.0, _next_call - time.monotonic())
@@ -61,17 +101,20 @@ def wait_for_budget(max_wait_seconds=30.0):
 
 @model_call
 def call_model(system: str, user: str, *, json_reply: bool = False, response_schema: dict | None = None,
-               max_queue_seconds: float = 30.0, request_timeout_seconds: float | None = None) -> dict:
+               max_queue_seconds: float = 30.0, request_timeout_seconds: float | None = None,
+               turn_budget: TurnBudget | None = None) -> dict:
     provider = MODEL_PROVIDER if not json_reply or os.environ.get("MODEL_PROVIDER") else "ollama"
     if provider == "fake" and json_reply:
         raise NotImplementedError("Chat Agent cần model thật: gemini, ollama hoặc anthropic.")
     if provider == "fake":
         return {"text": "1", "model": "fake", "tokens_in": 0, "tokens_out": 0}
     if provider == "anthropic":
-        return call_claude(system, user, json_reply, response_schema)
+        return call_claude(system, user, json_reply, response_schema,
+                           request_timeout_seconds=request_timeout_seconds, turn_budget=turn_budget)
     if provider == "gemini":
         return call_gemini(system, user, json_reply, response_schema,
-                           max_queue_seconds=max_queue_seconds, request_timeout_seconds=request_timeout_seconds)
+                           max_queue_seconds=max_queue_seconds, request_timeout_seconds=request_timeout_seconds,
+                           turn_budget=turn_budget)
     if provider != "ollama":
         raise NotImplementedError("Đặt MODEL_PROVIDER=gemini, anthropic, ollama hoặc fake.")
     payload = {
@@ -86,12 +129,12 @@ def call_model(system: str, user: str, *, json_reply: bool = False, response_sch
         payload["format"] = response_schema or "json"
     request = Request("http://127.0.0.1:11434/api/chat", data=json.dumps(payload).encode("utf-8"),
                       headers={"Content-Type": "application/json"})
-    with urlopen(request, timeout=90) as response:
-        result = json.load(response)
+    result = request_json(request, min(90, max(1, request_timeout_seconds)) if request_timeout_seconds else 90, turn_budget)
     return {"text": result["message"]["content"], "model": result["model"],
             "tokens_in": result["prompt_eval_count"], "tokens_out": result.get("eval_count", 0)}
 
-def call_claude(system: str, user: str, json_reply: bool, response_schema: dict | None = None) -> dict:
+def call_claude(system: str, user: str, json_reply: bool, response_schema: dict | None = None, *,
+                request_timeout_seconds: float | None = None, turn_budget: TurnBudget | None = None) -> dict:
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise NotImplementedError("Cần cấu hình ANTHROPIC_API_KEY.")
@@ -111,8 +154,7 @@ def call_claude(system: str, user: str, json_reply: bool, response_schema: dict 
         "https://api.anthropic.com/v1/messages", data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"},
     )
-    with urlopen(request, timeout=60) as response:
-        result = json.load(response)
+    result = request_json(request, min(60, max(1, request_timeout_seconds)) if request_timeout_seconds else 60, turn_budget)
     return {
         "text": "".join(block["text"] for block in result["content"] if block["type"] == "text"),
         "model": result["model"], "tokens_in": result["usage"]["input_tokens"],
@@ -121,7 +163,8 @@ def call_claude(system: str, user: str, json_reply: bool, response_schema: dict 
 
 
 def call_gemini(system: str, user: str, json_reply: bool, response_schema: dict | None = None, *,
-                max_queue_seconds: float = 30.0, request_timeout_seconds: float | None = None) -> dict:
+                max_queue_seconds: float = 30.0, request_timeout_seconds: float | None = None,
+                turn_budget: TurnBudget | None = None) -> dict:
     global _next_call
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
@@ -145,11 +188,15 @@ def call_gemini(system: str, user: str, json_reply: bool, response_schema: dict 
     timeout = max(1, min(60, float(os.environ.get("MODEL_TIMEOUT_SECONDS", "30"))))
     if request_timeout_seconds is not None:
         timeout = min(timeout, max(1, request_timeout_seconds))
-    quota_wait_ms = wait_for_budget(max_queue_seconds)
+    queued = time.perf_counter()
+    try:
+        quota_wait_ms = wait_for_budget(max_queue_seconds)
+    finally:
+        if turn_budget:
+            turn_budget.quota_wait_ms = round((time.perf_counter() - queued) * 1000, 2)
     started = time.perf_counter()
     try:
-        with urlopen(request, timeout=timeout) as response:
-            result = json.load(response)
+        result = request_json(request, timeout, turn_budget)
     except HTTPError as error:
         if error.code == 429:
             with _rate_lock:

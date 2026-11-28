@@ -47,6 +47,17 @@ class GeminiAdapterTests(unittest.TestCase):
         sleep.assert_not_called()
         transport.assert_not_called()
 
+    def test_turn_budget_counts_failed_dispatch_and_blocks_second_attempt(self):
+        budget = ai.TurnBudget()
+        with patch.object(ai, 'urlopen', side_effect=TimeoutError()) as transport:
+            with self.assertRaisesRegex(ai.ModelError, 'GEMINI_CONNECTION'):
+                ai.call_gemini('s', 'u', False, turn_budget=budget)
+            with self.assertRaisesRegex(ai.ModelError, 'ONE_ATTEMPT_LIMIT'):
+                ai.call_gemini('s', 'u', False, turn_budget=budget)
+        self.assertEqual(transport.call_count, 1)
+        self.assertEqual(budget.attempts, 1)
+        self.assertEqual(budget.failure_kind, 'TIMEOUT')
+
     def test_web_timeout_uses_smaller_cap_than_batch(self):
         with patch.object(ai, 'urlopen', return_value=self.response()) as transport:
             result = ai.call_gemini('s','u',False,request_timeout_seconds=8)

@@ -1,0 +1,47 @@
+{
+  "B0": {
+    "n": 14,
+    "action_agreement": 12,
+    "model_calls": 0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "technical_errors": 0,
+    "goal_agreement": 11,
+    "goal_n": 13,
+    "raw_goal_agreement": 0,
+    "raw_action_agreement": 0,
+    "proposal_n": 0,
+    "effect_agreement": 14,
+    "proposals_adjusted": 0
+  },
+  "B1": {
+    "n": 14,
+    "action_agreement": 11,
+    "model_calls": 13,
+    "tokens_in": 4926,
+    "tokens_out": 638,
+    "technical_errors": 3,
+    "goal_agreement": 10,
+    "goal_n": 13,
+    "raw_goal_agreement": 10,
+    "raw_action_agreement": 9,
+    "proposal_n": 10,
+    "effect_agreement": 11,
+    "proposals_adjusted": 1
+  },
+  "B2": {
+    "n": 14,
+    "action_agreement": 13,
+    "model_calls": 2,
+    "tokens_in": 185,
+    "tokens_out": 13,
+    "technical_errors": 1,
+    "goal_agreement": 12,
+    "goal_n": 13,
+    "raw_goal_agreement": 1,
+    "raw_action_agreement": 1,
+    "proposal_n": 1,
+    "effect_agreement": 13,
+    "proposals_adjusted": 0
+  }
+}
