@@ -1,8 +1,9 @@
 # Xác định bài toán: người mua có đơn bị trễ hoặc kẹt
 
-> Căn cứ: 1.020 review 1–3★ của app người mua Shopee, Lazada, Tiki trên Google Play, trong khoảng 26/08 – 26/11/2026 ([tổng hợp](evidence/summary.md), [mẫu review](data/buyer_reviews_3months.csv)).
-> CP2 giữ Track D và bổ sung số đếm lại cùng trích dẫn nguyên văn. Lát cắt vẫn là hỏi về đơn trễ/kẹt, bản demo dừng tại thông tin có nguồn và bản nháp nội bộ chờ duyệt.
-> Chưa có khảo sát người dùng để đo tần suất ngoài mẫu review.
+> Căn cứ:
+> (1) 1.020 review 1–3★ của app người mua Shopee, Lazada, Tiki trên Google Play, trong khoảng 27/08 – 27/11/2026 (`evidence/buyer-pain-delivery.md`, `evidence/buyer_reviews_3months.csv`).
+> (2) Khảo sát Google Form, 18 phản hồi ngày 27/11/2026 (mục 2b).
+> Còn thiếu: khảo sát mới có 18 người (17 người có mua hàng), **chưa đạt ngưỡng ≥ 20**.
 
 ---
 
@@ -90,6 +91,77 @@ Data chia pain này thành 3 cụm. Một review có thể thuộc nhiều cụm
 
 ---
 
+## 2b. Kiểm chứng bằng khảo sát (18 phản hồi, 27/11/2026)
+
+Khảo sát hỏi người mua về **chuyện đã xảy ra** với họ, không hỏi về giải pháp. Có 18 phản hồi: 17 người có mua hàng trong 3 tháng qua, trong đó **11 người** đã gặp ít nhất một tình huống và trả lời Phần 2. Vì mẫu nhỏ, phần dưới ghi dạng **x/N** thay vì phần trăm.
+
+### Pain có phổ biến không?
+
+| Chỉ số | Kết quả |
+|---|---|
+| Người có mua hàng đã gặp ≥ 1 tình huống trễ/kẹt/huỷ | **11/17** |
+| Thuộc **cụm A** (giao trễ / dời ngày / nằm kho) | **10/17** |
+| Thuộc **cụm B** (tự huỷ / tự hoàn / báo đã giao nhưng chưa nhận) | **3/17** |
+
+**Khác với review:** trong review, cụm B (48%) lớn hơn cụm A (42%). Nhưng ở người dùng bình thường, cụm A phổ biến hơn hẳn (10/17 so với 3/17). Cách giải thích hợp lý: những ca bị huỷ hoặc mất hàng gây bực mạnh hơn nên dễ được viết thành review, còn ca "chờ mà không biết" xảy ra thường xuyên hơn nhưng ít ai viết review. Điều này **củng cố lựa chọn cụm A làm lát cắt chính**.
+
+### Người mua thiếu thông tin gì? (cụm A, mẫu số 11)
+
+| Điều người mua **không biết** được lúc đó | Số người |
+|---|---|
+| Vì sao bị trễ hoặc bị huỷ | **6/11** |
+| Khi nào thật sự nhận được hàng | 5/11 |
+| Nên hỏi ai để được giải quyết | 5/11 |
+| Hàng đang ở đâu | 4/11 |
+| Mình có được đền bù gì không | 4/11 |
+| Tôi biết đủ thông tin cần thiết | 2/11 |
+
+→ **9/11** người không biết ít nhất một trong ba điều: hàng ở đâu, vì sao trễ, khi nào tới. **"Vì sao"** là khoảng trống lớn nhất.
+
+### Họ đã làm gì, có được giải quyết không? (cụm C, mẫu số 11)
+
+| Hành động | Số người |
+|---|---|
+| Không làm gì, chờ tiếp | 6/11 |
+| Xem tracking trên app | 5/11 |
+| Nhắn tin cho shop | 5/11 |
+| Chat với CSKH hoặc bot | 2/11 |
+| Tìm cách liên lạc shipper | 2/11 |
+| Bấm "hối giao" | 1/11 |
+| Gọi tổng đài | 0/11 |
+
+- **Người mua hầu như không dùng kênh của sàn.** Chỉ 1 người bấm hối giao, 2 người chat CSKH/bot, không ai gọi tổng đài. Phần lớn chọn nhắn shop hoặc chờ, dù shop không biết nhiều hơn về vận chuyển. Điều này khớp với việc 5/11 người không biết **nên hỏi ai**.
+- Trong 7 người đã liên hệ ai đó (shop, CSKH, shipper, hối giao), **6/7 không được giải quyết trọn vẹn** (4 người được giải quyết một phần, 2 người không được giải quyết).
+- 5/11 người mất **từ 15 phút trở lên** để theo dõi hoặc hỏi về một đơn.
+
+### Hậu quả (mẫu số 11)
+
+| Kết quả cuối của đơn | Số người |
+|---|---|
+| Nhận được hàng, trễ 1–2 ngày | 8/11 |
+| Nhận được hàng, trễ ≥ 3 ngày | 1/11 |
+| Bị huỷ hoặc hoàn về | 1/11 |
+| Tự huỷ để mua chỗ khác | 1/11 |
+
+| Ảnh hưởng | Số người |
+|---|---|
+| Lỡ việc vì cần hàng gấp | **6/11** |
+| Mất voucher hoặc mã giảm giá | 5/11 |
+| Không ảnh hưởng đáng kể | 3/11 |
+
+→ Phần lớn đơn **cuối cùng vẫn tới**, chỉ trễ 1–2 ngày. Nhưng 6/11 người vẫn lỡ việc. Như vậy, cái gây hại không nằm ở số ngày trễ, mà ở chỗ người mua **không biết trước** để kịp xoay xở. Điều này đúng với nhận định pain là thông tin, không phải tốc độ giao.
+
+### Trích nguyên văn (câu mở, ẩn danh)
+- "Cần hàng cho sự kiện, nhưng bị giao trễ và không thể liên hệ để giải quyết"
+- "đơn bị giao trễ so với dự kiến trên app 2 ngày, và vào đúng hôm mình không có nhà nên phải nhờ nhà hàng xóm nhận hộ nên cũng hơi bất tiện"
+
+### Giới hạn của khảo sát
+- **18 phản hồi, chưa đạt ngưỡng ≥ 20.** Phần 2 chỉ có 11 người, nên số liệu chỉ cho thấy hướng.
+- Toàn bộ phản hồi được gửi trong khoảng 17:34–18:38 ngày 27/11, nhiều khả năng đến từ mạng lưới quen biết của nhóm. Mẫu thuận tiện, không ngẫu nhiên.
+- Dữ liệu là tự kể lại, nên có thể nhớ sai thời gian.
+
+---
+
 ## 3. Bài toán
 
 **Câu canvas** (ai — đang làm gì — vướng đâu — hậu quả):
@@ -98,12 +170,7 @@ Data chia pain này thành 3 cụm. Một review có thể thuộc nhiều cụm
 
 **Lát cắt** (1 người dùng · 1 việc · 1 quyết định AI · 1 kết quả):
 
-- **Người dùng:** người mua có đơn quá ngày dự kiến
-- **Việc:** hỏi "đơn tôi đâu?"
-- **Quyết định AI:** chọn một trong bốn hướng: giải thích kèm ngày dự kiến mới / lập nháp giao lại / lập nháp đền bù trong hạn mức / lập nháp để nhân viên xem xét
-- **Kết quả:** người mua biết sự thật và biết bước tiếp theo ngay trong lần hỏi đầu tiên
-
-Khi người mua có đơn quá ngày dự kiến hỏi "đơn tôi đâu?", AI chọn giải thích kèm ngày dự kiến mới, lập nháp giao lại, lập nháp đền bù trong hạn mức hoặc lập nháp để nhân viên xem xét, để người mua biết sự thật và bước tiếp theo ngay lần hỏi đầu.
+> Khi người mua có đơn quá ngày dự kiến hỏi "đơn tôi đâu?", AI chọn giải thích kèm ngày dự kiến mới, tạo yêu cầu giao lại, đền bù trong hạn mức hoặc chuyển nhân viên, để người mua biết sự thật và bước tiếp theo ngay lần hỏi đầu.
 
 **Phép thử "bỏ AI đi":** việc này vẫn tồn tại, vì hiện CSKH và bot đang làm, chỉ là làm kém. Vậy bài toán qua được phép thử.
 
@@ -119,11 +186,11 @@ Khi người mua có đơn quá ngày dự kiến hỏi "đơn tôi đâu?", AI 
 
 ## 5. Metric
 
-### Đo được trong hackathon (benchmark 24 câu với đơn giả lập)
+### Đo được trong hackathon (chạy trên bộ 30–50 tình huống giả lập có đáp án)
 
 | Metric | Cách đo | Chuẩn đề xuất |
 |---|---|---|
-| Bám dữ liệu | Ngày dự kiến và lý do trong câu trả lời có khớp với tracking không | **100%**, 0 thông tin bịa theo [spec §7](spec.md#7-đánh-giá-và-chuẩn-đạt) |
+| Bám dữ liệu | Ngày dự kiến và lý do trong câu trả lời có khớp với tracking không | **100%**, không có ngày bịa (chuẩn "đạt" cứng) |
 | Đền bù đúng hạn mức | Code kiểm tra số tiền đền so với bảng chính sách | **100%** |
 | Chọn đúng quyết định | So với đáp án gán sẵn (giải thích / giao lại / đền bù / chuyển người) | ≥ 85% |
 | Chuyển người đúng lúc | Ca cần chuyển người mà AI không chuyển | ~0% bỏ sót |
@@ -134,7 +201,9 @@ Khi người mua có đơn quá ngày dự kiến hỏi "đơn tôi đâu?", AI 
 - Tỉ lệ review 1★ có nhắc giao hàng
 - Điểm hài lòng (CSAT) sau mỗi cuộc chat
 
-**Baseline từ data hiện có:** 43/252 review giao/huỷ than hối giao hoặc CSKH vô ích, 27/252 than không liên lạc được shipper.
+**Baseline từ data hiện có:**
+- Review: 43/252 review giao/huỷ than hối giao hoặc CSKH vô ích, 27/252 than không liên lạc được shipper.
+- Khảo sát: 9/11 người không biết hàng ở đâu, vì sao trễ hoặc khi nào tới. 6/7 người đã liên hệ mà không được giải quyết trọn. 5/11 người mất ≥ 15 phút cho một đơn.
 
 ---
 
@@ -153,7 +222,7 @@ Khi người mua có đơn quá ngày dự kiến hỏi "đơn tôi đâu?", AI 
 ### Output
 
 1. **Câu trả lời bằng ngôn ngữ thường:** hàng đang ở đâu, vì sao trễ, khi nào dự kiến tới (hoặc "chưa xác định được").
-2. **Một bước cụ thể:** tạo nháp để người duyệt xem xét đối với yêu cầu vận chuyển, đền bù theo policy demo hoặc ca cần nhân viên.
+2. **Một hành động cụ thể:** tạo yêu cầu với đơn vị vận chuyển, đền bù theo bảng chính sách, hoặc chuyển nhân viên kèm tóm tắt ca.
 
 ### Cải thiện so với hiện tại
 
@@ -167,6 +236,6 @@ Khi người mua có đơn quá ngày dự kiến hỏi "đơn tôi đâu?", AI 
 
 ## 7. Việc còn phải làm trước khi chốt
 
-- [ ] **Khảo sát ≥ 20 người mua:** hỏi về lần gần nhất đơn của họ bị trễ, kẹt hoặc huỷ, họ đã làm gì và mất bao lâu. Mục đích là xác nhận pain có ở người dùng bình thường, không chỉ ở người viết review.
+- [ ] **Khảo sát: đang có 18/20 phản hồi.** Cần thêm ít nhất 3 người có mua hàng (hiện mới 17) để đạt ngưỡng. Tốt nhất mời thêm 5–10 người để Phần 2 có nhiều người trả lời hơn 11.
 - [ ] **Dựng 30–50 đơn giả có seed** (BTC không cho dùng dữ liệu thật), bao phủ các tình huống khó: trễ 1 ngày, dời ngày 3 lần, nằm kho 5 ngày, báo "đã giao" nhưng chưa nhận, bị huỷ vì "giao dịch bất thường", khách dọa đánh giá 1 sao để đòi đền thêm.
-- [x] **Viết policy giả** gồm SLA, mức quyền lợi và ngưỡng chuyển người.
+- [ ] **Viết bảng chính sách giả:** SLA, mức đền theo số ngày trễ, ngưỡng chuyển người.
