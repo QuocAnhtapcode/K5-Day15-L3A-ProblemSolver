@@ -28,6 +28,7 @@ POST_ROUTES = {
     "/api/generate_hub_pickup": ("generate_hub_pickup", ("order_id", "hub_id", "assessment_id")),
     "/api/execute_instant_cancel": ("execute_instant_cancel", ("order_id", "confirmed", "reason_code", "alternative_shop_id", "assessment_id")),
     "/api/draft_reorder": ("draft_reorder", ("order_id", "shop_id", "assessment_id")),
+    "/api/tag_replacement": ("tag_replacement", ("order_id", "shop_id", "assessment_id")),
 }
 
 

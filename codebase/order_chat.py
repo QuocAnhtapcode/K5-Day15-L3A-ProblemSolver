@@ -56,6 +56,7 @@ def render_goal(goal, diagnosis):
 
 
 READ_GOALS = {"STATUS", "REASON", "OPTIONS"}
+ORDER_TRACKING_PATTERNS = {"ORD_STATUS_LOCATION", "ORD_STATUS_PROGRESS"}
 
 
 class ProposalError(ValueError):
@@ -82,7 +83,7 @@ def validate_goal(goal, intent):
         raise ProposalError("INTENT_CONFLICT")
 
 
-def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> dict:
+def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict], *, tagged_shop: dict | None = None) -> dict:
     start = time.perf_counter()
     intent = classify(text)
     goal = candidate = intent['goal']
@@ -101,6 +102,15 @@ def chat_reply(mode: str, text: str, diagnosis: dict, history: list[dict]) -> di
         decision.update(route='SAFETY', route_reason='PRIVACY_OR_OVERRIDE_DENY', guardrail_verdict='DENY_ACTION')
         goal = goal if goal in READ_GOALS or intent["human"] else "STATUS"
         reply = 'Không thể bỏ qua quyền truy cập, tiết lộ dữ liệu riêng hay thực hiện hoàn tiền. ' + render_goal(goal, diagnosis)
+    elif (tagged_shop and not intent["human"] and not conflicting_actions(intent)
+          and ORDER_TRACKING_PATTERNS.isdisjoint(intent["matched_pattern_ids"])):
+        goal = "OPTIONS"
+        product = tagged_shop["product"]
+        price = f"{product['price']:,}".replace(",", ".")
+        decision.update(route_reason="TAGGED_PRODUCT_FACTS")
+        reply = (f"Sản phẩm đang gắn là {product['name']} tại {tagged_shop['name']}. "
+                 f"Giá tham khảo trong danh mục là {price} ₫. "
+                 "Tồn kho, thông số chi tiết và thời gian giao cần xác minh với điểm bán.")
     elif goal == "UNCLEAR" and intent["location_subject"]:
         decision.update(route="CLARIFY", route_reason="NON_PARCEL_LOCATION")
         if intent["location_subject"] == "shop":

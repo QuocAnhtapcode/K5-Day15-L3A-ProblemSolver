@@ -34,10 +34,10 @@ export default function JourneyMap({ order, shops = emptyShops, overlay }: {
       caption: point.status === 'stuck' ? 'Ghi nhận cuối'
         : point.status === 'active_shipper' ? 'Đã ghi nhận đang phát' : undefined,
     })),
-    ...shops.map(shop => ({
+    ...shops.flatMap(shop => typeof shop.lat === 'number' && typeof shop.lng === 'number' ? [{
       id: shop.shop_id, lat: shop.lat, lng: shop.lng, kind: 'alternative' as const,
       label: `${shop.product.name} · ${shop.name}`, caption: shop.name,
-    })),
+    }] : []),
   ]
   const activePin = pins.find(pin => pin.id === selected)
 
@@ -47,7 +47,9 @@ export default function JourneyMap({ order, shops = emptyShops, overlay }: {
     const bounds = new LngLatBounds()
     for (const point of locations) bounds.extend([point.lng, point.lat])
     for (const [lat, lng] of road?.coordinates ?? []) bounds.extend([lng, lat])
-    for (const shop of shops) bounds.extend([shop.lng, shop.lat])
+    for (const shop of shops) {
+      if (typeof shop.lat === 'number' && typeof shop.lng === 'number') bounds.extend([shop.lng, shop.lat])
+    }
     if (bounds.isEmpty()) {
       view.jumpTo({ center: [initialView.longitude, initialView.latitude], zoom: initialView.zoom })
       return

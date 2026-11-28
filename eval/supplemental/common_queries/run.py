@@ -172,6 +172,7 @@ def main():
     from codebase import ai
     from codebase.order_chat import ROUTER_PROMPT
     from codebase.order_data import DEMO_NOW, SEED_PATH
+    from codebase.order_workflow import REPLACEMENT_CATALOG
     import hashlib
 
     path = HERE / f"{args.suite}.jsonl"
@@ -180,7 +181,9 @@ def main():
     run_id = f"{args.label}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
     output = HERE / "runs" / run_id
     output.mkdir(parents=True)
-    files = list((ROOT / "codebase").glob("*.py")) + [Path(__file__), ROOT / "eval/ord/run_eval.py", path, SEED_PATH]
+    files = list((ROOT / "codebase").glob("*.py")) + [
+        Path(__file__), ROOT / "eval/ord/run_eval.py", path, SEED_PATH, REPLACEMENT_CATALOG,
+    ]
     git = ["git", "-c", f"safe.directory={ROOT.as_posix()}"]
     manifest = {
         "run_id": run_id, "suite": args.suite, "mode": args.mode.upper(), "case_ids": [c["id"] for c in selected],
