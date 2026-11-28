@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, Bot, Check, ChevronRight, CircleAlert, Clock3, MapPin, MessageCircle,
-  Package, PackageOpen, PanelLeftClose, PanelLeftOpen, Phone, Pin, Send, ShoppingBag, Truck, UserRound, X } from 'lucide-react'
+  Package, PackageOpen, PanelLeftClose, PanelLeftOpen, Phone, Pin, RotateCcw, Send, ShoppingBag, Truck, UserRound, X } from 'lucide-react'
 import JourneyMap from './JourneyMap'
 import { orderApi } from './services/orders'
 import type { Cancellation, ChatMode, Decision, Diagnosis, Handoff, OrderListItem, Pickup, Shop } from './services/orders'
@@ -235,7 +235,7 @@ export default function OrderWorkspace() {
       setItems(previous => previous.map(item => item.order_id === activeId ? { ...item, cancelled: true } : item))
       setCancelOptions(null)
       setHandoff(null)
-      setSolution(shop ? { type: 'alternatives' } : null)
+      setSolution(result.alternative_shops.length ? { type: 'alternatives' } : null)
       setPanel('chat')
     })
   }
@@ -256,12 +256,31 @@ export default function OrderWorkspace() {
       window.requestAnimationFrame(() => inputRef.current?.focus())
     })
   }
+  function resetDemoOrder() {
+    if (!order || !cancelled) return
+    const { order_id, assessment_id } = order
+    void perform('reset', async () => {
+      const next = await orderApi.resetDemoOrder(order_id, assessment_id)
+      setMessages(previous => {
+        const updated = { ...previous }
+        delete updated[order_id]
+        return updated
+      })
+      setItems(previous => previous.map(item => item.order_id === order_id ? { ...item, cancelled: false } : item))
+      window.clearTimeout(greetingTimer.current)
+      setTyping(null)
+      setInput('')
+      showOrder(next)
+    })
+  }
   function refundCard(receipt: Cancellation) {
     return <div className="refund-card"><span className="refund-icon"><Check size={20} /></span><div>
       <h3>Đã lưu nháp kiểm tra hủy #{activeId}</h3><p><strong>{receipt.receipt}</strong> · Chờ người duyệt. Đơn chưa bị hủy, chưa hoàn tiền.</p>
       {receipt.alternative_shops.length > 0 && <button className="text-action" type="button" onClick={() => { setSolution({ type: 'alternatives' }); setPanel('map') }}>
         Xem gợi ý đặt lại<ArrowRight size={15} /></button>}
       {draftNotice && <p className="draft-notice" role="status">{draftNotice}</p>}
+      <button className="text-action" type="button" disabled={!!pending} onClick={resetDemoOrder}>
+        <RotateCcw size={15} /> Thử lại đơn demo</button>
     </div></div>
   }
 

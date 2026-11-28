@@ -27,7 +27,10 @@ export default function JourneyMap({ order, shops = emptyShops, overlay }: {
   const locations = order?.route_points ?? emptyLocations
   const showRoad = order && locations.length > 1 && order.rules.root_cause !== 'TERMINAL'
     && !order.rules.data_quality_flags.some(flag => uncertainTracking.has(flag))
-  const road = showRoad ? roadRoutes[order.order_id] : undefined
+  const road = showRoad && order.dataset !== 'lazada' ? roadRoutes[order.order_id] : undefined
+  const scanLine = showRoad && order.dataset === 'lazada'
+    ? locations.map(({ lng, lat }): Coordinates => [lng, lat]) : undefined
+  const route = road?.coordinates.map(([lat, lng]): Coordinates => [lng, lat]) ?? scanLine
   const pins = [
     ...locations.map((point, index) => ({
       id: `${order?.order_id}-${index}`, lat: point.lat, lng: point.lng, kind: point.status, label: point.label,
@@ -80,8 +83,7 @@ export default function JourneyMap({ order, shops = emptyShops, overlay }: {
         onError={() => { if (!map.current?.isStyleLoaded()) setMapError(true) }}
         onClick={() => setSelected(null)}
         style={{ width: '100%', height: '100%' }}>
-        {road && <Source id="journey-route" type="geojson" data={{ type: 'LineString',
-          coordinates: road.coordinates.map(([lat, lng]): Coordinates => [lng, lat]) }}>
+        {route && <Source id="journey-route" type="geojson" data={{ type: 'LineString', coordinates: route }}>
           <Layer id="journey-glow" type="line" layout={{ 'line-cap': 'round', 'line-join': 'round' }}
             paint={{ 'line-color': '#57a1ff', 'line-width': 16, 'line-opacity': .48, 'line-blur': 5 }} />
           <Layer id="journey-line" type="line" layout={{ 'line-cap': 'round', 'line-join': 'round' }}
@@ -111,5 +113,6 @@ export default function JourneyMap({ order, shops = emptyShops, overlay }: {
       <strong>Tuyến giao gợi ý</strong> · {road.distance_km.toLocaleString('vi-VN')} km
       <div><a href="https://routing.openstreetmap.de/about.html">OSRM / FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap">Báo lỗi bản đồ</a></div>
     </div>}
+    {scanLine && <div className="map-region route-info" role="status">Đường nối minh họa giữa các mốc ghi nhận</div>}
   </div>
 }

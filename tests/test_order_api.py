@@ -11,7 +11,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 from codebase.order_api import OrderServer
-from codebase.order_data import OrderData
+from codebase.order_data import LAZADA_SEED_PATH, OrderData
 from codebase.order_workflow import OrderWorkspace,OrderSession,OrderError
 from codebase.draft_store import DraftConflict, create_draft
 
@@ -211,5 +211,50 @@ class OrderApiTests(unittest.TestCase):
         self.assertEqual(self.request('health')['status'],'ok')
         self.request('diagnose_order',400,order_id='ORD-01',owner='admin')
         self.request('diagnose_order',400,order_id=['ORD-01'])
+
+    def test_lazada_catalog_matches_product_type_without_delivery_claim(self):
+        data = OrderData(LAZADA_SEED_PATH)
+        session = OrderSession(OrderWorkspace(data))
+        info = session.diagnose_order("ORD-01")
+        self.assertEqual(info["dataset"], "lazada")
+        self.assertIn("Fatz Baby Duo 6", info["product"]["name"])
+        self.assertEqual(info["rules"]["alternative_shops"], [])
+        self.assertIn("cùng loại sản phẩm", session.chat("Cho tôi xem điểm bán khác.")["text"])
+        pending = session.execute_instant_cancel("ORD-01", True, "SLA_BREACHED", None, info["assessment_id"])
+        self.assertEqual(pending["status"], "PENDING_REVIEW")
+        self.assertEqual(len(pending["alternative_shops"]), 2)
+        self.assertEqual(pending["alternative_shops"], info["rules"]["browse_shops"])
+        for shop in pending["alternative_shops"]:
+            self.assertNotEqual(shop["shop_id"], data.orders["ORD-01"]["shop_id"])
+            self.assertNotIn("fast_delivery_2h", shop)
+            self.assertNotIn("phone", shop)
+            entry = next(product for product in data.products if product["name"] == shop["product"]["name"]
+                         and product["shop_id"] == shop["shop_id"])
+            self.assertEqual(entry["product_type"], data.order_product_types["ORD-01"])
+            self.assertTrue(entry["in_stock"])
+
+    def test_reset_starts_fresh_demo_round_without_deleting_old_receipt(self):
+        before = self.request("diagnose_order", order_id="ORD-01")
+        old_assessment = before["assessment_id"]
+        original = self.request("execute_instant_cancel", order_id="ORD-01", confirmed=True,
+                                reason_code="SLA_BREACHED", assessment_id=old_assessment)
+        tag = original["alternative_shops"][0]["shop_id"]
+        self.request("tag_replacement", order_id="ORD-01", shop_id=tag, assessment_id=old_assessment)
+        self.request("draft_reorder", order_id="ORD-01", shop_id=tag, assessment_id=old_assessment)
+        self.request("reset_demo_order", 409, order_id="ORD-01", assessment_id="invalid")
+        reset = self.request("reset_demo_order", order_id="ORD-01", assessment_id=old_assessment)
+        self.assertFalse(self.request("orders")["orders"][0]["cancelled"])
+        self.assertIsNone(reset["cancellation"])
+        self.assertNotEqual(reset["assessment_id"], old_assessment)
+        self.request("execute_instant_cancel", 409, order_id="ORD-01", confirmed=True,
+                     reason_code="SLA_BREACHED", assessment_id=old_assessment)
+        second = self.request("execute_instant_cancel", order_id="ORD-01", confirmed=True,
+                              reason_code="SLA_BREACHED", assessment_id=reset["assessment_id"])
+        self.assertNotEqual(second["receipt"], original["receipt"])
+        self.assertIsNone(second["reorder_draft"])
+        self.assertIsNone(second["tagged_shop_id"])
+        event_log = Path(os.environ["WEB_TRACE_PATH"]).read_text(encoding="utf-8")
+        self.assertIn(original["receipt"], event_log)
+        self.assertIn(second["receipt"], event_log)
 
 if __name__=='__main__':unittest.main()

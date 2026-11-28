@@ -27,16 +27,16 @@ npm run dev
 
 Mở [http://localhost:5173](http://localhost:5173). AI chỉ phân loại nhu cầu; code dựng nội dung có nguồn. Câu hỏi rõ dùng quy tắc, câu ngữ nghĩa chưa rõ mới gọi Gemini; API lỗi vẫn cho xem dữ kiện và không giả thành AI thành công.
 
-- ORD-01 · Xem lịch dời và hỏi ETA. Sau khi lưu nháp kiểm tra hủy, chọn **Xem gợi ý đặt lại** rồi **Gắn sản phẩm vào chat** để hỏi tên, điểm bán và giá tham khảo. Nút đặt lại lưu nháp `PENDING_REVIEW` riêng và có biên nhận SQLite.
+- ORD-01 · Xem lịch dời và hỏi ETA. Sau khi lưu nháp kiểm tra hủy, chọn **Xem gợi ý đặt lại** rồi **Gắn sản phẩm vào chat** để hỏi tên, điểm bán và giá tham khảo. Nút đặt lại lưu nháp `PENDING_REVIEW` riêng và có biên nhận SQLite. **Thử lại đơn demo** mở một lượt mô phỏng mới và giữ các biên nhận của lượt trước trong log.
 - ORD-02: lần ghi nhận tại bưu cục, chưa biết hub role. Không suy đoán đang ở đó, không cấp PIN hoặc hứa được tự lấy.
 - ORD-03: có sự kiện đang phát trong snapshot; không có GPS trực tiếp hay bưu tá thật tham gia chat.
 - ORD-04: chưa ghi nhận bàn giao. Hội thoại với Shop là mô phỏng, chưa gửi tin ra ngoài.
 
 Đây là phạm vi showcase tổng hợp bốn đơn synthetic do server cấp, **chưa phải xác thực người mua production**. Dataset ORD giữ clock riêng `27/11/2026 15:30 UTC+7`; benchmark official vẫn dùng DEMO và clock cũ. Bản đồ là vị trí được làm thô từ sự kiện, đường nối minh họa; không phải lộ trình trực tiếp. Điểm bán tham khảo chưa xác minh SKU/tồn kho/thời gian giao.
 
-Danh mục đặt lại lấy hai mẫu máy hâm sữa từ nhánh `test`. Mẫu có giá tham khảo và chưa có xác nhận tồn kho hay lịch giao. Các điểm bán có tọa độ minh họa trong seed gốc vẫn hiển thị trên bản đồ. [Danh mục](data/ord-replacement-catalog.json).
+Web mặc định nạp [seed Lazada trên nhánh test](data/database_ps_lazada.json). Danh mục đề xuất tối đa hai mặt hàng cùng loại từ điểm bán khác. Giá và ghim là dữ kiện minh họa. Tồn kho và thời gian giao cần được xác minh.
 
-Web nạp [seed trong `spec/`](spec/database_ps.json) và cho phép truy cập bốn đơn trong kịch bản chung. Thời gian chẩn đoán cố định ở 15:30 ngày 27/11/2026 (UTC+7). Tác vụ hủy, hoàn tiền và bàn giao chỉ mô phỏng trong phiên. Giao diện hỗ trợ cũ vẫn truy cập được tại [/support](http://localhost:5173/support).
+Dùng `python -m codebase.order_api --dataset ord` để mở [seed ORD gốc](spec/database_ps.json) theo slide và kịch bản đã ghi trước đó. Cả hai bộ mở bốn đơn tại 15:30 ngày 27/11/2026 (UTC+7). Giao diện hỗ trợ cũ vẫn truy cập được tại [/support](http://localhost:5173/support).
 
 Rule Engine áp dụng [bộ luật nghiệm thu](spec/RULE_ENGINE_SPEC.md) khi seed và wireframe dùng nhãn hoặc số hiển thị khác nhau. Ví dụ ORD-03 đang đi giao, ORD-04 chưa bàn giao và chưa đủ điều kiện hủy. KidPlaza cách điểm nhận ORD-01 3,90 km theo tọa độ seed. Khoảng cách dùng để xét quyền tự lấy hàng của ORD-02 là 1,30 km theo đường chim bay. Các mặc định đang chờ chốt `OQ-01` đến `OQ-08` được đánh dấu trong `codebase/rule_engine.py`.
 Dữ liệu runtime loại các nhãn `diagnosis`, `routing_actions`, map projection, PIN và contact cá nhân của seed. [Audit và quyết định](docs/tech/10-implementation-audit.md) · [Frontend](frontend/README.md). `/support` là giao diện mô phỏng cũ, không đại diện runtime hay kết quả mới.
@@ -55,7 +55,7 @@ python -m eval.supplemental.run_comparison --suite balanced --variants B0 B1 B2
 
 Mapbox GL JS cần token công khai. Đặt `VITE_MAPBOX_ACCESS_TOKEN=pk....` trong `frontend/.env.local` rồi khởi động lại Vite. Kiểu bản đồ mặc định là Mapbox Light. Có thể chuyển sang Streets bằng `VITE_MAPBOX_STYLE=mapbox://styles/mapbox/streets-v12`. Vite đưa các biến `VITE_*` vào trình duyệt, vì vậy chỉ dùng token Mapbox công khai. [Tài liệu token Mapbox](https://visgl.github.io/react-map-gl/docs/get-started/mapbox-tokens)
 
-Các tuyến demo trên bản đồ được tính trước từ các điểm giao nhận bằng OSRM/FOSSGIS và dữ liệu OpenStreetMap. Tuyến giao dùng hồ sơ ô tô, tuyến tự lấy dùng hồ sơ đi bộ. Đây là tuyến gợi ý từ tọa độ demo. [Nguồn định tuyến](https://routing.openstreetmap.de/about.html).
+Bộ Lazada nối các mốc ghi nhận trên bản đồ. Ở bộ ORD gốc, tuyến minh họa được tính trước bằng OSRM/FOSSGIS và dữ liệu OpenStreetMap. [Nguồn định tuyến](https://routing.openstreetmap.de/about.html)
 
 ## Hồ sơ checkpoint
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from .rule_engine import evaluate_order_rules, ordered_eta_revisions, record_rule_assessment
 
 SEED_PATH = Path(__file__).resolve().parents[1] / "spec" / "database_ps.json"
+LAZADA_SEED_PATH = Path(__file__).resolve().parents[1] / "data" / "database_ps_lazada.json"
 DEMO_NOW = "2026-11-27T15:30:00+07:00"
 # Explicit server-owned synthetic showcase scope, NOT real buyer authentication.
 DEMO_ORDERS = ("ORD-01", "ORD-02", "ORD-03", "ORD-04")
@@ -36,9 +37,15 @@ class OrderData:
         self.orders = {o["order_id"]: {k: o[k] for k in (
             "order_id", "shop_id", "user_id", "buyer_location_id", "placed_at", "initial_eta", "current_eta", "shipper_id"
         )} | {"product": {k: o["product"][k] for k in ("name", "price", "category")}} for o in seed["orders"]}
+        self.order_product_types = {o["order_id"]: o["product"].get("product_type") for o in seed["orders"]}
+        self.products = [{key: row[key] for key in ("product_id", "product_type", "shop_id", "name",
+                                                    "price_vnd", "in_stock")}
+                         for row in seed.get("products", [])]
         self.shops = {s["shop_id"]: {k: s[k] for k in (
             "shop_id", "name", "category", "lat", "lng", "rating", "fast_delivery_2h", "location_id"
         )} | {"address": "Điểm bán minh họa · Hà Nội"} for s in seed["shops"]}
+        if any(product["shop_id"] not in self.shops for product in self.products):
+            raise ValueError("ORD_DATA_INVALID: orphan catalog product")
         self.locations = {loc["location_id"]: {k: loc[k] for k in (
             "location_id", "name", "type", "lat", "lng", "pickup_supported"
         )} | {"address": "Khu vực minh họa · Hà Nội", "open_hours": loc.get("open_hours"),

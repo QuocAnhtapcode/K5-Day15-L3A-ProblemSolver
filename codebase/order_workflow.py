@@ -10,7 +10,7 @@ from pathlib import Path
 from .draft_store import DraftConflict, create_draft
 from .order_chat import AI_AGENT, PERSONAL_TEXT, SHIPPER_DIRECT, SHOP_DIRECT, chat_reply
 from .order_data import DEMO_NOW, DEMO_ORDERS, OrderData
-from .rule_engine import POLICY_VERSION, parse_eta, parse_time, tracking_facts
+from .rule_engine import POLICY_VERSION, haversine_km, parse_eta, parse_time, tracking_facts
 
 STATUS_LABELS = {
     "ON_TRACK": "Đủ căn cứ theo tiến độ", "SHOP_DELAY_HANDOVER": "Chưa ghi nhận bàn giao",
@@ -101,8 +101,14 @@ class OrderWorkspace:
             facts.insert(0, {"id": "F_ETA", "value": order["current_eta"], "source_ref": f"orders/{order_id}/current_eta"})
         if latest:
             facts.insert(0, {"id": "F_LAST_SCAN", "value": latest["timestamp"], "source_ref": latest["source_ref"]})
+        if self.data.products:
+            browse_shops, alternative_shops = self.catalog_suggestions(order_id), []
+        else:
+            browse_shops = self.alternative_products(order, rules["browse_shops"])
+            alternative_shops = self.alternative_products(order, rules["alternative_shops"])
         return {
             "order_id": order_id, "order_version": self.version(order_id), "product": order["product"],
+            "dataset": "lazada" if self.data.products else "ord",
             "summary": summary, "status_label": STATUS_LABELS[cause], "shop_name": shop["name"],
             "current_eta": order["current_eta"] if eta else None, "current_eta_display": eta_display,
             "eta_precision": eta_precision,
@@ -110,8 +116,7 @@ class OrderWorkspace:
             "last_scan_at": latest["timestamp"] if latest else None,
             "rules": {**rules,
                       "hub_inquiry_eligible": hub_inquiry_eligible,
-                      "browse_shops": self.alternative_products(order, rules["browse_shops"]),
-                      "alternative_shops": self.alternative_products(order, rules["alternative_shops"])},
+                      "browse_shops": browse_shops, "alternative_shops": alternative_shops},
             "handoff": handoff, "route_points": points,
             "cancel_reasons": ["Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."]
                               if rules["instant_cancel_eligible"] else [],
@@ -130,6 +135,25 @@ class OrderWorkspace:
     def catalog_suggestions(self, order_id: str) -> list[dict]:
         order = self.data.orders[order_id]
         product = order["product"]
+        if self.data.products:
+            buyer = self.data.locations[order["buyer_location_id"]]
+            candidates = {}
+            for entry in self.data.products:
+                shop_id = entry["shop_id"]
+                if (shop_id == order["shop_id"] or entry["in_stock"] is not True
+                        or entry["product_type"] != self.data.order_product_types[order_id]):
+                    continue
+                shop = self.data.shops[shop_id]
+                candidates.setdefault(shop_id, (entry, shop))
+            ranked = sorted(candidates.values(), key=lambda item: (
+                haversine_km(buyer["lat"], buyer["lng"], item[1]["lat"], item[1]["lng"]), item[1]["shop_id"]))
+            return [
+                {"shop_id": shop["shop_id"], "name": shop["name"], "catalog_reference": True,
+                 "address": shop["address"], "lat": round(shop["lat"], 2), "lng": round(shop["lng"], 2),
+                 "source_ref": f"database_ps_lazada/products/{entry['product_id']}",
+                 "product": {"name": entry["name"], "price": entry["price_vnd"], "category": product["category"]}}
+                for entry, shop in ranked[:2]
+            ]
         return [
             {"shop_id": entry["shop_id"], "name": entry["shop_name"], "catalog_reference": True,
              "source_ref": f"ord-replacement-catalog/{entry['product_id']}",
@@ -163,6 +187,7 @@ class OrderSession:
         self.histories = {}
         self.pickups, self.cancellations, self.reorders, self.assessments = {}, {}, {}, {}
         self.replacement_tags = {}
+        self.demo_rounds = {}
 
     def list_orders(self):
         items = []
@@ -244,11 +269,16 @@ class OrderSession:
         history.append({"role": role, "text": PERSONAL_TEXT.sub("[đã ẩn]", text)[:500]})
         del history[:-4]
 
+    def draft_incident(self, order_id, order_version):
+        round_id = self.demo_rounds.get(order_id)
+        return f"{order_version}:{round_id}" if round_id else order_version
+
     def generate_hub_pickup(self, order_id, hub_id, assessment_id=None):
         info = self.validate_write(order_id, assessment_id)
         if not info["rules"]["hub_inquiry_eligible"] or info["route_points"][-1]["location_id"] != hub_id:
             raise OrderError(409, "Chưa có dữ kiện bưu cục phù hợp để gửi yêu cầu.")
-        result = create_draft(self.actor, order_id, info["order_version"], "PICKUP_INQUIRY", {})
+        result = create_draft(self.actor, order_id, self.draft_incident(order_id, info["order_version"]),
+                              "PICKUP_INQUIRY", {})
         return {**result, "message": "Đã lưu nháp hỏi bưu cục. Chưa xác nhận cho tự lấy, chưa có mã nhận hàng."}
 
     def execute_instant_cancel(self, order_id, confirmed, reason_code, alternative_shop_id, assessment_id=None):
@@ -264,13 +294,23 @@ class OrderSession:
         alternatives = alternatives + [shop for shop in self.workspace.catalog_suggestions(order_id)
                                        if shop["shop_id"] not in existing_shops]
         try:
-            result = create_draft(self.actor, order_id, info["order_version"], "CANCEL_REVIEW", {
+            result = create_draft(self.actor, order_id, self.draft_incident(order_id, info["order_version"]), "CANCEL_REVIEW", {
                 "alternative_shops": alternatives, "reorder_shop_id": alternative_shop_id})
         except DraftConflict:
             raise OrderError(409, "Đã có nháp kiểm tra hủy với lựa chọn khác. Hãy kiểm tra nháp đang chờ duyệt.") from None
         self.cancellations[order_id] = result
         self.mode = AI_AGENT
         return self.cancellation_view(order_id)
+
+    def reset_demo_order(self, order_id, assessment_id=None):
+        self.validate_write(order_id, assessment_id)
+        if order_id not in self.cancellations:
+            raise OrderError(409, "Đơn này chưa có nháp để bắt đầu lượt demo mới.")
+        for state in (self.cancellations, self.reorders, self.replacement_tags, self.histories, self.pickups):
+            state.pop(order_id, None)
+        # Start a separate simulated incident; prior receipts remain in the audit store.
+        self.demo_rounds[order_id] = secrets.token_urlsafe(12)
+        return self.diagnose_order(order_id)
 
     def replacement_shops(self, order_id):
         receipt = self.cancellations.get(order_id)
@@ -293,7 +333,7 @@ class OrderSession:
         if shop_id not in shops:
             raise OrderError(409, "Hãy chọn điểm bán minh họa hợp lệ sau khi lưu yêu cầu kiểm tra.")
         try:
-            result = create_draft(self.actor, order_id, info["order_version"], "REORDER_INQUIRY",
+            result = create_draft(self.actor, order_id, self.draft_incident(order_id, info["order_version"]), "REORDER_INQUIRY",
                                   {"shop_id": shop_id, "shop_name": shops[shop_id]["name"]})
         except DraftConflict:
             raise OrderError(409, "Đã có nháp hỏi điểm bán khác cho đơn này. Hãy kiểm tra nháp đang chờ duyệt.") from None

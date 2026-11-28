@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import URLError
 from urllib.parse import urlsplit
 
-from .order_data import OrderData
+from .order_data import LAZADA_SEED_PATH, SEED_PATH, OrderData
 from .ai import ModelError
 from .decision_log import record_final
 from .order_workflow import OrderError, OrderSession, OrderWorkspace
@@ -29,6 +29,7 @@ POST_ROUTES = {
     "/api/execute_instant_cancel": ("execute_instant_cancel", ("order_id", "confirmed", "reason_code", "alternative_shop_id", "assessment_id")),
     "/api/draft_reorder": ("draft_reorder", ("order_id", "shop_id", "assessment_id")),
     "/api/tag_replacement": ("tag_replacement", ("order_id", "shop_id", "assessment_id")),
+    "/api/reset_demo_order": ("reset_demo_order", ("order_id", "assessment_id")),
 }
 
 
@@ -143,8 +144,11 @@ class OrderHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description="API trợ lý đơn hàng mô phỏng")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--dataset", choices=("lazada", "ord"), default="lazada",
+                        help="Dùng ord để chạy lại bản demo và benchmark ORD gốc.")
     args = parser.parse_args()
-    with OrderServer(args.port, OrderWorkspace(OrderData())) as server:
+    seed = LAZADA_SEED_PATH if args.dataset == "lazada" else SEED_PATH
+    with OrderServer(args.port, OrderWorkspace(OrderData(seed))) as server:
         print(f"Order API: http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

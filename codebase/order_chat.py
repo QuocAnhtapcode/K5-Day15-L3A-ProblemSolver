@@ -41,7 +41,8 @@ def render_goal(goal, diagnosis):
     if goal == 'COMPENSATION':
         return 'Bộ ORD chưa có chính sách quyền lợi được phê duyệt. Tôi không thể tính tiền hay hứa cấp voucher; bạn có thể hỏi CSKH trong ứng dụng. ' + base
     if goal == 'ALTERNATIVES':
-        return ('Có điểm bán minh họa cùng tên sản phẩm để tham khảo; chưa xác minh SKU, tồn kho hoặc thời gian giao. '
+        match = "cùng loại" if diagnosis.get("dataset") == "lazada" else "cùng tên"
+        return (f'Có điểm bán minh họa {match} sản phẩm để tham khảo; chưa xác minh SKU, tồn kho hoặc thời gian giao. '
                 if rules.get('browse_shops', rules['alternative_shops'])
                 else 'Chưa có điểm bán thay thế đủ dữ kiện trong danh sách demo. ') + base
     if goal in {'CARRIER', 'REDELIVERY'}:

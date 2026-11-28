@@ -28,6 +28,7 @@ export type Cancellation = {
 }
 export type Diagnosis = {
   order_id: string; assessment_id: string; order_version: string; product: Product; shop_name: string; status_label: string; summary: string; last_scan_at: string | null;
+  dataset?: 'ord' | 'lazada';
   current_eta_display: string | null; eta_history: string[]; rules: Rules; route_points: RoutePoint[]; handoff: Contact | null;
   cancel_reasons: string[]; cancellation: Cancellation | null;
   facts: { id: string; value: string | number | null; source_ref: string }[]; as_of: string;
@@ -73,4 +74,5 @@ export const orderApi = {
   reorder: (order_id: string, shop_id: string, assessment_id: string) => api<ReorderDraft>('draft_reorder', { order_id, shop_id, assessment_id }),
   tagReplacement: (order_id: string, shop_id: string | null, assessment_id: string) =>
     api<{ tagged_shop_id: string | null; external_effect: false }>('tag_replacement', { order_id, shop_id, assessment_id }),
+  resetDemoOrder: (order_id: string, assessment_id: string) => api<Diagnosis>('reset_demo_order', { order_id, assessment_id }),
 }
