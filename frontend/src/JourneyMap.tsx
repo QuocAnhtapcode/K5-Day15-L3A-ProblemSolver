@@ -11,6 +11,8 @@ const initialView = { longitude: 105.845, latitude: 21.013, zoom: 13 }
 const roadRoutes: Record<string, { coordinates: number[][]; distance_km: number }> = demoRoutes
 const emptyShops: Shop[] = []
 const emptyLocations: Diagnosis['route_points'] = []
+const uncertainTracking = new Set(['TRACKING_MISSING', 'TRACKING_INVALID', 'UNKNOWN_STATUS',
+  'FUTURE_TRACKING', 'CONFLICTING_TRACKING_EVENTS', 'CONFLICTING_LATEST_EVENTS'])
 const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim()
 const mapStyle = import.meta.env.VITE_MAPBOX_STYLE || 'mapbox://styles/mapbox/light-v11'
 const symbols = { completed: '✓', stuck: '!', pending: '•', active_shipper: '🏍', assigned: '•', alternative: '+' }
@@ -22,8 +24,10 @@ export default function JourneyMap({ order, shops = emptyShops, overlay }: {
   const map = useRef<MapRef>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [mapError, setMapError] = useState(false)
-  const road = order ? roadRoutes[order.order_id] : undefined
   const locations = order?.route_points ?? emptyLocations
+  const showRoad = order && locations.length > 1 && order.rules.root_cause !== 'TERMINAL'
+    && !order.rules.data_quality_flags.some(flag => uncertainTracking.has(flag))
+  const road = showRoad ? roadRoutes[order.order_id] : undefined
   const pins = [
     ...locations.map((point, index) => ({
       id: `${order?.order_id}-${index}`, lat: point.lat, lng: point.lng, kind: point.status, label: point.label,

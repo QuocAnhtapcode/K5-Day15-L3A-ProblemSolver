@@ -2,18 +2,18 @@
 import json
 import os
 import threading
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 _lock = threading.Lock()
 
 
-def record_final(endpoint, status, result, latency_ms):
-    trace_id = uuid.uuid4().hex
+def record_final(endpoint, status, result, latency_ms, trace_id, session_lock_wait_ms):
     event = {"schema_version": "web-final-v1", "event": "final", "trace_id": trace_id,
              "timestamp": datetime.now(timezone.utc).isoformat(), "endpoint": endpoint,
-             "http_status": status, "latency_ms": round(latency_ms, 2), "external_effect": False,
+             "http_status": status, "latency_ms": round(latency_ms, 2),
+             "timing_ms": {"handler_before_log": round(latency_ms, 2), "session_lock_wait": session_lock_wait_ms},
+             "external_effect": result.get("external_effect", (result.get("decision") or {}).get("external_effect")),
              "decision": result.get("decision"), "receipt": result.get("receipt"),
              "write_status": result.get("status", "NO_WRITE"),
              "technical_error": status >= 500 or bool((result.get("decision") or {}).get("error_category"))}

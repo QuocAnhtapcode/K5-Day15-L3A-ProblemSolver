@@ -211,6 +211,8 @@ Thêm vào tài liệu thiết kế và kế hoạch test: phát hiện yêu c�
 
 ### 6.1. P0 thiết kế — B0/B1/B2 Comparative Evaluation & Ablation Study
 
+Xem [SPEC cân đối routing](BALANCED_ROUTING_SPEC.md) để chạy cấu hình đối chứng supplemental mới. Ba variant có cùng phạm vi đọc và dùng tác động mô phỏng trong cấu hình này.
+
 **Đây là điểm nhấn kỹ thuật của sản phẩm, không phải phần trang trí slide.** Codex phải bổ sung protocol này vào `docs/tech/05-evaluation.md`, đồng bộ kiến trúc ở `01`, contract ở `02–04`, kế hoạch ở `06` và SPEC ở phạm vi được phép. Việc thiết kế protocol là P0 của ticket tài liệu; triển khai/chạy thí nghiệm bổ sung là P1 sau khi core và checkpoint bắt buộc đã ổn. Không mặc định đã có kết quả. Không nhầm B0/B1/B2 với checkpoint CP1–CP4 hay hai lượt benchmark chính thức.
 
 #### 6.1.1. Câu hỏi nghiên cứu và giả thuyết đăng ký trước khi chạy

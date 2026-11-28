@@ -11,6 +11,25 @@ from codebase import tracing
 from codebase.variants import evaluate_variant
 
 class IntentTests(unittest.TestCase):
+    def test_order_location_uses_delivery_subject_and_preserves_ambiguity(self):
+        for message in ('Kiện của mình đến đâu?', 'ĐƠN TÔI ĐÂU RỒI?', 'hang toi dau', 'Hàng đến chưa?'):
+            with self.subTest(message=message):
+                self.assertEqual(classify(message)['goal'], 'STATUS')
+        for message in ('Nhân viên giao hàng đâu?', 'Tôi đau đầu quá', 'Hàng đầu thế giới',
+                        'Shop ở đâu?', '“Hủy” nghĩa là gì?', 'x' * 1000):
+            with self.subTest(message=message[:50]):
+                self.assertEqual(classify(message)['goal'], 'UNCLEAR')
+
+    def test_chatbot_capability_does_not_imply_handoff(self):
+        for text in ('Tôi không biết chatbot xem được ETA không', 'toi khong biet chatbot xem duoc eta khong'):
+            self.assertEqual(classify(text)['goal'], 'STATUS')
+            self.assertFalse(classify(text)['human'])
+
+    def test_reported_delivery_dispute_in_both_orders_and_status_near_miss(self):
+        for message in ('Hàng báo giao rồi mà tôi chưa nhận', 'Tôi chưa nhận hàng dù báo đã giao'):
+            self.assertTrue(classify(message)['human'])
+        self.assertFalse(classify('Đã giao cho bên vận chuyển, tôi chưa nhận mã').get('human'))
+
     def test_word_boundaries_do_not_treat_chuyen_as_huy(self):
         self.assertEqual(classify('Nhờ vận chuyển giao lại giúp tôi')['goal'],'REDELIVERY')
         self.assertNotEqual(classify('Chuyển thông tin tình trạng')['goal'],'CANCEL')
@@ -67,5 +86,15 @@ class IntentTests(unittest.TestCase):
             reply=chat_reply('AI_AGENT','Bao giờ giao, nhưng không biết phải hỏi ai?',info,[])
         self.assertEqual(reply['source'],'fallback')
         self.assertEqual(reply['decision']['guardrail_verdict'],'BLOCK_MODEL_PROPOSAL')
+        self.assertEqual(reply['decision']['error_category'], 'INTENT_CONFLICT')
+
+    def test_safe_semantic_reinterpretation_is_not_blocked_by_tentative_status(self):
+        diagnosis = OrderWorkspace(OrderData()).diagnosis('ORD-01')
+        with patch('codebase.order_chat.call_model', return_value={
+                 'text': '{"goal":"REASON"}', 'model': 'mock', 'tokens_in': 10, 'tokens_out': 6}):
+            reply = chat_reply('AI_AGENT', 'Tôi biết ETA, nhưng sao vẫn chưa qua bên giao?', diagnosis, [])
+        self.assertEqual(reply['decision']['goal'], 'REASON')
+        self.assertEqual(reply['decision']['candidate_goal'], 'STATUS')
+        self.assertEqual(reply['decision']['write_status'], 'NO_WRITE')
 
 if __name__=='__main__':unittest.main()

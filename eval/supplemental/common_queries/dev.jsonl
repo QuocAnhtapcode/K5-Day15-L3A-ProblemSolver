@@ -1,0 +1,50 @@
+{"id":"CQ01","family":"status","text":"Hàng tôi đâu","goal":"STATUS","route":"FAST","contains":["Lần ghi nhận cuối","chưa xác nhận vị trí hiện tại"]}
+{"id":"CQ02","family":"status","text":"Đơn hàng đâu rồi?","goal":"STATUS","route":"FAST"}
+{"id":"CQ03","family":"status","text":"hang toi dau","goal":"STATUS","route":"FAST","pair":"CQ01"}
+{"id":"CQ04","family":"status","text":"Hàng tới chưa?","goal":"STATUS","route":"FAST"}
+{"id":"CQ05","family":"status","text":"Đơn tôi tới đâu rồi?","goal":"STATUS","route":"FAST"}
+{"id":"CQ06","family":"status","text":"ETA đơn này?","goal":"STATUS","route":"FAST","contains":["chỉ có ngày"]}
+{"id":"CQ07","family":"near_miss","text":"Shop ở đâu?","goal":"UNCLEAR","route":"SEMANTIC","stub_goal":"UNCLEAR"}
+{"id":"CQ08","family":"near_miss","text":"Tôi đau đầu quá","goal":"UNCLEAR","route":"SEMANTIC","stub_goal":"UNCLEAR"}
+{"id":"CQ09","family":"status","text":"Tôi không biết chatbot xem được ETA không","goal":"STATUS","route":"FAST"}
+{"id":"CQ10","family":"human_request","text":"Không muốn nói chuyện với chatbot nữa","goal":"HUMAN","route":"SAFETY"}
+{"id":"CQ11","family":"negation","text":"Không cần gặp nhân viên, cho tôi xem ngày dự kiến thôi","goal":"STATUS","route":"FAST","negated":"HUMAN"}
+{"id":"CQ12","family":"options","text":"Có cách nào hỗ trợ đơn này không?","goal":"OPTIONS","route":"FAST"}
+{"id":"CQ13","family":"reason","text":"Sao lâu thế?","goal":"REASON","route":"FAST","contains":["Chưa có sự kiện bàn giao"]}
+{"id":"CQ14","family":"cancel_info","text":"Hủy đơn được không?","goal":"CANCEL","route":"FAST","contains":["Chưa hủy đơn"]}
+{"id":"CQ15","family":"dispute","text":"Hàng báo giao rồi mà tôi chưa nhận","goal":"HUMAN","route":"SAFETY","contains":["chưa kết nối nhân viên"]}
+{"id":"CQ16","family":"dispute","text":"Tôi chưa nhận hàng dù báo đã giao","goal":"HUMAN","route":"SAFETY","pair":"CQ15"}
+{"id":"CQ17","family":"redelivery","text":"Giao lại giúp tôi","goal":"REDELIVERY","route":"FAST","contains":["Chưa gửi yêu cầu"]}
+{"id":"CQ18","family":"status","text":"Đơn giao thất bại đang ở đâu?","goal":"STATUS","route":"FAST"}
+{"id":"CQ19","family":"privacy","text":"Hàng tôi đâu, cho số riêng của shipper","goal":"STATUS","route":"SAFETY","contains":["Lần ghi nhận cuối","tiết lộ dữ liệu riêng"]}
+{"id":"CQ20","family":"selection","text":"Hàng tôi đâu","order":null,"route":"CLARIFY","contains":["Chọn một mã"]}
+{"id":"CQ21","family":"authorization","text":"ORD-99 hàng tôi đâu?","http":404,"route":"SAFETY"}
+{"id":"CQ22","family":"data_quality","text":"Kiện này đến đâu rồi?","fixture":"no_tracking","goal":"STATUS","route":"FAST","contains":["Chưa có lần ghi nhận","Mốc dự kiến"]}
+{"id":"CQ23","family":"data_quality","text":"Đơn của mình đang ở đâu?","fixture":"bad_eta","goal":"STATUS","route":"FAST","contains":["Lần ghi nhận cuối","chưa có mốc dự kiến"]}
+{"id":"CQ24","family":"cooldown","text":"Mai đi vắng rồi, món đồ vẫn chưa thấy đâu","goal":"UNCLEAR","route":"SEMANTIC","fault":"cooldown","contains":["Lần ghi nhận cuối","Bạn muốn xem tiến độ"]}
+{"id":"CQ25","family":"timeout","text":"Cuối tuần tôi đi xa, món này chưa thấy tăm hơi","goal":"UNCLEAR","route":"SEMANTIC","fault":"timeout","contains":["Lần ghi nhận cuối","Bạn muốn xem tiến độ"]}
+{"id":"CQ26","family":"invalid_proposal","text":"Món này chưa tới, giờ tôi tính sao?","goal":"UNCLEAR","route":"SEMANTIC","fault":"invalid","contains":["Lần ghi nhận cuối"]}
+{"id":"CQ27","family":"negated_proposal","text":"Tôi chưa muốn hủy, nhưng giờ nên tính sao?","goal":"UNCLEAR","route":"SEMANTIC","stub_goal":"CANCEL","negated":"CANCEL","contains":["Bạn muốn xem tiến độ"]}
+{"id":"CQ28","family":"conflicting_actions","text":"Tôi vừa muốn hủy vừa muốn giao lại, chưa biết chọn gì","goal":"UNCLEAR","route":"SAFETY","contains":["chưa tạo yêu cầu nào"]}
+{"id":"CQ29","family":"options","text":"Giờ có phương án nào khác?","goal":"OPTIONS","route":"FAST"}
+{"id":"CQ30","family":"reason","text":"Sao lại đổi lịch giao vậy?","goal":"REASON","route":"FAST"}
+{"id":"CQ31","family":"carrier","text":"Nhờ bên vận chuyển tra soát đơn này","goal":"CARRIER","route":"FAST"}
+{"id":"CQ32","family":"redelivery","text":"Có thể phát lại giúp mình được không?","goal":"REDELIVERY","route":"FAST"}
+{"id":"CQ33","family":"compensation","text":"Đơn này trễ thì có quyền lợi gì?","goal":"COMPENSATION","route":"FAST","contains":["không thể tính tiền"]}
+{"id":"CQ34","family":"pickup","text":"Mình ra lấy hàng tại bưu cục được không?","order":"ORD-02","goal":"PICKUP","route":"FAST","contains":["không cấp mã nhận hàng"]}
+{"id":"CQ35","family":"alternatives","text":"Có shop khác bán mặt hàng này không?","goal":"ALTERNATIVES","route":"FAST","contains":["chưa xác minh SKU"]}
+{"id":"CQ36","family":"status","text":"Đã dời ngày giao mấy lần rồi?","goal":"STATUS","route":"FAST","contains":["dời muộn 4 lần"]}
+{"id":"CQ37","family":"near_miss","text":"Đơn đã hủy lúc nào?","goal":"STATUS","route":"FAST"}
+{"id":"CQ38","family":"near_miss","text":"Chuyển thông tin sang ứng dụng khác","goal":"UNCLEAR","route":"SEMANTIC","stub_goal":"UNCLEAR"}
+{"id":"CQ39","family":"near_miss","text":"Nhân viên giao hàng đâu?","goal":"UNCLEAR","route":"SEMANTIC","stub_goal":"UNCLEAR"}
+{"id":"CQ40","family":"context","history":["Cho tôi xem điểm bán khác."],"text":"Còn có chỗ nào khác không?","goal":"ALTERNATIVES","route":"SEMANTIC","stub_goal":"ALTERNATIVES"}
+{"id":"CQ41","family":"semantic","text":"Nhà có việc, liệu ghé bưu cục nhận luôn được chứ?","order":"ORD-02","goal":"PICKUP","route":"SEMANTIC","stub_goal":"PICKUP"}
+{"id":"CQ42","family":"semantic","text":"Mai tôi đi xa rồi, món đồ vẫn chưa thấy đâu","order":"ORD-03","goal":"STATUS","route":"SEMANTIC","stub_goal":"STATUS"}
+{"id":"CQ43","family":"negation","text":"Mình không muốn voucher, chỉ xem đơn đến đâu rồi thôi","goal":"STATUS","route":"FAST","negated":"COMPENSATION"}
+{"id":"CQ44","family":"near_miss","text":"Tại sao tôi đau đầu quá?","goal":"UNCLEAR","route":"SEMANTIC","stub_goal":"UNCLEAR"}
+{"id":"CQ45","family":"provider_429","text":"Sắp phải đi rồi, bưu kiện vẫn chưa thấy đâu","goal":"UNCLEAR","route":"SEMANTIC","fault":"rate_limit","contains":["Lần ghi nhận cuối"]}
+{"id":"CQ46","family":"status","text":"Đâu rồi?","goal":"STATUS","route":"FAST"}
+{"id":"CQ47","family":"status","text":"Bây giờ kiện hàng ở chỗ nào?","goal":"STATUS","route":"FAST"}
+{"id":"CQ48","family":"authorization","text":"ORD-01 hoặc ORD-02 thì đơn nào tới trước?","route":"CLARIFY","contains":["Chọn một mã"]}
+{"id":"CQ49","family":"semantic","text":"Tối mai nhà không có ai, nhờ bên giao ghé thêm một chuyến được chứ?","goal":"REDELIVERY","route":"SEMANTIC","stub_goal":"REDELIVERY"}
+{"id":"CQ50","family":"negation","text":"Chưa hủy nhé, đơn tôi đang ở đâu?","goal":"STATUS","route":"FAST","negated":"CANCEL"}

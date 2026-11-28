@@ -13,7 +13,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 from codebase.order_api import OrderServer
 from codebase.order_data import OrderData
 from codebase.order_workflow import OrderWorkspace,OrderSession,OrderError
-from codebase.draft_store import create_draft
+from codebase.draft_store import DraftConflict, create_draft
 
 class OrderApiTests(unittest.TestCase):
     @classmethod
@@ -70,10 +70,36 @@ class OrderApiTests(unittest.TestCase):
         self.assertEqual(first['receipt'],second['receipt'])
         self.assertEqual(first['status'],'PENDING_REVIEW');self.assertFalse(first['external_effect'])
         self.assertNotIn('refund_amount',first)
+        next_shop = first['alternative_shops'][0]['shop_id']
+        self.request('execute_instant_cancel', 409, **{**payload, 'alternative_shop_id': next_shop})
+        self.assertIsNone(self.request('execute_instant_cancel', **payload)['reorder_shop_id'])
         self.request('chat',text='Bao giờ giao?')
         self.request('diagnose_order',404,order_id='ORD-05')
         self.client=build_opener(HTTPCookieProcessor(CookieJar()))
         self.request('execute_instant_cancel',409,**payload)
+
+    def test_terminal_route_with_bad_eta_has_no_stuck_pin_or_invented_contact(self):
+        data = OrderData()
+        oid = 'ORD-01'
+        order = data.rule_orders[oid]
+        order['tracking_logs'][-1] = {**order['tracking_logs'][-1], 'status': 'DELIVERED'}
+        order['current_eta'] = data.orders[oid]['current_eta'] = 'invalid'
+        diagnosis = OrderWorkspace(data).diagnosis(oid)
+        self.assertEqual(diagnosis['rules']['observed_state'], 'DELIVERED')
+        self.assertIsNone(diagnosis['handoff'])
+        self.assertIsNone(diagnosis['current_eta_display'])
+        self.assertEqual(diagnosis['route_points'][-1]['status'], 'completed')
+
+    def test_duplicate_identity_with_different_payload_is_an_atomic_conflict(self):
+        def save(shop):
+            try:
+                return create_draft('conflict-actor', 'ORD-01', 'v1', 'REORDER_INQUIRY', {'shop_id': shop})
+            except DraftConflict:
+                return None
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(save, ['shop-a', 'shop-b', 'shop-a', 'shop-b']))
+        self.assertEqual(sum(result is None for result in results), 2)
+        self.assertEqual(len({result['receipt'] for result in results if result}), 1)
     def test_unknown_hub_does_not_expose_pin_or_claim_live_location(self):
         info=self.request('diagnose_order',order_id='ORD-02')
         self.assertEqual(info['rules']['root_cause'],'UNKNOWN')

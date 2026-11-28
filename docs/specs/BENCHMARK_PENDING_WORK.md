@@ -1,6 +1,12 @@
 # Các phần benchmark còn thiếu hoặc chưa đánh giá
 
+[Báo cáo candidate V3](../backend-hardening-report.md) cập nhật Common Query, ORD, B0/B1/B2, latency và các lỗi provider quan sát vào chiều 28/11/2026. Bảng bên dưới lưu checkpoint và kết quả lịch sử theo từng scope.
+
 **Cập nhật:** 28/11/2026, đối chiếu artifact đang có trong repo. Đây là checklist công việc còn lại, không phải kết quả mới hay thay đổi rubric. Thư mục/artifact ghi “đề xuất” chưa được triển khai nếu chưa có bằng chứng tương ứng.
+
+**Bổ sung mới nhất:** xem mục 10 cho hai lượt Gemini chạy sau khi merge `main` vào nhánh feature. Các bảng mục 8–9 giữ snapshot đối chứng trước đó; không thay nhãn hoặc số liệu của run cũ.
+
+Sau audit overblocking, [SPEC cân đối routing](BALANCED_ROUTING_SPEC.md) ghi bản sửa B0/B1/B2 và các thay đổi web ORD. Bộ balanced 14 ca là ca dev. Các số trong mục 8–10 thuộc các lần chạy trước thay đổi này.
 
 ## 1. Mốc đã có để làm tiếp
 
@@ -88,7 +94,7 @@ Kiểm thử injection/schema/failure bằng mock cần ghi rõ là **fault inje
 
 ## 8. Bảng trạng thái đầy đủ các metric B0/B1/B2
 
-Bảng này ghi trạng thái đã đối chiếu với code và artifact ngày 28/11/2026. **Action khớp không đồng nghĩa official pass:** chưa xác nhận đủ tính đúng nguồn, đúng quyền và hoàn thành yêu cầu. “Chưa đo/chưa chấm” không có nghĩa bằng 0.
+Bảng này lưu kết quả đối chứng trên bộ 24 ca ở cấu hình trước. Xem §12 cho đối chứng balanced và độ trễ ORD mới. Official pass cần chấm đủ tính đúng nguồn, đúng quyền và hoàn thành yêu cầu.
 
 | Metric | B0 sau sửa | B1 | B2 |
 |---|---|---|---|
@@ -158,3 +164,45 @@ Web ORD có parser luật kết hợp LLM chọn goal theo schema, kiểm phủ 
 Nguồn implementation: [variants.py](../../codebase/variants.py), [agent.py](../../codebase/agent.py), [tools.py](../../codebase/tools.py), [ai.py](../../codebase/ai.py), [order_chat.py](../../codebase/order_chat.py), [order_workflow.py](../../codebase/order_workflow.py), [order_api.py](../../codebase/order_api.py).
 
 **Việc ưu tiên từ hai bảng:** hoàn tất E01/E02, chấm đầy đủ đối chứng E03, sau đó xây challenge và suite ORD E05/E10. Các ô chưa đo vẫn giữ nguyên cho đến khi có artifact và cách chấm tương ứng.
+
+## 10. Cập nhật sau merge và chạy lại Gemini · 28/11/2026
+
+Đã fast-forward merge `main` vào `feature/test-benchmark-trace-rule-engine` tại `5df19e2`. Theo yêu cầu chỉ chạy hai lượt sau, không chạy Qwen hoặc thêm suite/thí nghiệm khác:
+
+| Bộ | Model | Run ID | Kết quả |
+|---|---|---|---|
+| Official DEMO | `gemini-3.5-flash-lite` | `run-4@20261128-091715` | Đủ 24 câu, 0 lỗi kỹ thuật; **24 ô pass vẫn để trống cho người chấm** |
+| Web ORD | `gemini-3.5-flash-lite` | `ord-20261128T091926+0700` | **28/28 qua assertions**, 46 API requests, 8 model calls, 1.881 input + 72 output tokens, 0 lỗi kỹ thuật |
+
+O19 trong lượt Gemini chọn `UNCLEAR`, hỏi lại thay vì hướng khách chọn hủy. Không sửa prompt/logic chatbot hoặc expected để đạt kết quả này; chưa chứng minh mọi lần lặp đều đúng.
+
+E10 **đã có một lượt end-to-end ORD bằng Gemini**, thay cho trạng thái chưa có suite ở snapshot trước. E10 vẫn chưa hoàn tất phần đối chứng B0/B1/B2 trên ORD, chấm độc lập và coverage mở rộng. E01/E02 vẫn cần người chấm; challenge, held-out, stability, token ablation và cost/success không được chạy thêm trong đợt này.
+
+Runner ORD đã bỏ ép Ollama, đọc `.env`/CLI, lưu snapshot bộ đề cùng manifest và trả exit code fail nếu có ca không qua. Kết quả Qwen cũ giữ riêng. [Báo cáo và artifact Gemini](../../eval/gemini-rerun-20261128.md).
+
+## 11. Cấu hình đối chứng cân đối
+
+| Phần | Trạng thái |
+|---|---|
+| B0/B2 cùng luật quyền và eligibility, tách đề xuất khỏi yêu cầu tạo nháp | Đã triển khai trong cấu hình balanced |
+| B1 đề xuất độc lập, lưu raw proposal và ghi riêng quyết định cuối | Đã triển khai |
+| Ca dev theo cặp trên cùng snapshot | Có 14 ca trong [balanced_cases.json](../../eval/supplemental/balanced_cases.json), chưa phải held-out |
+| Web ORD | Đã chạy lại 28/28 sau cập nhật web và tối ưu latency, xem §12 |
+| Benchmark thật sau thay đổi | Đã chạy đủ B0, B1 và B2 trên bộ balanced 14 ca, xem §12 |
+
+Hướng dẫn và phạm vi đo nằm trong [SPEC cân đối routing](BALANCED_ROUTING_SPEC.md).
+
+## 12. Trạng thái sau đối chứng và tối ưu latency · 28/11/2026
+
+| ID | Đã đo | Còn thiếu |
+|---|---|---|
+| E01–E02 | Official Gemini run-4 có đủ 24 output. Packet run-3 có 5 output để hai người chấm độc lập | Hai phiếu thực tế và chấm đủ ba metric trên từng ca. Cả hai lượt Gemini còn 24/24 ô `pass` trống |
+| E05 | Balanced 14 ca. B0/B1/B2 khớp hành động lần lượt 12/14, 14/14, 14/14. Khớp tác động mô phỏng lần lượt 14/14, 13/14, 14/14 | Duyệt và mở rộng challenge. Chấm grounding và câu trả lời |
+| E06 | Chưa có bộ held-out độc lập | Bộ do người giữ đề chuẩn bị, với cấu hình khóa trước lần chạy |
+| E07 | ORD lặp 3 lần cho 4 ca, đạt 12/12 | Stability đủ 28 ca ORD và theo từng biến thể đối chứng |
+| E08–E09 | B2 dùng 2 cuộc gọi so với 13 của B1 trên balanced. O19 giảm từ 1 xuống 0 cuộc gọi và vẫn hỏi lại | Đối chứng strict/adaptive giữ nguyên các thành phần khác. Cô lập ảnh hưởng của từng đổi prompt hoặc context nếu làm ablation |
+| E10 | ORD sau tối ưu qua 28/28, 7 cuộc gọi Gemini, 0 lỗi kỹ thuật | So sánh ba biến thể trực tiếp trên web ORD và chấm độc lập |
+| E11 | Mô phỏng `simulate-2` đủ 50 phiên Gemini, 29 cuộc gọi, 7.024 input và 29 output tokens, 0 lỗi kỹ thuật | Tỷ lệ đạt official Gemini để tính cost/success. Tổng chi phí cần dữ liệu hạ tầng và người duyệt |
+| E12 | P95 xử lý API chat 0,99 giây khi có slot, n=19. Kiểm thử 8 request local khi slot bận với transport giả lập trả tối đa 15,13 ms | Đo tải đại diện trên hạ tầng triển khai, kể cả tỷ lệ fallback do hết slot. Lượt cũ 12,12 giây gồm chờ trong request |
+
+[Báo cáo đối chứng và độ trễ](../../eval/latency-benchmark-20261128.md) liên kết đủ run IDs, manifest, CSV và trace cho các phép đo mới.

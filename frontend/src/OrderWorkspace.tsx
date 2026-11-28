@@ -30,7 +30,7 @@ function tone(order: OrderListItem) {
   return 'warning'
 }
 
-function prettyDate(value: string) { return value.split('-').reverse().slice(0, 2).join('/') }
+function prettyDate(value: string) { return value.slice(0, 10).split('-').reverse().slice(0, 2).join('/') }
 
 function ChatMessage({ message }: { message: Message }) {
   if (message.role === 'HANDOFF') return <div className="handoff-divider"><span />{message.text}<span /></div>
@@ -110,7 +110,9 @@ export default function OrderWorkspace() {
   const cancelled = order?.cancellation
   const currentMessages = messages[activeId]
   const diagnosisStart = (currentMessages?.findIndex(entry => entry.opensDiagnosis) ?? -1) + 1
-  const altShops = solution?.type === 'alternatives' ? (cancelled?.alternative_shops ?? order?.rules.alternative_shops) : undefined
+  const visibleShops = order?.rules.browse_shops ?? cancelled?.alternative_shops ?? order?.rules.alternative_shops
+  const shopsForDraft = cancelled?.alternative_shops ?? order?.rules.alternative_shops
+  const altShops = solution?.type === 'alternatives' ? visibleShops : undefined
   const state = !order ? 'S0' : cancelOptions ? 'S4' : cancelled ? 'S5' : solution ? 'S3' : handoff ? 'S2' : 'S1'
 
   useEffect(() => {
@@ -212,9 +214,9 @@ export default function OrderWorkspace() {
     })
   }
   function openPickup() {
-    const hub = order?.route_points.find(point => point.status === 'stuck')
-    if (!hub) return
-    void perform('pickup', async () => setSolution({ type: 'pickup', pickup: await orderApi.pickup(activeId, hub.location_id, order!.assessment_id) }))
+    const hub = order?.route_points.at(-1)
+    if (!order || !order.rules.hub_inquiry_eligible || !hub) return
+    void perform('pickup', async () => setSolution({ type: 'pickup', pickup: await orderApi.pickup(activeId, hub.location_id, order.assessment_id) }))
   }
   function openCancel(shop?: Shop) {
     if (!order?.rules.instant_cancel_eligible || cancelled) return
@@ -289,7 +291,7 @@ export default function OrderWorkspace() {
           </div>
           {handoff && <div className="context-ticket"><p><Pin size={14} /> Hồ sơ bàn giao <span>#{handoff.context_ticket.order_id}</span></p>
             <strong>{handoff.context_ticket.product.name} · {handoff.context_ticket.status_label}</strong><p>{handoff.context_ticket.summary}</p>
-            <div className="eta-line"><span>Ngày giao dự kiến</span><strong>{handoff.context_ticket.eta_history.map(prettyDate).join(' → ')}</strong></div></div>}
+            <div className="eta-line"><span>Ngày giao dự kiến</span><strong>{handoff.context_ticket.eta_history.map(prettyDate).join(' → ') || 'Chưa xác minh'}</strong></div></div>}
           <div className="chat-content" ref={scroll} role="log" aria-label="Nội dung trò chuyện" aria-busy={pending === 'send'}>
             {!order && !currentMessages?.length && <div className="chat-empty"><span><MessageCircle size={28} strokeWidth={1.65} /></span><h3>Bạn muốn xem đơn nào?</h3><p>Chọn đơn trong danh sách hoặc nhập mã đơn để kiểm tra tiến độ giao hàng.</p>
               <button type="button" className="button button-neutral jump-orders" onClick={() => setPanel('orders')}>Chọn đơn hàng<ArrowRight size={15} /></button></div>}
@@ -302,8 +304,8 @@ export default function OrderWorkspace() {
                   <p>Mốc đối chiếu: {order.as_of}. Tọa độ bản đồ được làm thô; đường nối minh họa.</p>
                   <ul>{order.facts.map(fact => <li key={fact.id}><code>{fact.source_ref}</code> · {fact.value}</li>)}</ul>
                 </details>
-                <div className="diagnosis-facts"><div><span>Trạng thái</span><strong>{order.status_label}</strong></div><div><span>Từ lần cập nhật</span><strong className={order.rules.instant_cancel_eligible ? 'fact-alert' : ''}>{number.format(order.rules.stuck_days)} ngày</strong></div>
-                  <div><span>Dời lịch</span><strong className={order.rules.instant_cancel_eligible ? 'fact-alert' : ''}>{order.rules.delay_count} lần</strong></div></div>
+                <div className="diagnosis-facts"><div><span>Trạng thái</span><strong>{order.status_label}</strong></div><div><span>Từ lần cập nhật</span><strong className={order.rules.instant_cancel_eligible ? 'fact-alert' : ''}>{order.rules.stuck_days === null ? 'Chưa có' : `${number.format(order.rules.stuck_days)} ngày`}</strong></div>
+                  <div><span>Dời lịch</span><strong className={order.rules.instant_cancel_eligible ? 'fact-alert' : ''}>{order.rules.delay_count === null ? 'Chưa xác minh' : `${order.rules.delay_count} lần`}</strong></div></div>
                 {!handoff && !cancelled && (order.handoff || order.rules.instant_cancel_eligible) && <div className="diagnosis-actions">
                   {order.handoff && <button type="button" className="button button-primary" disabled={!!pending} onClick={startHandoff}><MessageCircle size={16} />{order.handoff.label}<ChevronRight className="button-end" size={16} /></button>}
                   {order.rules.instant_cancel_eligible && <button type="button" className="button button-danger" disabled={!!pending} onClick={() => openCancel()}><CircleAlert size={16} />Yêu cầu kiểm tra hủy</button>}
@@ -337,16 +339,17 @@ export default function OrderWorkspace() {
               {altShops.map(shop => <div className="map-card solution-card shop-card" key={shop.shop_id}>
                 <div className="solution-caption">{number.format(shop.distance_km)} km đường chim bay <strong>{number.format(shop.rating)} ★</strong></div>
                 <h3>{shop.product.name}</h3><p><strong>{money.format(shop.product.price)}</strong> · {shop.name}</p><p>{shop.address}</p><p><Truck size={14} /> Chưa xác minh tồn kho hoặc thời gian giao</p>
-                <button className="button button-primary" disabled={!!pending || (!!cancelled && !!draftNotice)} type="button" onClick={() => cancelled ? reorder(shop) : openCancel(shop)}>
+                {shopsForDraft?.some(option => option.shop_id === shop.shop_id) && <button className="button button-primary" disabled={!!pending || (!!cancelled && !!draftNotice)} type="button" onClick={() => cancelled ? reorder(shop) : openCancel(shop)}>
                   {cancelled ? (draftNotice ? 'Đã lưu bản nháp' : 'Tạo bản nháp đặt lại') : 'Lưu yêu cầu kiểm tra & xem gợi ý'}<ArrowRight size={16} /></button>
+                }
               </div>)}
               {draftNotice && <p className="draft-notice" role="status">{draftNotice}</p>}
               <button className="text-action close-solution" type="button" onClick={() => setSolution(null)}><ArrowLeft size={15} /> Về hành trình đơn</button>
             </>}
             {order && !solution && <div className="map-card map-summary"><div className="map-summary-title"><span className="map-point-icon"><MapPin size={17} /></span><div>
-              <h3>{order.status_label}</h3><p>{`Dự kiến trên đơn ${order.current_eta_display}`}</p></div></div>
-              {!cancelled && order.rules.hub_pickup_eligible && <button className="button button-primary" type="button" disabled={!!pending} onClick={openPickup}><MapPin size={16} />Hỏi điều kiện nhận tại bưu cục<ChevronRight className="button-end" size={16} /></button>}
-              {(!cancelled ? order.rules.alternative_shops : cancelled.alternative_shops).length > 0 && <button className="button button-primary" type="button" disabled={!!pending} onClick={() => setSolution({ type: 'alternatives' })}><ShoppingBag size={16} />
+              <h3>{order.status_label}</h3><p>{order.current_eta_display ? `Dự kiến trên đơn ${order.current_eta_display}` : 'Chưa có mốc dự kiến'}</p></div></div>
+              {!cancelled && order.rules.hub_inquiry_eligible && <button className="button button-primary" type="button" disabled={!!pending} onClick={openPickup}><MapPin size={16} />Hỏi điều kiện nhận tại bưu cục<ChevronRight className="button-end" size={16} /></button>}
+              {!!visibleShops?.length && <button className="button button-primary" type="button" disabled={!!pending} onClick={() => setSolution({ type: 'alternatives' })}><ShoppingBag size={16} />
                 {cancelled ? 'Xem Shop thay thế' : 'Tìm Điểm bán tham khảo'}<ChevronRight className="button-end" size={16} /></button>}
             </div>}
             </div>

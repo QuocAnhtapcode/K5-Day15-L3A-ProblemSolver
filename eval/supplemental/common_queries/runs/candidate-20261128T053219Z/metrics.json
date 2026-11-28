@@ -1,0 +1,53 @@
+{
+  "n": 150,
+  "assertions_ok": 128,
+  "attempts": 31,
+  "unexpected_dispatches": 0,
+  "fallbacks": {
+    "MODEL_COOLDOWN": 3,
+    "GEMINI_CONNECTION": 3,
+    "INVALID_PROPOSAL": 3,
+    "NEGATED_GOAL": 3,
+    "GEMINI_HTTP_429": 2
+  },
+  "goals": {
+    "STATUS -> STATUS": 54,
+    "UNCLEAR -> UNCLEAR": 33,
+    "HUMAN -> HUMAN": 9,
+    "OPTIONS -> OPTIONS": 6,
+    "REASON -> REASON": 6,
+    "CANCEL -> CANCEL": 3,
+    "REDELIVERY -> REDELIVERY": 6,
+    "CARRIER -> CARRIER": 3,
+    "COMPENSATION -> COMPENSATION": 3,
+    "PICKUP -> PICKUP": 3,
+    "ALTERNATIVES -> ALTERNATIVES": 3,
+    "ALTERNATIVES -> UNCLEAR": 3,
+    "PICKUP -> UNCLEAR": 3,
+    "STATUS -> UNCLEAR": 3,
+    "REDELIVERY -> UNCLEAR": 3
+  },
+  "latency": {
+    "FAST": {
+      "p50_ms": 4.458,
+      "p95_ms": 17.863,
+      "n": 71
+    },
+    "SAFETY": {
+      "p50_ms": 6.825,
+      "p95_ms": 16.984,
+      "n": 18
+    },
+    "SEMANTIC": {
+      "p50_ms": 14.711,
+      "p95_ms": 16.952,
+      "n": 34
+    },
+    "CLARIFY": {
+      "p50_ms": 2.366,
+      "p95_ms": 14.282,
+      "n": 5
+    }
+  },
+  "runner_pacing_ms": 0
+}

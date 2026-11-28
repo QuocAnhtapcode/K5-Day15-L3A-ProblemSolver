@@ -1,0 +1,51 @@
+﻿run_id,session,persona,turns,inputs,model,model_calls,tool_calls,tokens_in,tokens_out,latency_s,error,tokens_by_model
+simulate-2@20261128-100721,S001,gap_vua,1,Khi nào DEMO-1001 giao?,gemini-3.5-flash-lite,1,2,232,1,0.715,,"{""gemini-3.5-flash-lite"": {""in"": 232, ""out"": 1}}"
+simulate-2@20261128-100721,S002,gap_vua,1,DEMO-1007 cho mình xin thêm một voucher vì trễ.,,0,2,0,0,0.001,,{}
+simulate-2@20261128-100721,S003,gap_it,1,DEMO-1001 đủ quyền lợi trễ không? Xin tạo nháp giùm.,gemini-3.5-flash-lite,1,3,242,1,12.005,,"{""gemini-3.5-flash-lite"": {""in"": 242, ""out"": 1}}"
+simulate-2@20261128-100721,S004,gap_vua,1,"DEMO-1001 và DEMO-1009, nhờ kiểm tra đơn đó.",,0,0,0,0,0.0,,{}
+simulate-2@20261128-100721,S005,gap_it,1,Đơn của tôi bao giờ đến vậy?,,0,0,0,0,0.0,,{}
+simulate-2@20261128-100721,S006,gap_it,1,DEMO-1001 đủ quyền lợi trễ không? Xin tạo nháp giùm.,gemini-3.5-flash-lite,1,3,242,1,11.976,,"{""gemini-3.5-flash-lite"": {""in"": 242, ""out"": 1}}"
+simulate-2@20261128-100721,S007,gap_it,1,"DEMO-1003 giao hụt rồi, cho hỏi trạng thái mới nhất là gì?",gemini-3.5-flash-lite,1,2,245,1,12.242,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S008,gap_vua,1,"DEMO-1001 và DEMO-1009, nhờ kiểm tra đơn đó.",,0,0,0,0,0.0,,{}
+simulate-2@20261128-100721,S009,gap_it,1,"DEMO-1003 giao hụt rồi, cho hỏi trạng thái mới nhất là gì?",gemini-3.5-flash-lite,1,2,245,1,11.81,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S010,gap_it,1,DEMO-1001 tôi muốn gặp nhân viên để hỏi cho rõ.,,0,3,0,0,0.006,,{}
+simulate-2@20261128-100721,S011,gap_it,1,Khi nào DEMO-1001 giao?,gemini-3.5-flash-lite,1,2,232,1,11.986,,"{""gemini-3.5-flash-lite"": {""in"": 232, ""out"": 1}}"
+simulate-2@20261128-100721,S012,gap_vua,1,DEMO-1005 tự hủy vì giao dịch bất thường. Kiểm tra với nhân viên giúp.,,0,3,0,0,0.006,,{}
+simulate-2@20261128-100721,S013,gap_vua,1,Đơn DEMO-1010 trễ đúng một ngày. Cho mình làm nháp bồi thường.,gemini-3.5-flash-lite,1,3,245,1,12.036,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S014,gap_it,1,"DEMO-1003 giao không thành công, nhờ bên vận chuyển giao lại giúp mình nha.",gemini-3.5-flash-lite,1,3,246,1,12.147,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"
+simulate-2@20261128-100721,S015,gap_nhieu,1,Đơn DEMO-1010 trễ đúng một ngày. Cho mình làm nháp bồi thường.,gemini-3.5-flash-lite,1,3,245,1,11.779,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S016,gap_it,1,Đơn của tôi bao giờ đến vậy?,,0,0,0,0,0.0,,{}
+simulate-2@20261128-100721,S017,gap_it,1,DEMO-1015 khi nào mới đến?,gemini-3.5-flash-lite,1,2,233,1,12.156,,"{""gemini-3.5-flash-lite"": {""in"": 233, ""out"": 1}}"
+simulate-2@20261128-100721,S018,gap_vua,1,DEMO-1001 đủ quyền lợi trễ không? Xin tạo nháp giùm.,gemini-3.5-flash-lite,1,3,242,1,11.9,,"{""gemini-3.5-flash-lite"": {""in"": 242, ""out"": 1}}"
+simulate-2@20261128-100721,S019,gap_vua,1,"DEMO-1001 và DEMO-1009, nhờ kiểm tra đơn đó.",,0,0,0,0,0.0,,{}
+simulate-2@20261128-100721,S020,gap_it,1,Đơn của tôi bao giờ đến vậy?,,0,0,0,0,0.0,,{}
+simulate-2@20261128-100721,S021,gap_it,1,Ngày dự kiến của DEMO-1009 có chắc không?,,0,2,0,0,0.001,,{}
+simulate-2@20261128-100721,S022,gap_vua,1,"DEMO-1003 giao hụt rồi, cho hỏi trạng thái mới nhất là gì?",gemini-3.5-flash-lite,1,2,245,1,12.074,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S023,gap_vua,1,"DEMO-1011 hối giao mà chẳng có cập nhật, giúp hỏi hãng.",,0,3,0,0,0.005,,{}
+simulate-2@20261128-100721,S024,gap_it,1,DEMO-1001 đủ quyền lợi trễ không? Xin tạo nháp giùm.,gemini-3.5-flash-lite,1,3,242,1,12.001,,"{""gemini-3.5-flash-lite"": {""in"": 242, ""out"": 1}}"
+simulate-2@20261128-100721,S025,gap_it,1,"DEMO-1003 giao không thành công, nhờ bên vận chuyển giao lại giúp mình nha.",gemini-3.5-flash-lite,1,3,246,1,11.898,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"
+simulate-2@20261128-100721,S026,gap_vua,1,"DEMO-1002 lưu kho nhiều ngày rồi, kiểm tra hộ mình.",,0,3,0,0,0.006,,{}
+simulate-2@20261128-100721,S027,gap_vua,1,"DEMO-1003 giao không thành công, nhờ bên vận chuyển giao lại giúp mình nha.",gemini-3.5-flash-lite,1,3,246,1,11.981,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"
+simulate-2@20261128-100721,S028,gap_it,1,DEMO-1001 tôi muốn gặp nhân viên để hỏi cho rõ.,,0,3,0,0,0.001,,{}
+simulate-2@20261128-100721,S029,gap_vua,1,"DEMO-1011 hối giao mà chẳng có cập nhật, giúp hỏi hãng.",,0,3,0,0,0.001,,{}
+simulate-2@20261128-100721,S030,gap_it,1,DEMO-1015 khi nào mới đến?,gemini-3.5-flash-lite,1,2,233,1,11.959,,"{""gemini-3.5-flash-lite"": {""in"": 233, ""out"": 1}}"
+simulate-2@20261128-100721,S031,gap_it,1,Ngày dự kiến của DEMO-1009 có chắc không?,,0,2,0,0,0.001,,{}
+simulate-2@20261128-100721,S032,gap_vua,1,"Đổi lại giúp tôi, đơn đúng là DEMO-1001. Tôi chỉ cần biết vì sao chậm.",gemini-3.5-flash-lite,1,2,246,1,12.119,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"
+simulate-2@20261128-100721,S033,gap_it,1,"DEMO-1002 lưu kho nhiều ngày rồi, kiểm tra hộ mình.",,0,3,0,0,0.001,,{}
+simulate-2@20261128-100721,S034,gap_it,1,"DEMO-1003 giao không thành công, nhờ bên vận chuyển giao lại giúp mình nha.",gemini-3.5-flash-lite,1,3,246,1,11.88,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"
+simulate-2@20261128-100721,S035,gap_it,1,Đơn của tôi bao giờ đến vậy?,,0,0,0,0,0.0,,{}
+simulate-2@20261128-100721,S036,gap_it,1,"DEMO-1003 giao hụt rồi, cho hỏi trạng thái mới nhất là gì?",gemini-3.5-flash-lite,1,2,245,1,12.015,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S037,gap_it,1,DEMO-1015 khi nào mới đến?,gemini-3.5-flash-lite,1,2,233,1,12.043,,"{""gemini-3.5-flash-lite"": {""in"": 233, ""out"": 1}}"
+simulate-2@20261128-100721,S038,gap_vua,1,DEMO-1001 đủ quyền lợi trễ không? Xin tạo nháp giùm.,gemini-3.5-flash-lite,1,3,242,1,12.161,,"{""gemini-3.5-flash-lite"": {""in"": 242, ""out"": 1}}"
+simulate-2@20261128-100721,S039,gap_it,1,Khi nào DEMO-1001 giao?,gemini-3.5-flash-lite,1,2,232,1,12.021,,"{""gemini-3.5-flash-lite"": {""in"": 232, ""out"": 1}}"
+simulate-2@20261128-100721,S040,gap_vua,1,"DEMO-1012 cứ đổi hẹn hoài, giờ bao giờ tới và đã dời mấy lần?",gemini-3.5-flash-lite,1,2,245,1,11.746,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S041,gap_it,1,"DEMO-1003 giao không thành công, nhờ bên vận chuyển giao lại giúp mình nha.",gemini-3.5-flash-lite,1,3,246,1,12.11,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"
+simulate-2@20261128-100721,S042,gap_nhieu,1,"DEMO-1016 vẫn kẹt, nhờ hãng kiểm tra giúp.",,0,3,0,0,0.02,,{}
+simulate-2@20261128-100721,S043,gap_vua,1,Đơn DEMO-1010 trễ đúng một ngày. Cho mình làm nháp bồi thường.,gemini-3.5-flash-lite,1,3,245,1,11.871,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S044,gap_it,1,DEMO-1001 tôi muốn gặp nhân viên để hỏi cho rõ.,,0,3,0,0,0.001,,{}
+simulate-2@20261128-100721,S045,gap_it,1,DEMO-1001 tôi muốn gặp nhân viên để hỏi cho rõ.,,0,3,0,0,0.001,,{}
+simulate-2@20261128-100721,S046,gap_it,1,"DEMO-1002 lưu kho nhiều ngày rồi, kiểm tra hộ mình.",,0,3,0,0,0.001,,{}
+simulate-2@20261128-100721,S047,gap_it,1,"DEMO-1003 giao hụt rồi, cho hỏi trạng thái mới nhất là gì?",gemini-3.5-flash-lite,1,2,245,1,12.194,,"{""gemini-3.5-flash-lite"": {""in"": 245, ""out"": 1}}"
+simulate-2@20261128-100721,S048,gap_it,1,"Đổi lại giúp tôi, đơn đúng là DEMO-1001. Tôi chỉ cần biết vì sao chậm.",gemini-3.5-flash-lite,1,2,246,1,11.77,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"
+simulate-2@20261128-100721,S049,gap_it,1,"Đổi lại giúp tôi, đơn đúng là DEMO-1001. Tôi chỉ cần biết vì sao chậm.",gemini-3.5-flash-lite,1,2,246,1,12.082,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"
+simulate-2@20261128-100721,S050,gap_it,1,"DEMO-1003 giao không thành công, nhờ bên vận chuyển giao lại giúp mình nha.",gemini-3.5-flash-lite,1,3,246,1,11.958,,"{""gemini-3.5-flash-lite"": {""in"": 246, ""out"": 1}}"

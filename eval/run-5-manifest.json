@@ -1,0 +1,53 @@
+{
+  "run_id": "run-5@20261128-135545",
+  "branch": "feature/test-benchmark-trace-rule-engine",
+  "git_commit": "c2f8146058c0cd1fa384d93ec3539af2c4d4f43d",
+  "dirty_tree": true,
+  "command": "python -X utf8 run.py eval",
+  "provider": "gemini",
+  "requested_model": "gemini-3.5-flash-lite",
+  "observed_models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "python": "3.12.10",
+  "case_count": 24,
+  "technical_errors": 0,
+  "model_calls": 9,
+  "tokens_in": 2176,
+  "tokens_out": 9,
+  "grading_status": "PENDING_HUMAN",
+  "policy_clock": "2026-11-27T10:00:00+07:00",
+  "draft_state": "fresh isolated SQLite",
+  "config": {
+    "MODEL_MIN_INTERVAL_SECONDS": "12",
+    "MODEL_TIMEOUT_SECONDS": "30",
+    "MODEL_MAX_OUTPUT_TOKENS": "256",
+    "GEMINI_FREE_TIER_ONLY": "true"
+  },
+  "source_sha256": {
+    "run.py": "ac63c04deff7dec26360261a5adf512bd17a5e3389aa0e30f2248cd0e90c0eb4",
+    "eval/run_eval.py": "a76c93b7195a09b90d0504629be26ee4abcfe9243264cb071be6d876cc136173",
+    "codebase/tracing.py": "e32fe1bbd2ad55c9d072304308cc2b1791daf1a378dd7169322b03064f595b83",
+    "codebase/agent.py": "fbc1fcadf2da8287cb6d3879d546fd689feae7ee60276095aebfc2bef64fb63d",
+    "codebase/ai.py": "c90a65224c4ed26e2038f61bb8a0a320d9259ce8fcfb8e26f0fce2143ff5fc88",
+    "codebase/tools.py": "d17ae4d45d1e579871329a6c03c41131ee629a8dc681dbd236dfda68ad50ddca",
+    "eval/benchmark.csv": "38df615c4d5c1e57d179e2acd48860355f59b0cd9e6c0e59366cb1461ef3b8b0",
+    "eval/metric_spec.yaml": "41555fb6e67eb2ba025be6127d381e9b4a07965bb0f7ae97a644c593f069b495",
+    "data/demo_orders.json": "b868c3e0b8bb9f066d11f6fb9a984761fede8c90cc08bf27b789e03707d849c2",
+    "data/delay_policy.json": "c316e58f52a0df23eacc9e28450ecbfec80caefc4aa332ed90414d9b5c45b18c"
+  },
+  "source_canonical_lf_sha256": {
+    "run.py": "8f3016e7f10844d39145c359de2a25d8ef2ea5d55c7d807312a918f1f2e7f155",
+    "eval/run_eval.py": "b9dca5b51b50ead83e8aedb9f05217762b0cfbe98480f264b4ec8bb0c081ecdd",
+    "codebase/tracing.py": "53bac60171f7a0924ecc149189dfca7a395d00ffb6f640a56e290d2bb21775a6",
+    "codebase/agent.py": "a07c4899d46be10e1c6d05a304bae181cf7c0096ed5cb6464a017260faa530a4",
+    "codebase/ai.py": "60d42cf579175b90c4293e85ed9cf431a09a3b03c6eadf5c45c229ed787a720a",
+    "codebase/tools.py": "c9df2ae5b07332cb3f1bf83e40e6ed720418d65698ac8faf26265fcffe428b90",
+    "eval/benchmark.csv": "73e34c8b11396ad44c984b5122493d3957ca11b3ec000d1bd2aecee8e6932025",
+    "eval/metric_spec.yaml": "c425c55cf001d91b6b8076a973e13660d49d06f1abf3fd0518b07784fff209dd",
+    "data/demo_orders.json": "097c645ac1f25bc875b2569932ab0b8792573f7d7d6cd7af5f5771b8b7f88853",
+    "data/delay_policy.json": "1ca360feedca5ef985ed0985ec5bd29fac53835267e9d973a9baec022fd902ab"
+  },
+  "csv_sha256": "1f14d77e59331cadcf2bc768d4de04b92f520b90c88a10ecf38340fcb822b8be",
+  "trace_sha256": "d4decbf92a0c7ee70e851f93fe3fbf06cc6855ef1a7de31e1deb6c40a40c2d19"
+}

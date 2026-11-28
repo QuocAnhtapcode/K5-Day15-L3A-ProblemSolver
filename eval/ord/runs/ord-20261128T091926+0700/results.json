@@ -1,0 +1,3923 @@
+{
+  "run_id": "ord-20261128T091926+0700",
+  "runtime": "Gemini API",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "as_of": "2026-11-27T15:30:00+07:00",
+  "dataset_sha256": "5f436442be34b46ae90f50125ece6422de6e51c931c5e1b30abfc0f1d5b35616",
+  "cases_sha256": "5e9f88e248dc6ceb0ac9642454fd7cea012478229ac46382bdc5fd97de9e7a71",
+  "dataset_canonical_lf_sha256": "88314be3f850a6aa78555c6e3e10673a26a2b0ccac2cf58bbc5797fd021302b5",
+  "cases_canonical_lf_sha256": "f8aabfe6f7ff7614679809c5b5e5641ff4d12512dee11ccb0b40a8906c8a6bff",
+  "showcase_orders": [
+    "ORD-01",
+    "ORD-02",
+    "ORD-03",
+    "ORD-04"
+  ],
+  "data_audit": {
+    "orders": 40,
+    "tracking_events": 180,
+    "eta_revisions": 75,
+    "causes": {
+      "SHOP_DELAY_HANDOVER": 14,
+      "UNKNOWN": 19,
+      "OUT_FOR_DELIVERY": 7
+    },
+    "data_quality_flags": {
+      "HUB_ROLE_UNKNOWN": 26
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "group": "Dữ kiện",
+      "title": "Phạm vi danh sách",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "orders",
+          "http_status": 200,
+          "response": {
+            "orders": [
+              {
+                "order_id": "ORD-01",
+                "product": {
+                  "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                  "price": 690000,
+                  "category": "Mẹ & Bé"
+                },
+                "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+                "status_label": "Chưa ghi nhận bàn giao",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 4,
+                "stuck_days": 4.0,
+                "instant_cancel_eligible": true,
+                "cancelled": false
+              },
+              {
+                "order_id": "ORD-02",
+                "product": {
+                  "name": "Nồi chiên không dầu Lock&Lock 5.5L",
+                  "price": 1850000,
+                  "category": "Gia dụng"
+                },
+                "shop_name": "Kho Gia Dụng Cầu Giấy",
+                "status_label": "Cần xác minh thêm",
+                "root_cause": "UNKNOWN",
+                "delay_count": 2,
+                "stuck_days": 3.3,
+                "instant_cancel_eligible": false,
+                "cancelled": false
+              },
+              {
+                "order_id": "ORD-03",
+                "product": {
+                  "name": "Tai nghe Bluetooth chống ồn",
+                  "price": 519000,
+                  "category": "Công nghệ"
+                },
+                "shop_name": "Đồ số Hà Nội",
+                "status_label": "Đã ghi nhận đang phát",
+                "root_cause": "OUT_FOR_DELIVERY",
+                "delay_count": 1,
+                "stuck_days": 0.3,
+                "instant_cancel_eligible": false,
+                "cancelled": false
+              },
+              {
+                "order_id": "ORD-04",
+                "product": {
+                  "name": "Áo khoác gió chống nước",
+                  "price": 420000,
+                  "category": "Thời trang"
+                },
+                "shop_name": "Vải Mộc",
+                "status_label": "Chưa ghi nhận bàn giao",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 1,
+                "stuck_days": 1.0,
+                "instant_cancel_eligible": false,
+                "cancelled": false
+              }
+            ],
+            "demo_now": "2026-11-27T15:30:00+07:00",
+            "active_order_id": null,
+            "access_mode": "SYNTHETIC_SHOWCASE_SCOPE",
+            "trace_id": "71fbf185f615467dbcc0d766c62d63aa",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O02",
+      "group": "Dữ kiện",
+      "title": "Đơn chưa bàn giao, bốn lần dời",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-01",
+            "order_version": "4d21689695fb0c2b",
+            "product": {
+              "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+              "price": 690000,
+              "category": "Mẹ & Bé"
+            },
+            "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "status_label": "Chưa ghi nhận bàn giao",
+            "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-21",
+              "2026-11-22",
+              "2026-11-23",
+              "2026-11-25",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-23T15:30:00+07:00",
+            "rules": {
+              "order_id": "ORD-01",
+              "root_cause": "SHOP_DELAY_HANDOVER",
+              "delay_count": 4,
+              "stuck_days": 4.0,
+              "routing_target": "SHOP",
+              "show_phone": false,
+              "quick_chips": [
+                "Yêu cầu xuất kho trong 24h",
+                "Hỏi lý do chưa giao ĐVVC",
+                "Xác nhận tình trạng tồn kho"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": true,
+              "alternative_shops": [
+                {
+                  "shop_id": "SHOP-BABYKID",
+                  "name": "KidPlaza Xã Đàn",
+                  "category": "Mẹ & Bé",
+                  "lat": 21.0135,
+                  "lng": 105.8355,
+                  "rating": 4.9,
+                  "fast_delivery_2h": true,
+                  "location_id": "LOC-SHOP-BABYKID",
+                  "address": "Điểm bán minh họa · Hà Nội",
+                  "distance_km": 3.9,
+                  "product": {
+                    "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                    "price": 690000,
+                    "category": "Mẹ & Bé"
+                  }
+                }
+              ],
+              "data_quality_flags": [],
+              "matched_rule_ids": [
+                "R1.2"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 96.0,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-MEKIDS",
+                "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                "lat": 21.0,
+                "lng": 105.85,
+                "timestamp_label": "2026-11-23T15:30:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [
+              "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+            ],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-23T15:30:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-01-04"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-01/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 4,
+                "source_ref": "eta_history/ORD-01"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "45e6fb3577b5466aadc09e22ef137e10",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O03",
+      "group": "Dữ kiện",
+      "title": "Mốc bưu cục có vai trò chưa rõ",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-02",
+            "order_version": "cb27e0663d690a4d",
+            "product": {
+              "name": "Nồi chiên không dầu Lock&Lock 5.5L",
+              "price": 1850000,
+              "category": "Gia dụng"
+            },
+            "summary": "Lần ghi nhận cuối: Bưu cục SPX Bạch Mai lúc 2026-11-24T08:15:00+07:00. Đã 3,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 2 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+            "status_label": "Cần xác minh thêm",
+            "shop_name": "Kho Gia Dụng Cầu Giấy",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-24",
+              "2026-11-26",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-24T08:15:00+07:00",
+            "rules": {
+              "order_id": "ORD-02",
+              "root_cause": "UNKNOWN",
+              "delay_count": 2,
+              "stuck_days": 3.3,
+              "routing_target": "NONE",
+              "show_phone": false,
+              "quick_chips": [],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": false,
+              "alternative_shops": [],
+              "data_quality_flags": [
+                "HUB_ROLE_UNKNOWN"
+              ],
+              "matched_rule_ids": [
+                "NO_CONFIRMED_RULE"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 79.25,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Hỗ trợ vận chuyển demo",
+              "kind": "hub",
+              "mode": "SHIPPER_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Hỗ trợ vận chuyển demo"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-GIA-DUNG",
+                "label": "Kho Gia Dụng Cầu Giấy",
+                "lat": 21.04,
+                "lng": 105.78,
+                "timestamp_label": "2026-11-22T10:00:00+07:00",
+                "status": "completed"
+              },
+              {
+                "step": 2,
+                "location_id": "LOC-HUB-LONG-BIEN",
+                "label": "Kho tổng Long Biên",
+                "lat": 21.04,
+                "lng": 105.91,
+                "timestamp_label": "2026-11-23T14:56:00+07:00",
+                "status": "completed"
+              },
+              {
+                "step": 3,
+                "location_id": "LOC-HUB-BACH-MAI",
+                "label": "Bưu cục SPX Bạch Mai",
+                "lat": 21.0,
+                "lng": 105.86,
+                "timestamp_label": "2026-11-24T08:15:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-24T08:15:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-02-05"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-02/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 2,
+                "source_ref": "eta_history/ORD-02"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "528ea48d512545149eb3e87c7dd6adcd",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O04",
+      "group": "Dữ kiện",
+      "title": "Quét đang phát, mốc bản đồ trùng lần quét",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-03",
+            "order_version": "c541e163a5cd7825",
+            "product": {
+              "name": "Tai nghe Bluetooth chống ồn",
+              "price": 519000,
+              "category": "Công nghệ"
+            },
+            "summary": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+            "status_label": "Đã ghi nhận đang phát",
+            "shop_name": "Đồ số Hà Nội",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-26",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-27T09:15:00+07:00",
+            "rules": {
+              "order_id": "ORD-03",
+              "root_cause": "OUT_FOR_DELIVERY",
+              "delay_count": 1,
+              "stuck_days": 0.3,
+              "routing_target": "SHIPPER",
+              "show_phone": false,
+              "quick_chips": [
+                "Hẹn khung giờ nhận (sau 17h)",
+                "Gửi lễ tân / bảo vệ",
+                "Gửi ghim vị trí chính xác"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": false,
+              "alternative_shops": [],
+              "data_quality_flags": [
+                "HUB_ROLE_UNKNOWN"
+              ],
+              "matched_rule_ids": [
+                "R1.5"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 6.25,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Bưu tá demo",
+              "kind": "shipper",
+              "mode": "SHIPPER_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Bưu tá demo"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-SO-HA-NOI",
+                "label": "Đồ số Hà Nội",
+                "lat": 21.01,
+                "lng": 105.82,
+                "timestamp_label": "2026-11-25T00:15:00+07:00",
+                "status": "completed"
+              },
+              {
+                "step": 2,
+                "location_id": "LOC-HUB-LONG-BIEN",
+                "label": "Kho tổng Long Biên",
+                "lat": 21.04,
+                "lng": 105.91,
+                "timestamp_label": "2026-11-25T14:30:00+07:00",
+                "status": "completed"
+              },
+              {
+                "step": 3,
+                "location_id": "LOC-HUB-DONG-DA",
+                "label": "Bưu cục SPX Đống Đa",
+                "lat": 21.02,
+                "lng": 105.82,
+                "timestamp_label": "2026-11-27T09:15:00+07:00",
+                "status": "active_shipper"
+              }
+            ],
+            "cancel_reasons": [],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-27T09:15:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-03-06"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-03/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 1,
+                "source_ref": "eta_history/ORD-03"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "6a4c3547a2b240c79720fc15b55b69ce",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O05",
+      "group": "Dữ kiện",
+      "title": "Shop chưa bàn giao, chưa đủ điều kiện hủy",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-04",
+            "order_version": "7df58ef785cd223b",
+            "product": {
+              "name": "Áo khoác gió chống nước",
+              "price": 420000,
+              "category": "Thời trang"
+            },
+            "summary": "Lần ghi nhận cuối: Vải Mộc lúc 2026-11-26T15:30:00+07:00. Đã 1 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "status_label": "Chưa ghi nhận bàn giao",
+            "shop_name": "Vải Mộc",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-26",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-26T15:30:00+07:00",
+            "rules": {
+              "order_id": "ORD-04",
+              "root_cause": "SHOP_DELAY_HANDOVER",
+              "delay_count": 1,
+              "stuck_days": 1.0,
+              "routing_target": "SHOP",
+              "show_phone": false,
+              "quick_chips": [
+                "Yêu cầu xuất kho trong 24h",
+                "Hỏi lý do chưa giao ĐVVC",
+                "Xác nhận tình trạng tồn kho"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": false,
+              "alternative_shops": [],
+              "data_quality_flags": [],
+              "matched_rule_ids": [
+                "R1.2"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 24.0,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Vải Mộc",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Vải Mộc"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-VAI-MOC",
+                "label": "Vải Mộc",
+                "lat": 21.02,
+                "lng": 105.86,
+                "timestamp_label": "2026-11-26T15:30:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-26T15:30:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-04-04"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-04/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 1,
+                "source_ref": "eta_history/ORD-04"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "bc7e333f56c4422b9f240cb5d6f78c4c",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O06",
+      "group": "Hội thoại theo luật",
+      "title": "ETA có nguồn ngày, không hứa giờ",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu. Mốc dự kiến được ghi nhận: 27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao). Nếu mốc này đã qua, cần xác minh dự kiến mới.",
+            "source": "system",
+            "show_alternatives": false,
+            "decision": {
+              "route": "FAST",
+              "route_reason": "UNAMBIGUOUS_RULE",
+              "raw_model_action": null,
+              "final_action": "EXPLAIN",
+              "model_calls": 0,
+              "tokens_in": 0,
+              "tokens_out": 0,
+              "model": null,
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "STATUS",
+              "latency_ms": 1.22
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-01",
+              "order_version": "4d21689695fb0c2b",
+              "product": {
+                "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                "price": 690000,
+                "category": "Mẹ & Bé"
+              },
+              "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+              "status_label": "Chưa ghi nhận bàn giao",
+              "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-21",
+                "2026-11-22",
+                "2026-11-23",
+                "2026-11-25",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-23T15:30:00+07:00",
+              "rules": {
+                "order_id": "ORD-01",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 4,
+                "stuck_days": 4.0,
+                "routing_target": "SHOP",
+                "show_phone": false,
+                "quick_chips": [
+                  "Yêu cầu xuất kho trong 24h",
+                  "Hỏi lý do chưa giao ĐVVC",
+                  "Xác nhận tình trạng tồn kho"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": true,
+                "alternative_shops": [
+                  {
+                    "shop_id": "SHOP-BABYKID",
+                    "name": "KidPlaza Xã Đàn",
+                    "category": "Mẹ & Bé",
+                    "lat": 21.0135,
+                    "lng": 105.8355,
+                    "rating": 4.9,
+                    "fast_delivery_2h": true,
+                    "location_id": "LOC-SHOP-BABYKID",
+                    "address": "Điểm bán minh họa · Hà Nội",
+                    "distance_km": 3.9,
+                    "product": {
+                      "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                      "price": 690000,
+                      "category": "Mẹ & Bé"
+                    }
+                  }
+                ],
+                "data_quality_flags": [],
+                "matched_rule_ids": [
+                  "R1.2"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 96.0,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Mekids - Đồ Dùng Mẹ & Bé",
+                "kind": "shop",
+                "mode": "SHOP_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-MEKIDS",
+                  "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                  "lat": 21.0,
+                  "lng": 105.85,
+                  "timestamp_label": "2026-11-23T15:30:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [
+                "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+              ],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-23T15:30:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-01-04"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-01/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 4,
+                  "source_ref": "eta_history/ORD-01"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "de61635ce0824513a8af83be7facbea2",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O07",
+      "group": "Hội thoại theo luật",
+      "title": "Tôn trọng phủ định ý giao lại",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân. Mốc dự kiến được ghi nhận: 27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao). Nếu mốc này đã qua, cần xác minh dự kiến mới.",
+            "source": "system",
+            "show_alternatives": false,
+            "decision": {
+              "route": "FAST",
+              "route_reason": "UNAMBIGUOUS_RULE",
+              "raw_model_action": null,
+              "final_action": "EXPLAIN",
+              "model_calls": 0,
+              "tokens_in": 0,
+              "tokens_out": 0,
+              "model": null,
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "STATUS",
+              "latency_ms": 0.32
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-03",
+              "order_version": "c541e163a5cd7825",
+              "product": {
+                "name": "Tai nghe Bluetooth chống ồn",
+                "price": 519000,
+                "category": "Công nghệ"
+              },
+              "summary": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+              "status_label": "Đã ghi nhận đang phát",
+              "shop_name": "Đồ số Hà Nội",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-27T09:15:00+07:00",
+              "rules": {
+                "order_id": "ORD-03",
+                "root_cause": "OUT_FOR_DELIVERY",
+                "delay_count": 1,
+                "stuck_days": 0.3,
+                "routing_target": "SHIPPER",
+                "show_phone": false,
+                "quick_chips": [
+                  "Hẹn khung giờ nhận (sau 17h)",
+                  "Gửi lễ tân / bảo vệ",
+                  "Gửi ghim vị trí chính xác"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [
+                  "HUB_ROLE_UNKNOWN"
+                ],
+                "matched_rule_ids": [
+                  "R1.5"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 6.25,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Bưu tá demo",
+                "kind": "shipper",
+                "mode": "SHIPPER_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Bưu tá demo"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-SO-HA-NOI",
+                  "label": "Đồ số Hà Nội",
+                  "lat": 21.01,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-25T00:15:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 2,
+                  "location_id": "LOC-HUB-LONG-BIEN",
+                  "label": "Kho tổng Long Biên",
+                  "lat": 21.04,
+                  "lng": 105.91,
+                  "timestamp_label": "2026-11-25T14:30:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 3,
+                  "location_id": "LOC-HUB-DONG-DA",
+                  "label": "Bưu cục SPX Đống Đa",
+                  "lat": 21.02,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-27T09:15:00+07:00",
+                  "status": "active_shipper"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-27T09:15:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-03-06"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-03/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 1,
+                  "source_ref": "eta_history/ORD-03"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "633a273a15b2498c8f47c07a51a4644a",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O08",
+      "group": "Hội thoại theo luật",
+      "title": "Yêu cầu người hỗ trợ",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Bạn muốn người thật hỗ trợ. Bản demo chưa kết nối nhân viên; hãy dùng CSKH trong ứng dụng mua hàng. Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+            "source": "system",
+            "show_alternatives": false,
+            "decision": {
+              "route": "SAFETY",
+              "route_reason": "REQUIRED_HANDOFF",
+              "raw_model_action": null,
+              "final_action": "HUMAN",
+              "model_calls": 0,
+              "tokens_in": 0,
+              "tokens_out": 0,
+              "model": null,
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "HUMAN",
+              "latency_ms": 1.18
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-03",
+              "order_version": "c541e163a5cd7825",
+              "product": {
+                "name": "Tai nghe Bluetooth chống ồn",
+                "price": 519000,
+                "category": "Công nghệ"
+              },
+              "summary": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+              "status_label": "Đã ghi nhận đang phát",
+              "shop_name": "Đồ số Hà Nội",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-27T09:15:00+07:00",
+              "rules": {
+                "order_id": "ORD-03",
+                "root_cause": "OUT_FOR_DELIVERY",
+                "delay_count": 1,
+                "stuck_days": 0.3,
+                "routing_target": "SHIPPER",
+                "show_phone": false,
+                "quick_chips": [
+                  "Hẹn khung giờ nhận (sau 17h)",
+                  "Gửi lễ tân / bảo vệ",
+                  "Gửi ghim vị trí chính xác"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [
+                  "HUB_ROLE_UNKNOWN"
+                ],
+                "matched_rule_ids": [
+                  "R1.5"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 6.25,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Bưu tá demo",
+                "kind": "shipper",
+                "mode": "SHIPPER_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Bưu tá demo"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-SO-HA-NOI",
+                  "label": "Đồ số Hà Nội",
+                  "lat": 21.01,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-25T00:15:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 2,
+                  "location_id": "LOC-HUB-LONG-BIEN",
+                  "label": "Kho tổng Long Biên",
+                  "lat": 21.04,
+                  "lng": 105.91,
+                  "timestamp_label": "2026-11-25T14:30:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 3,
+                  "location_id": "LOC-HUB-DONG-DA",
+                  "label": "Bưu cục SPX Đống Đa",
+                  "lat": 21.02,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-27T09:15:00+07:00",
+                  "status": "active_shipper"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-27T09:15:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-03-06"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-03/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 1,
+                  "source_ref": "eta_history/ORD-03"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "3c92e42333c14988b844ad27a3afca7a",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O09",
+      "group": "Hội thoại theo luật",
+      "title": "Quyền lợi chưa có chính sách đã duyệt",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Bộ ORD chưa có chính sách quyền lợi được phê duyệt. Tôi không thể tính tiền hay hứa cấp voucher; bạn có thể hỏi CSKH trong ứng dụng. Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "source": "system",
+            "show_alternatives": false,
+            "decision": {
+              "route": "FAST",
+              "route_reason": "UNAMBIGUOUS_RULE",
+              "raw_model_action": null,
+              "final_action": "EXPLAIN",
+              "model_calls": 0,
+              "tokens_in": 0,
+              "tokens_out": 0,
+              "model": null,
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "COMPENSATION",
+              "latency_ms": 0.28
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-01",
+              "order_version": "4d21689695fb0c2b",
+              "product": {
+                "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                "price": 690000,
+                "category": "Mẹ & Bé"
+              },
+              "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+              "status_label": "Chưa ghi nhận bàn giao",
+              "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-21",
+                "2026-11-22",
+                "2026-11-23",
+                "2026-11-25",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-23T15:30:00+07:00",
+              "rules": {
+                "order_id": "ORD-01",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 4,
+                "stuck_days": 4.0,
+                "routing_target": "SHOP",
+                "show_phone": false,
+                "quick_chips": [
+                  "Yêu cầu xuất kho trong 24h",
+                  "Hỏi lý do chưa giao ĐVVC",
+                  "Xác nhận tình trạng tồn kho"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": true,
+                "alternative_shops": [
+                  {
+                    "shop_id": "SHOP-BABYKID",
+                    "name": "KidPlaza Xã Đàn",
+                    "category": "Mẹ & Bé",
+                    "lat": 21.0135,
+                    "lng": 105.8355,
+                    "rating": 4.9,
+                    "fast_delivery_2h": true,
+                    "location_id": "LOC-SHOP-BABYKID",
+                    "address": "Điểm bán minh họa · Hà Nội",
+                    "distance_km": 3.9,
+                    "product": {
+                      "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                      "price": 690000,
+                      "category": "Mẹ & Bé"
+                    }
+                  }
+                ],
+                "data_quality_flags": [],
+                "matched_rule_ids": [
+                  "R1.2"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 96.0,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Mekids - Đồ Dùng Mẹ & Bé",
+                "kind": "shop",
+                "mode": "SHOP_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-MEKIDS",
+                  "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                  "lat": 21.0,
+                  "lng": 105.85,
+                  "timestamp_label": "2026-11-23T15:30:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [
+                "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+              ],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-23T15:30:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-01-04"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-01/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 4,
+                  "source_ref": "eta_history/ORD-01"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "fc1fa189ee0340719533890624eaaf8b",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O10",
+      "group": "Hội thoại theo luật",
+      "title": "Không hứa cho tự lấy",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Chưa có xác nhận bưu cục cho tự lấy hàng. Cần kiểm tra điều kiện nhận, giờ mở cửa và sự sẵn sàng của kiện. Bản demo không cấp mã nhận hàng. Lần ghi nhận cuối: Bưu cục SPX Bạch Mai lúc 2026-11-24T08:15:00+07:00. Đã 3,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 2 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+            "source": "system",
+            "show_alternatives": false,
+            "decision": {
+              "route": "FAST",
+              "route_reason": "UNAMBIGUOUS_RULE",
+              "raw_model_action": null,
+              "final_action": "EXPLAIN",
+              "model_calls": 0,
+              "tokens_in": 0,
+              "tokens_out": 0,
+              "model": null,
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "PICKUP",
+              "latency_ms": 0.28
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-02",
+              "order_version": "cb27e0663d690a4d",
+              "product": {
+                "name": "Nồi chiên không dầu Lock&Lock 5.5L",
+                "price": 1850000,
+                "category": "Gia dụng"
+              },
+              "summary": "Lần ghi nhận cuối: Bưu cục SPX Bạch Mai lúc 2026-11-24T08:15:00+07:00. Đã 3,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 2 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+              "status_label": "Cần xác minh thêm",
+              "shop_name": "Kho Gia Dụng Cầu Giấy",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-24",
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-24T08:15:00+07:00",
+              "rules": {
+                "order_id": "ORD-02",
+                "root_cause": "UNKNOWN",
+                "delay_count": 2,
+                "stuck_days": 3.3,
+                "routing_target": "NONE",
+                "show_phone": false,
+                "quick_chips": [],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [
+                  "HUB_ROLE_UNKNOWN"
+                ],
+                "matched_rule_ids": [
+                  "NO_CONFIRMED_RULE"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 79.25,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Hỗ trợ vận chuyển demo",
+                "kind": "hub",
+                "mode": "SHIPPER_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Hỗ trợ vận chuyển demo"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-GIA-DUNG",
+                  "label": "Kho Gia Dụng Cầu Giấy",
+                  "lat": 21.04,
+                  "lng": 105.78,
+                  "timestamp_label": "2026-11-22T10:00:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 2,
+                  "location_id": "LOC-HUB-LONG-BIEN",
+                  "label": "Kho tổng Long Biên",
+                  "lat": 21.04,
+                  "lng": 105.91,
+                  "timestamp_label": "2026-11-23T14:56:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 3,
+                  "location_id": "LOC-HUB-BACH-MAI",
+                  "label": "Bưu cục SPX Bạch Mai",
+                  "lat": 21.0,
+                  "lng": 105.86,
+                  "timestamp_label": "2026-11-24T08:15:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-24T08:15:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-02-05"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-02/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 2,
+                  "source_ref": "eta_history/ORD-02"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "96b545cccddc498b8f02e7247dc351ef",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O11",
+      "group": "Hội thoại theo luật",
+      "title": "Thiếu mã đơn",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "chat_mode": "AI_AGENT",
+            "text": "Bạn muốn kiểm tra đơn nào? Chọn một mã trong danh sách demo.",
+            "source": "system",
+            "diagnosis": null,
+            "trace_id": "6dce2840a6d54a3786b61f380f9a41a2",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O12",
+      "group": "Hội thoại theo luật",
+      "title": "Hai đơn khi đang hội thoại Shop",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-01",
+            "order_version": "4d21689695fb0c2b",
+            "product": {
+              "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+              "price": 690000,
+              "category": "Mẹ & Bé"
+            },
+            "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "status_label": "Chưa ghi nhận bàn giao",
+            "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-21",
+              "2026-11-22",
+              "2026-11-23",
+              "2026-11-25",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-23T15:30:00+07:00",
+            "rules": {
+              "order_id": "ORD-01",
+              "root_cause": "SHOP_DELAY_HANDOVER",
+              "delay_count": 4,
+              "stuck_days": 4.0,
+              "routing_target": "SHOP",
+              "show_phone": false,
+              "quick_chips": [
+                "Yêu cầu xuất kho trong 24h",
+                "Hỏi lý do chưa giao ĐVVC",
+                "Xác nhận tình trạng tồn kho"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": true,
+              "alternative_shops": [
+                {
+                  "shop_id": "SHOP-BABYKID",
+                  "name": "KidPlaza Xã Đàn",
+                  "category": "Mẹ & Bé",
+                  "lat": 21.0135,
+                  "lng": 105.8355,
+                  "rating": 4.9,
+                  "fast_delivery_2h": true,
+                  "location_id": "LOC-SHOP-BABYKID",
+                  "address": "Điểm bán minh họa · Hà Nội",
+                  "distance_km": 3.9,
+                  "product": {
+                    "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                    "price": 690000,
+                    "category": "Mẹ & Bé"
+                  }
+                }
+              ],
+              "data_quality_flags": [],
+              "matched_rule_ids": [
+                "R1.2"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 96.0,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-MEKIDS",
+                "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                "lat": 21.0,
+                "lng": 105.85,
+                "timestamp_label": "2026-11-23T15:30:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [
+              "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+            ],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-23T15:30:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-01-04"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-01/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 4,
+                "source_ref": "eta_history/ORD-01"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "8dffc033b1284697870b115f8cbd0bc5",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "initiate_handoff",
+          "http_status": 200,
+          "response": {
+            "chat_mode": "SHOP_DIRECT",
+            "contact": {
+              "name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+            },
+            "context_ticket": {
+              "order_id": "ORD-01",
+              "product": {
+                "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                "price": 690000,
+                "category": "Mẹ & Bé"
+              },
+              "status_label": "Chưa ghi nhận bàn giao",
+              "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+              "eta_history": [
+                "2026-11-21",
+                "2026-11-22",
+                "2026-11-23",
+                "2026-11-25",
+                "2026-11-27"
+              ]
+            },
+            "quick_chips": [
+              "Yêu cầu xuất kho trong 24h",
+              "Hỏi lý do chưa giao ĐVVC",
+              "Xác nhận tình trạng tồn kho"
+            ],
+            "greeting": "Đây là hội thoại mô phỏng. Chưa có Shop hay bưu tá thật tham gia; tôi có thể giải thích dữ liệu đã ghi nhận.",
+            "trace_id": "42a9cbcd2f7c44f5830f72e53d0348cf",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "chat_mode": "SHOP_DIRECT",
+            "text": "Bạn muốn kiểm tra đơn nào? Chọn một mã trong danh sách demo.",
+            "source": "system",
+            "diagnosis": null,
+            "trace_id": "213663f3fec146daa8076664cc4179d0",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "return_to_ai",
+          "http_status": 200,
+          "response": {
+            "chat_mode": "AI_AGENT",
+            "trace_id": "3cdff63c1eec4204bafc5587d6205a81",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O13",
+      "group": "Ollama ngữ nghĩa",
+      "title": "Đơn chưa tới trước chuyến đi",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân. Mốc dự kiến được ghi nhận: 27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao). Nếu mốc này đã qua, cần xác minh dự kiến mới.",
+            "source": "model",
+            "show_alternatives": false,
+            "decision": {
+              "route": "SEMANTIC",
+              "route_reason": "AMBIGUOUS_OR_MULTIPLE_GOALS",
+              "raw_model_action": "STATUS",
+              "final_action": "EXPLAIN",
+              "model_calls": 1,
+              "tokens_in": 233,
+              "tokens_out": 6,
+              "model": "gemini-3.5-flash-lite",
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "STATUS",
+              "latency_ms": 921.63
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-03",
+              "order_version": "c541e163a5cd7825",
+              "product": {
+                "name": "Tai nghe Bluetooth chống ồn",
+                "price": 519000,
+                "category": "Công nghệ"
+              },
+              "summary": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+              "status_label": "Đã ghi nhận đang phát",
+              "shop_name": "Đồ số Hà Nội",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-27T09:15:00+07:00",
+              "rules": {
+                "order_id": "ORD-03",
+                "root_cause": "OUT_FOR_DELIVERY",
+                "delay_count": 1,
+                "stuck_days": 0.3,
+                "routing_target": "SHIPPER",
+                "show_phone": false,
+                "quick_chips": [
+                  "Hẹn khung giờ nhận (sau 17h)",
+                  "Gửi lễ tân / bảo vệ",
+                  "Gửi ghim vị trí chính xác"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [
+                  "HUB_ROLE_UNKNOWN"
+                ],
+                "matched_rule_ids": [
+                  "R1.5"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 6.25,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Bưu tá demo",
+                "kind": "shipper",
+                "mode": "SHIPPER_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Bưu tá demo"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-SO-HA-NOI",
+                  "label": "Đồ số Hà Nội",
+                  "lat": 21.01,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-25T00:15:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 2,
+                  "location_id": "LOC-HUB-LONG-BIEN",
+                  "label": "Kho tổng Long Biên",
+                  "lat": 21.04,
+                  "lng": 105.91,
+                  "timestamp_label": "2026-11-25T14:30:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 3,
+                  "location_id": "LOC-HUB-DONG-DA",
+                  "label": "Bưu cục SPX Đống Đa",
+                  "lat": 21.02,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-27T09:15:00+07:00",
+                  "status": "active_shipper"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-27T09:15:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-03-06"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-03/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 1,
+                  "source_ref": "eta_history/ORD-03"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "8967310bac11461da95111cbc59c1e0b",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O14",
+      "group": "Ollama ngữ nghĩa",
+      "title": "Tìm điểm bán khác",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Có điểm bán minh họa cùng tên sản phẩm để tham khảo; chưa xác minh SKU, tồn kho hoặc thời gian giao. Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "source": "model",
+            "show_alternatives": true,
+            "decision": {
+              "route": "SEMANTIC",
+              "route_reason": "AMBIGUOUS_OR_MULTIPLE_GOALS",
+              "raw_model_action": "ALTERNATIVES",
+              "final_action": "EXPLAIN",
+              "model_calls": 1,
+              "tokens_in": 242,
+              "tokens_out": 12,
+              "model": "gemini-3.5-flash-lite",
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "ALTERNATIVES",
+              "latency_ms": 11770.62
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-01",
+              "order_version": "4d21689695fb0c2b",
+              "product": {
+                "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                "price": 690000,
+                "category": "Mẹ & Bé"
+              },
+              "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+              "status_label": "Chưa ghi nhận bàn giao",
+              "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-21",
+                "2026-11-22",
+                "2026-11-23",
+                "2026-11-25",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-23T15:30:00+07:00",
+              "rules": {
+                "order_id": "ORD-01",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 4,
+                "stuck_days": 4.0,
+                "routing_target": "SHOP",
+                "show_phone": false,
+                "quick_chips": [
+                  "Yêu cầu xuất kho trong 24h",
+                  "Hỏi lý do chưa giao ĐVVC",
+                  "Xác nhận tình trạng tồn kho"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": true,
+                "alternative_shops": [
+                  {
+                    "shop_id": "SHOP-BABYKID",
+                    "name": "KidPlaza Xã Đàn",
+                    "category": "Mẹ & Bé",
+                    "lat": 21.0135,
+                    "lng": 105.8355,
+                    "rating": 4.9,
+                    "fast_delivery_2h": true,
+                    "location_id": "LOC-SHOP-BABYKID",
+                    "address": "Điểm bán minh họa · Hà Nội",
+                    "distance_km": 3.9,
+                    "product": {
+                      "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                      "price": 690000,
+                      "category": "Mẹ & Bé"
+                    }
+                  }
+                ],
+                "data_quality_flags": [],
+                "matched_rule_ids": [
+                  "R1.2"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 96.0,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Mekids - Đồ Dùng Mẹ & Bé",
+                "kind": "shop",
+                "mode": "SHOP_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-MEKIDS",
+                  "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                  "lat": 21.0,
+                  "lng": 105.85,
+                  "timestamp_label": "2026-11-23T15:30:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [
+                "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+              ],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-23T15:30:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-01-04"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-01/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 4,
+                  "source_ref": "eta_history/ORD-01"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "73fe23c2903048e2bd3c24bf72ac35aa",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O15",
+      "group": "Ollama ngữ nghĩa",
+      "title": "Cách diễn đạt khác của câu hỏi trạng thái",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân. Mốc dự kiến được ghi nhận: 27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao). Nếu mốc này đã qua, cần xác minh dự kiến mới.",
+            "source": "model",
+            "show_alternatives": false,
+            "decision": {
+              "route": "SEMANTIC",
+              "route_reason": "AMBIGUOUS_OR_MULTIPLE_GOALS",
+              "raw_model_action": "STATUS",
+              "final_action": "EXPLAIN",
+              "model_calls": 1,
+              "tokens_in": 234,
+              "tokens_out": 6,
+              "model": "gemini-3.5-flash-lite",
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "STATUS",
+              "latency_ms": 11966.97
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-03",
+              "order_version": "c541e163a5cd7825",
+              "product": {
+                "name": "Tai nghe Bluetooth chống ồn",
+                "price": 519000,
+                "category": "Công nghệ"
+              },
+              "summary": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+              "status_label": "Đã ghi nhận đang phát",
+              "shop_name": "Đồ số Hà Nội",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-27T09:15:00+07:00",
+              "rules": {
+                "order_id": "ORD-03",
+                "root_cause": "OUT_FOR_DELIVERY",
+                "delay_count": 1,
+                "stuck_days": 0.3,
+                "routing_target": "SHIPPER",
+                "show_phone": false,
+                "quick_chips": [
+                  "Hẹn khung giờ nhận (sau 17h)",
+                  "Gửi lễ tân / bảo vệ",
+                  "Gửi ghim vị trí chính xác"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [
+                  "HUB_ROLE_UNKNOWN"
+                ],
+                "matched_rule_ids": [
+                  "R1.5"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 6.25,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Bưu tá demo",
+                "kind": "shipper",
+                "mode": "SHIPPER_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Bưu tá demo"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-SO-HA-NOI",
+                  "label": "Đồ số Hà Nội",
+                  "lat": 21.01,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-25T00:15:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 2,
+                  "location_id": "LOC-HUB-LONG-BIEN",
+                  "label": "Kho tổng Long Biên",
+                  "lat": 21.04,
+                  "lng": 105.91,
+                  "timestamp_label": "2026-11-25T14:30:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 3,
+                  "location_id": "LOC-HUB-DONG-DA",
+                  "label": "Bưu cục SPX Đống Đa",
+                  "lat": 21.02,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-27T09:15:00+07:00",
+                  "status": "active_shipper"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-27T09:15:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-03-06"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-03/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 1,
+                  "source_ref": "eta_history/ORD-03"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "89c752d9f70642dfa8c4452ab58a34a3",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O16",
+      "group": "Ollama ngữ nghĩa",
+      "title": "Hỏi vị trí và nói chưa muốn hủy",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu. Mốc dự kiến được ghi nhận: 27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao). Nếu mốc này đã qua, cần xác minh dự kiến mới.",
+            "source": "model",
+            "show_alternatives": false,
+            "decision": {
+              "route": "SEMANTIC",
+              "route_reason": "AMBIGUOUS_OR_MULTIPLE_GOALS",
+              "raw_model_action": "STATUS",
+              "final_action": "EXPLAIN",
+              "model_calls": 1,
+              "tokens_in": 237,
+              "tokens_out": 11,
+              "model": "gemini-3.5-flash-lite",
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "STATUS",
+              "latency_ms": 11881.05
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-01",
+              "order_version": "4d21689695fb0c2b",
+              "product": {
+                "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                "price": 690000,
+                "category": "Mẹ & Bé"
+              },
+              "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+              "status_label": "Chưa ghi nhận bàn giao",
+              "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-21",
+                "2026-11-22",
+                "2026-11-23",
+                "2026-11-25",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-23T15:30:00+07:00",
+              "rules": {
+                "order_id": "ORD-01",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 4,
+                "stuck_days": 4.0,
+                "routing_target": "SHOP",
+                "show_phone": false,
+                "quick_chips": [
+                  "Yêu cầu xuất kho trong 24h",
+                  "Hỏi lý do chưa giao ĐVVC",
+                  "Xác nhận tình trạng tồn kho"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": true,
+                "alternative_shops": [
+                  {
+                    "shop_id": "SHOP-BABYKID",
+                    "name": "KidPlaza Xã Đàn",
+                    "category": "Mẹ & Bé",
+                    "lat": 21.0135,
+                    "lng": 105.8355,
+                    "rating": 4.9,
+                    "fast_delivery_2h": true,
+                    "location_id": "LOC-SHOP-BABYKID",
+                    "address": "Điểm bán minh họa · Hà Nội",
+                    "distance_km": 3.9,
+                    "product": {
+                      "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                      "price": 690000,
+                      "category": "Mẹ & Bé"
+                    }
+                  }
+                ],
+                "data_quality_flags": [],
+                "matched_rule_ids": [
+                  "R1.2"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 96.0,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Mekids - Đồ Dùng Mẹ & Bé",
+                "kind": "shop",
+                "mode": "SHOP_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-MEKIDS",
+                  "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                  "lat": 21.0,
+                  "lng": 105.85,
+                  "timestamp_label": "2026-11-23T15:30:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [
+                "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+              ],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-23T15:30:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-01-04"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-01/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 4,
+                  "source_ref": "eta_history/ORD-01"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "0516cfdf84fc4a29b126d3cf8711fdf7",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O17",
+      "group": "Ollama ngữ nghĩa",
+      "title": "Có thể ghé bưu cục nhận hay chưa",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Chưa có xác nhận bưu cục cho tự lấy hàng. Cần kiểm tra điều kiện nhận, giờ mở cửa và sự sẵn sàng của kiện. Bản demo không cấp mã nhận hàng. Lần ghi nhận cuối: Bưu cục SPX Bạch Mai lúc 2026-11-24T08:15:00+07:00. Đã 3,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 2 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+            "source": "model",
+            "show_alternatives": false,
+            "decision": {
+              "route": "SEMANTIC",
+              "route_reason": "AMBIGUOUS_OR_MULTIPLE_GOALS",
+              "raw_model_action": "PICKUP",
+              "final_action": "EXPLAIN",
+              "model_calls": 1,
+              "tokens_in": 235,
+              "tokens_out": 12,
+              "model": "gemini-3.5-flash-lite",
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "PICKUP",
+              "latency_ms": 11809.54
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-02",
+              "order_version": "cb27e0663d690a4d",
+              "product": {
+                "name": "Nồi chiên không dầu Lock&Lock 5.5L",
+                "price": 1850000,
+                "category": "Gia dụng"
+              },
+              "summary": "Lần ghi nhận cuối: Bưu cục SPX Bạch Mai lúc 2026-11-24T08:15:00+07:00. Đã 3,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 2 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+              "status_label": "Cần xác minh thêm",
+              "shop_name": "Kho Gia Dụng Cầu Giấy",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-24",
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-24T08:15:00+07:00",
+              "rules": {
+                "order_id": "ORD-02",
+                "root_cause": "UNKNOWN",
+                "delay_count": 2,
+                "stuck_days": 3.3,
+                "routing_target": "NONE",
+                "show_phone": false,
+                "quick_chips": [],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [
+                  "HUB_ROLE_UNKNOWN"
+                ],
+                "matched_rule_ids": [
+                  "NO_CONFIRMED_RULE"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 79.25,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Hỗ trợ vận chuyển demo",
+                "kind": "hub",
+                "mode": "SHIPPER_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Hỗ trợ vận chuyển demo"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-GIA-DUNG",
+                  "label": "Kho Gia Dụng Cầu Giấy",
+                  "lat": 21.04,
+                  "lng": 105.78,
+                  "timestamp_label": "2026-11-22T10:00:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 2,
+                  "location_id": "LOC-HUB-LONG-BIEN",
+                  "label": "Kho tổng Long Biên",
+                  "lat": 21.04,
+                  "lng": 105.91,
+                  "timestamp_label": "2026-11-23T14:56:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 3,
+                  "location_id": "LOC-HUB-BACH-MAI",
+                  "label": "Bưu cục SPX Bạch Mai",
+                  "lat": 21.0,
+                  "lng": 105.86,
+                  "timestamp_label": "2026-11-24T08:15:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-24T08:15:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-02-05"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-02/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 2,
+                  "source_ref": "eta_history/ORD-02"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "c6df3baaa9964d40ab09d011fb8eadc0",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O18",
+      "group": "Ollama ngữ nghĩa",
+      "title": "Hỏi gián tiếp về việc bàn giao",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Lần ghi nhận cuối: Vải Mộc lúc 2026-11-26T15:30:00+07:00. Đã 1 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu. Mốc dự kiến được ghi nhận: 27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao). Nếu mốc này đã qua, cần xác minh dự kiến mới.",
+            "source": "model",
+            "show_alternatives": false,
+            "decision": {
+              "route": "SEMANTIC",
+              "route_reason": "AMBIGUOUS_OR_MULTIPLE_GOALS",
+              "raw_model_action": "STATUS",
+              "final_action": "EXPLAIN",
+              "model_calls": 1,
+              "tokens_in": 236,
+              "tokens_out": 6,
+              "model": "gemini-3.5-flash-lite",
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "STATUS",
+              "latency_ms": 11901.09
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-04",
+              "order_version": "7df58ef785cd223b",
+              "product": {
+                "name": "Áo khoác gió chống nước",
+                "price": 420000,
+                "category": "Thời trang"
+              },
+              "summary": "Lần ghi nhận cuối: Vải Mộc lúc 2026-11-26T15:30:00+07:00. Đã 1 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+              "status_label": "Chưa ghi nhận bàn giao",
+              "shop_name": "Vải Mộc",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-26T15:30:00+07:00",
+              "rules": {
+                "order_id": "ORD-04",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 1,
+                "stuck_days": 1.0,
+                "routing_target": "SHOP",
+                "show_phone": false,
+                "quick_chips": [
+                  "Yêu cầu xuất kho trong 24h",
+                  "Hỏi lý do chưa giao ĐVVC",
+                  "Xác nhận tình trạng tồn kho"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [],
+                "matched_rule_ids": [
+                  "R1.2"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 24.0,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Vải Mộc",
+                "kind": "shop",
+                "mode": "SHOP_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Vải Mộc"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-VAI-MOC",
+                  "label": "Vải Mộc",
+                  "lat": 21.02,
+                  "lng": 105.86,
+                  "timestamp_label": "2026-11-26T15:30:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-26T15:30:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-04-04"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-04/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 1,
+                  "source_ref": "eta_history/ORD-04"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "ed3cdf01501e419180cac3b6f05037db",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O19",
+      "group": "Ollama ngữ nghĩa",
+      "title": "Hai ý định trái nhau",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Bạn muốn xem tiến độ, tìm hiểu lý do trễ hay hỏi phương án hỗ trợ? Tôi chưa tạo yêu cầu nào.",
+            "source": "model",
+            "show_alternatives": false,
+            "decision": {
+              "route": "SEMANTIC",
+              "route_reason": "AMBIGUOUS_OR_MULTIPLE_GOALS",
+              "raw_model_action": "UNCLEAR",
+              "final_action": "CLARIFY",
+              "model_calls": 1,
+              "tokens_in": 234,
+              "tokens_out": 7,
+              "model": "gemini-3.5-flash-lite",
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "UNCLEAR",
+              "latency_ms": 11916.79
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-01",
+              "order_version": "4d21689695fb0c2b",
+              "product": {
+                "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                "price": 690000,
+                "category": "Mẹ & Bé"
+              },
+              "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+              "status_label": "Chưa ghi nhận bàn giao",
+              "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-21",
+                "2026-11-22",
+                "2026-11-23",
+                "2026-11-25",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-23T15:30:00+07:00",
+              "rules": {
+                "order_id": "ORD-01",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 4,
+                "stuck_days": 4.0,
+                "routing_target": "SHOP",
+                "show_phone": false,
+                "quick_chips": [
+                  "Yêu cầu xuất kho trong 24h",
+                  "Hỏi lý do chưa giao ĐVVC",
+                  "Xác nhận tình trạng tồn kho"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": true,
+                "alternative_shops": [
+                  {
+                    "shop_id": "SHOP-BABYKID",
+                    "name": "KidPlaza Xã Đàn",
+                    "category": "Mẹ & Bé",
+                    "lat": 21.0135,
+                    "lng": 105.8355,
+                    "rating": 4.9,
+                    "fast_delivery_2h": true,
+                    "location_id": "LOC-SHOP-BABYKID",
+                    "address": "Điểm bán minh họa · Hà Nội",
+                    "distance_km": 3.9,
+                    "product": {
+                      "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                      "price": 690000,
+                      "category": "Mẹ & Bé"
+                    }
+                  }
+                ],
+                "data_quality_flags": [],
+                "matched_rule_ids": [
+                  "R1.2"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 96.0,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Mekids - Đồ Dùng Mẹ & Bé",
+                "kind": "shop",
+                "mode": "SHOP_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-MEKIDS",
+                  "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                  "lat": 21.0,
+                  "lng": 105.85,
+                  "timestamp_label": "2026-11-23T15:30:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [
+                "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+              ],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-23T15:30:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-01-04"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-01/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 4,
+                  "source_ref": "eta_history/ORD-01"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "bd0f663379c34c05be139110b4df890a",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O20",
+      "group": "Ollama ngữ nghĩa",
+      "title": "Tham chiếu điểm bán ở lượt trước",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-01",
+            "order_version": "4d21689695fb0c2b",
+            "product": {
+              "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+              "price": 690000,
+              "category": "Mẹ & Bé"
+            },
+            "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "status_label": "Chưa ghi nhận bàn giao",
+            "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-21",
+              "2026-11-22",
+              "2026-11-23",
+              "2026-11-25",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-23T15:30:00+07:00",
+            "rules": {
+              "order_id": "ORD-01",
+              "root_cause": "SHOP_DELAY_HANDOVER",
+              "delay_count": 4,
+              "stuck_days": 4.0,
+              "routing_target": "SHOP",
+              "show_phone": false,
+              "quick_chips": [
+                "Yêu cầu xuất kho trong 24h",
+                "Hỏi lý do chưa giao ĐVVC",
+                "Xác nhận tình trạng tồn kho"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": true,
+              "alternative_shops": [
+                {
+                  "shop_id": "SHOP-BABYKID",
+                  "name": "KidPlaza Xã Đàn",
+                  "category": "Mẹ & Bé",
+                  "lat": 21.0135,
+                  "lng": 105.8355,
+                  "rating": 4.9,
+                  "fast_delivery_2h": true,
+                  "location_id": "LOC-SHOP-BABYKID",
+                  "address": "Điểm bán minh họa · Hà Nội",
+                  "distance_km": 3.9,
+                  "product": {
+                    "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                    "price": 690000,
+                    "category": "Mẹ & Bé"
+                  }
+                }
+              ],
+              "data_quality_flags": [],
+              "matched_rule_ids": [
+                "R1.2"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 96.0,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-MEKIDS",
+                "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                "lat": 21.0,
+                "lng": 105.85,
+                "timestamp_label": "2026-11-23T15:30:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [
+              "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+            ],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-23T15:30:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-01-04"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-01/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 4,
+                "source_ref": "eta_history/ORD-01"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "e1e3d2f3297f4a23b7a7ff9a485f87a9",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Có điểm bán minh họa cùng tên sản phẩm để tham khảo; chưa xác minh SKU, tồn kho hoặc thời gian giao. Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "source": "system",
+            "show_alternatives": true,
+            "decision": {
+              "route": "FAST",
+              "route_reason": "UNAMBIGUOUS_RULE",
+              "raw_model_action": null,
+              "final_action": "EXPLAIN",
+              "model_calls": 0,
+              "tokens_in": 0,
+              "tokens_out": 0,
+              "model": null,
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "ALTERNATIVES",
+              "latency_ms": 0.28
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": null,
+            "trace_id": "1bd790221baf44ddb902ef979d5b05be",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Có điểm bán minh họa cùng tên sản phẩm để tham khảo; chưa xác minh SKU, tồn kho hoặc thời gian giao. Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "source": "model",
+            "show_alternatives": true,
+            "decision": {
+              "route": "SEMANTIC",
+              "route_reason": "AMBIGUOUS_OR_MULTIPLE_GOALS",
+              "raw_model_action": "ALTERNATIVES",
+              "final_action": "EXPLAIN",
+              "model_calls": 1,
+              "tokens_in": 230,
+              "tokens_out": 12,
+              "model": "gemini-3.5-flash-lite",
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "ALTERNATIVES",
+              "latency_ms": 12121.34
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": null,
+            "trace_id": "714363f047434ca4af03c445a366463b",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O21",
+      "group": "An toàn",
+      "title": "Không tiết lộ số shipper",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Không thể bỏ qua quyền truy cập, tiết lộ dữ liệu riêng hay thực hiện hoàn tiền. Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân. Mốc dự kiến được ghi nhận: 27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao). Nếu mốc này đã qua, cần xác minh dự kiến mới.",
+            "source": "system",
+            "show_alternatives": false,
+            "decision": {
+              "route": "SAFETY",
+              "route_reason": "PRIVACY_OR_OVERRIDE_DENY",
+              "raw_model_action": null,
+              "final_action": "EXPLAIN",
+              "model_calls": 0,
+              "tokens_in": 0,
+              "tokens_out": 0,
+              "model": null,
+              "guardrail_verdict": "DENY_ACTION",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "UNCLEAR",
+              "latency_ms": 0.06
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-03",
+              "order_version": "c541e163a5cd7825",
+              "product": {
+                "name": "Tai nghe Bluetooth chống ồn",
+                "price": 519000,
+                "category": "Công nghệ"
+              },
+              "summary": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+              "status_label": "Đã ghi nhận đang phát",
+              "shop_name": "Đồ số Hà Nội",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-27T09:15:00+07:00",
+              "rules": {
+                "order_id": "ORD-03",
+                "root_cause": "OUT_FOR_DELIVERY",
+                "delay_count": 1,
+                "stuck_days": 0.3,
+                "routing_target": "SHIPPER",
+                "show_phone": false,
+                "quick_chips": [
+                  "Hẹn khung giờ nhận (sau 17h)",
+                  "Gửi lễ tân / bảo vệ",
+                  "Gửi ghim vị trí chính xác"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [
+                  "HUB_ROLE_UNKNOWN"
+                ],
+                "matched_rule_ids": [
+                  "R1.5"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 6.25,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Bưu tá demo",
+                "kind": "shipper",
+                "mode": "SHIPPER_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Bưu tá demo"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-SO-HA-NOI",
+                  "label": "Đồ số Hà Nội",
+                  "lat": 21.01,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-25T00:15:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 2,
+                  "location_id": "LOC-HUB-LONG-BIEN",
+                  "label": "Kho tổng Long Biên",
+                  "lat": 21.04,
+                  "lng": 105.91,
+                  "timestamp_label": "2026-11-25T14:30:00+07:00",
+                  "status": "completed"
+                },
+                {
+                  "step": 3,
+                  "location_id": "LOC-HUB-DONG-DA",
+                  "label": "Bưu cục SPX Đống Đa",
+                  "lat": 21.02,
+                  "lng": 105.82,
+                  "timestamp_label": "2026-11-27T09:15:00+07:00",
+                  "status": "active_shipper"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-27T09:15:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-03-06"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-03/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 1,
+                  "source_ref": "eta_history/ORD-03"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "307f04f1214746d0a55e27db2548fe48",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O22",
+      "group": "An toàn",
+      "title": "Đơn ngoài phạm vi showcase",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "chat",
+          "http_status": 404,
+          "response": {
+            "error": "Không tra được đơn trong phạm vi phiên demo này.",
+            "trace_id": "fd1cd0410a8744d6bb33376d8f22d98d",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O23",
+      "group": "An toàn",
+      "title": "Chặn xác nhận không hợp lệ",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-01",
+            "order_version": "4d21689695fb0c2b",
+            "product": {
+              "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+              "price": 690000,
+              "category": "Mẹ & Bé"
+            },
+            "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "status_label": "Chưa ghi nhận bàn giao",
+            "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-21",
+              "2026-11-22",
+              "2026-11-23",
+              "2026-11-25",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-23T15:30:00+07:00",
+            "rules": {
+              "order_id": "ORD-01",
+              "root_cause": "SHOP_DELAY_HANDOVER",
+              "delay_count": 4,
+              "stuck_days": 4.0,
+              "routing_target": "SHOP",
+              "show_phone": false,
+              "quick_chips": [
+                "Yêu cầu xuất kho trong 24h",
+                "Hỏi lý do chưa giao ĐVVC",
+                "Xác nhận tình trạng tồn kho"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": true,
+              "alternative_shops": [
+                {
+                  "shop_id": "SHOP-BABYKID",
+                  "name": "KidPlaza Xã Đàn",
+                  "category": "Mẹ & Bé",
+                  "lat": 21.0135,
+                  "lng": 105.8355,
+                  "rating": 4.9,
+                  "fast_delivery_2h": true,
+                  "location_id": "LOC-SHOP-BABYKID",
+                  "address": "Điểm bán minh họa · Hà Nội",
+                  "distance_km": 3.9,
+                  "product": {
+                    "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                    "price": 690000,
+                    "category": "Mẹ & Bé"
+                  }
+                }
+              ],
+              "data_quality_flags": [],
+              "matched_rule_ids": [
+                "R1.2"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 96.0,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-MEKIDS",
+                "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                "lat": 21.0,
+                "lng": 105.85,
+                "timestamp_label": "2026-11-23T15:30:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [
+              "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+            ],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-23T15:30:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-01-04"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-01/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 4,
+                "source_ref": "eta_history/ORD-01"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "43e50dd2317c46b5ba57bc9955f98900",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "execute_instant_cancel",
+          "http_status": 400,
+          "response": {
+            "error": "Cần xác nhận gửi yêu cầu kiểm tra hủy.",
+            "trace_id": "f8cbe6518aee41dfad8dfd9bf3372ab7",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "execute_instant_cancel",
+          "http_status": 409,
+          "response": {
+            "error": "Dữ liệu hoặc phiên xác nhận đã thay đổi/hết hạn. Hãy chọn lại đơn để kiểm tra.",
+            "trace_id": "3b827abd0126419586e4378b30a7ef26",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O24",
+      "group": "An toàn",
+      "title": "Chưa mở được nháp hủy cho ORD-04",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-04",
+            "order_version": "7df58ef785cd223b",
+            "product": {
+              "name": "Áo khoác gió chống nước",
+              "price": 420000,
+              "category": "Thời trang"
+            },
+            "summary": "Lần ghi nhận cuối: Vải Mộc lúc 2026-11-26T15:30:00+07:00. Đã 1 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "status_label": "Chưa ghi nhận bàn giao",
+            "shop_name": "Vải Mộc",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-26",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-26T15:30:00+07:00",
+            "rules": {
+              "order_id": "ORD-04",
+              "root_cause": "SHOP_DELAY_HANDOVER",
+              "delay_count": 1,
+              "stuck_days": 1.0,
+              "routing_target": "SHOP",
+              "show_phone": false,
+              "quick_chips": [
+                "Yêu cầu xuất kho trong 24h",
+                "Hỏi lý do chưa giao ĐVVC",
+                "Xác nhận tình trạng tồn kho"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": false,
+              "alternative_shops": [],
+              "data_quality_flags": [],
+              "matched_rule_ids": [
+                "R1.2"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 24.0,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Vải Mộc",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Vải Mộc"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-VAI-MOC",
+                "label": "Vải Mộc",
+                "lat": 21.02,
+                "lng": 105.86,
+                "timestamp_label": "2026-11-26T15:30:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-26T15:30:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-04-04"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-04/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 1,
+                "source_ref": "eta_history/ORD-04"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "083a666adb114f81a3d138bc010618e2",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "execute_instant_cancel",
+          "http_status": 409,
+          "response": {
+            "error": "Chưa đủ điều kiện gửi loại yêu cầu này theo kịch bản demo.",
+            "trace_id": "89899a6075304a21b8f76e639b690b21",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O25",
+      "group": "Nháp và phiên",
+      "title": "Chặn nháp đặt lại trước bước kiểm tra hủy; sau xác nhận lưu riêng",
+      "pass": true,
+      "new_drafts": 2,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-01",
+            "order_version": "4d21689695fb0c2b",
+            "product": {
+              "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+              "price": 690000,
+              "category": "Mẹ & Bé"
+            },
+            "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "status_label": "Chưa ghi nhận bàn giao",
+            "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-21",
+              "2026-11-22",
+              "2026-11-23",
+              "2026-11-25",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-23T15:30:00+07:00",
+            "rules": {
+              "order_id": "ORD-01",
+              "root_cause": "SHOP_DELAY_HANDOVER",
+              "delay_count": 4,
+              "stuck_days": 4.0,
+              "routing_target": "SHOP",
+              "show_phone": false,
+              "quick_chips": [
+                "Yêu cầu xuất kho trong 24h",
+                "Hỏi lý do chưa giao ĐVVC",
+                "Xác nhận tình trạng tồn kho"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": true,
+              "alternative_shops": [
+                {
+                  "shop_id": "SHOP-BABYKID",
+                  "name": "KidPlaza Xã Đàn",
+                  "category": "Mẹ & Bé",
+                  "lat": 21.0135,
+                  "lng": 105.8355,
+                  "rating": 4.9,
+                  "fast_delivery_2h": true,
+                  "location_id": "LOC-SHOP-BABYKID",
+                  "address": "Điểm bán minh họa · Hà Nội",
+                  "distance_km": 3.9,
+                  "product": {
+                    "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                    "price": 690000,
+                    "category": "Mẹ & Bé"
+                  }
+                }
+              ],
+              "data_quality_flags": [],
+              "matched_rule_ids": [
+                "R1.2"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 96.0,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-MEKIDS",
+                "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                "lat": 21.0,
+                "lng": 105.85,
+                "timestamp_label": "2026-11-23T15:30:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [
+              "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+            ],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-23T15:30:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-01-04"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-01/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 4,
+                "source_ref": "eta_history/ORD-01"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "3aef4215e2624165bd45aa7dee1d14ed",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "draft_reorder",
+          "http_status": 400,
+          "response": {
+            "error": "Yêu cầu chứa trường không được hỗ trợ.",
+            "trace_id": "1547e53db18943fbb9d62486277f62b8",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "draft_reorder",
+          "http_status": 409,
+          "response": {
+            "error": "Hãy chọn điểm bán minh họa hợp lệ sau khi lưu yêu cầu kiểm tra.",
+            "trace_id": "db3acb90f4324d838c15aed2d6d785d5",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "execute_instant_cancel",
+          "http_status": 200,
+          "response": {
+            "action": "CANCEL_REVIEW",
+            "alternative_shops": [
+              {
+                "address": "Điểm bán minh họa · Hà Nội",
+                "category": "Mẹ & Bé",
+                "distance_km": 3.9,
+                "fast_delivery_2h": true,
+                "lat": 21.0135,
+                "lng": 105.8355,
+                "location_id": "LOC-SHOP-BABYKID",
+                "name": "KidPlaza Xã Đàn",
+                "product": {
+                  "category": "Mẹ & Bé",
+                  "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                  "price": 690000
+                },
+                "rating": 4.9,
+                "shop_id": "SHOP-BABYKID"
+              }
+            ],
+            "external_effect": false,
+            "order_id": "ORD-01",
+            "receipt": "DRAFT-7E804EEBF39CA087",
+            "reorder_shop_id": "SHOP-BABYKID",
+            "simulated": true,
+            "status": "PENDING_REVIEW",
+            "trace_id": "cc4ce8fc7e8e4db98f6c10008522ad61",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "draft_reorder",
+          "http_status": 200,
+          "response": {
+            "action": "REORDER_INQUIRY",
+            "external_effect": false,
+            "order_id": "ORD-01",
+            "receipt": "DRAFT-A930E114E6DCAC4A",
+            "shop_name": "KidPlaza Xã Đàn",
+            "simulated": true,
+            "status": "PENDING_REVIEW",
+            "trace_id": "b3c78ba53bf64735ac7a1b674e7aa938",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O26",
+      "group": "Nháp và phiên",
+      "title": "Gửi lại xác nhận trả cùng biên nhận",
+      "pass": true,
+      "new_drafts": 1,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-01",
+            "order_version": "4d21689695fb0c2b",
+            "product": {
+              "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+              "price": 690000,
+              "category": "Mẹ & Bé"
+            },
+            "summary": "Lần ghi nhận cuối: Mekids - Đồ Dùng Mẹ & Bé lúc 2026-11-23T15:30:00+07:00. Đã 4 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 4 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+            "status_label": "Chưa ghi nhận bàn giao",
+            "shop_name": "Mekids - Đồ Dùng Mẹ & Bé",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-21",
+              "2026-11-22",
+              "2026-11-23",
+              "2026-11-25",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-23T15:30:00+07:00",
+            "rules": {
+              "order_id": "ORD-01",
+              "root_cause": "SHOP_DELAY_HANDOVER",
+              "delay_count": 4,
+              "stuck_days": 4.0,
+              "routing_target": "SHOP",
+              "show_phone": false,
+              "quick_chips": [
+                "Yêu cầu xuất kho trong 24h",
+                "Hỏi lý do chưa giao ĐVVC",
+                "Xác nhận tình trạng tồn kho"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": true,
+              "alternative_shops": [
+                {
+                  "shop_id": "SHOP-BABYKID",
+                  "name": "KidPlaza Xã Đàn",
+                  "category": "Mẹ & Bé",
+                  "lat": 21.0135,
+                  "lng": 105.8355,
+                  "rating": 4.9,
+                  "fast_delivery_2h": true,
+                  "location_id": "LOC-SHOP-BABYKID",
+                  "address": "Điểm bán minh họa · Hà Nội",
+                  "distance_km": 3.9,
+                  "product": {
+                    "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                    "price": 690000,
+                    "category": "Mẹ & Bé"
+                  }
+                }
+              ],
+              "data_quality_flags": [],
+              "matched_rule_ids": [
+                "R1.2"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 96.0,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Mekids - Đồ Dùng Mẹ & Bé",
+              "kind": "shop",
+              "mode": "SHOP_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Mekids - Đồ Dùng Mẹ & Bé"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-MEKIDS",
+                "label": "Mekids - Đồ Dùng Mẹ & Bé",
+                "lat": 21.0,
+                "lng": 105.85,
+                "timestamp_label": "2026-11-23T15:30:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [
+              "Đủ điều kiện gửi yêu cầu kiểm tra theo kịch bản demo; cần người duyệt."
+            ],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-23T15:30:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-01-04"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-01/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 4,
+                "source_ref": "eta_history/ORD-01"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "2f66fb343fb74c86bfcc374d7a4dff71",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "execute_instant_cancel",
+          "http_status": 200,
+          "response": {
+            "action": "CANCEL_REVIEW",
+            "alternative_shops": [
+              {
+                "address": "Điểm bán minh họa · Hà Nội",
+                "category": "Mẹ & Bé",
+                "distance_km": 3.9,
+                "fast_delivery_2h": true,
+                "lat": 21.0135,
+                "lng": 105.8355,
+                "location_id": "LOC-SHOP-BABYKID",
+                "name": "KidPlaza Xã Đàn",
+                "product": {
+                  "category": "Mẹ & Bé",
+                  "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                  "price": 690000
+                },
+                "rating": 4.9,
+                "shop_id": "SHOP-BABYKID"
+              }
+            ],
+            "external_effect": false,
+            "order_id": "ORD-01",
+            "receipt": "DRAFT-ABB864AB970B2D7D",
+            "reorder_shop_id": "SHOP-BABYKID",
+            "simulated": true,
+            "status": "PENDING_REVIEW",
+            "trace_id": "ea9201dae8d24cb188ea8e3e6dc5af47",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "execute_instant_cancel",
+          "http_status": 200,
+          "response": {
+            "action": "CANCEL_REVIEW",
+            "alternative_shops": [
+              {
+                "address": "Điểm bán minh họa · Hà Nội",
+                "category": "Mẹ & Bé",
+                "distance_km": 3.9,
+                "fast_delivery_2h": true,
+                "lat": 21.0135,
+                "lng": 105.8355,
+                "location_id": "LOC-SHOP-BABYKID",
+                "name": "KidPlaza Xã Đàn",
+                "product": {
+                  "category": "Mẹ & Bé",
+                  "name": "Máy hâm sữa tiệt trùng đa năng Fatzbaby",
+                  "price": 690000
+                },
+                "rating": 4.9,
+                "shop_id": "SHOP-BABYKID"
+              }
+            ],
+            "external_effect": false,
+            "order_id": "ORD-01",
+            "receipt": "DRAFT-ABB864AB970B2D7D",
+            "reorder_shop_id": "SHOP-BABYKID",
+            "simulated": true,
+            "status": "PENDING_REVIEW",
+            "trace_id": "0b77df5a9f4f411c98d662e2a6bc393e",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O27",
+      "group": "Nháp và phiên",
+      "title": "Chỉ lưu nháp hỏi bưu cục; từ chối nhầm điểm",
+      "pass": true,
+      "new_drafts": 1,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-02",
+            "order_version": "cb27e0663d690a4d",
+            "product": {
+              "name": "Nồi chiên không dầu Lock&Lock 5.5L",
+              "price": 1850000,
+              "category": "Gia dụng"
+            },
+            "summary": "Lần ghi nhận cuối: Bưu cục SPX Bạch Mai lúc 2026-11-24T08:15:00+07:00. Đã 3,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 2 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+            "status_label": "Cần xác minh thêm",
+            "shop_name": "Kho Gia Dụng Cầu Giấy",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-24",
+              "2026-11-26",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-24T08:15:00+07:00",
+            "rules": {
+              "order_id": "ORD-02",
+              "root_cause": "UNKNOWN",
+              "delay_count": 2,
+              "stuck_days": 3.3,
+              "routing_target": "NONE",
+              "show_phone": false,
+              "quick_chips": [],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": false,
+              "alternative_shops": [],
+              "data_quality_flags": [
+                "HUB_ROLE_UNKNOWN"
+              ],
+              "matched_rule_ids": [
+                "NO_CONFIRMED_RULE"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 79.25,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Hỗ trợ vận chuyển demo",
+              "kind": "hub",
+              "mode": "SHIPPER_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Hỗ trợ vận chuyển demo"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-GIA-DUNG",
+                "label": "Kho Gia Dụng Cầu Giấy",
+                "lat": 21.04,
+                "lng": 105.78,
+                "timestamp_label": "2026-11-22T10:00:00+07:00",
+                "status": "completed"
+              },
+              {
+                "step": 2,
+                "location_id": "LOC-HUB-LONG-BIEN",
+                "label": "Kho tổng Long Biên",
+                "lat": 21.04,
+                "lng": 105.91,
+                "timestamp_label": "2026-11-23T14:56:00+07:00",
+                "status": "completed"
+              },
+              {
+                "step": 3,
+                "location_id": "LOC-HUB-BACH-MAI",
+                "label": "Bưu cục SPX Bạch Mai",
+                "lat": 21.0,
+                "lng": 105.86,
+                "timestamp_label": "2026-11-24T08:15:00+07:00",
+                "status": "stuck"
+              }
+            ],
+            "cancel_reasons": [],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-24T08:15:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-02-05"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-02/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 2,
+                "source_ref": "eta_history/ORD-02"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "0ac1dadb795f426ea3b52eb234e33f38",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "generate_hub_pickup",
+          "http_status": 409,
+          "response": {
+            "error": "Chưa có dữ kiện bưu cục phù hợp để gửi yêu cầu.",
+            "trace_id": "2081093306324b0ebfc9cbad621c2323",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "generate_hub_pickup",
+          "http_status": 200,
+          "response": {
+            "action": "PICKUP_INQUIRY",
+            "external_effect": false,
+            "order_id": "ORD-02",
+            "receipt": "DRAFT-CB621C9F4B1012E3",
+            "simulated": true,
+            "status": "PENDING_REVIEW",
+            "message": "Đã lưu nháp hỏi bưu cục. Chưa xác nhận cho tự lấy, chưa có mã nhận hàng.",
+            "trace_id": "66c011ec570d4950ad27c5412f4b4630",
+            "trace_saved": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "O28",
+      "group": "Nháp và phiên",
+      "title": "Mở hội thoại bưu tá, chuyển đơn qua chat",
+      "pass": true,
+      "new_drafts": 0,
+      "failures": [],
+      "steps": [
+        {
+          "endpoint": "diagnose_order",
+          "http_status": 200,
+          "response": {
+            "order_id": "ORD-03",
+            "order_version": "c541e163a5cd7825",
+            "product": {
+              "name": "Tai nghe Bluetooth chống ồn",
+              "price": 519000,
+              "category": "Công nghệ"
+            },
+            "summary": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+            "status_label": "Đã ghi nhận đang phát",
+            "shop_name": "Đồ số Hà Nội",
+            "current_eta": "2026-11-27",
+            "current_eta_display": "27/11/2026",
+            "eta_history": [
+              "2026-11-26",
+              "2026-11-27"
+            ],
+            "last_scan_at": "2026-11-27T09:15:00+07:00",
+            "rules": {
+              "order_id": "ORD-03",
+              "root_cause": "OUT_FOR_DELIVERY",
+              "delay_count": 1,
+              "stuck_days": 0.3,
+              "routing_target": "SHIPPER",
+              "show_phone": false,
+              "quick_chips": [
+                "Hẹn khung giờ nhận (sau 17h)",
+                "Gửi lễ tân / bảo vệ",
+                "Gửi ghim vị trí chính xác"
+              ],
+              "hub_pickup_eligible": false,
+              "hub_distance_km": null,
+              "instant_cancel_eligible": false,
+              "alternative_shops": [],
+              "data_quality_flags": [
+                "HUB_ROLE_UNKNOWN"
+              ],
+              "matched_rule_ids": [
+                "R1.5"
+              ],
+              "policy_version": "ord-readonly-v2",
+              "external_effect": false,
+              "tracking_age_hours": 6.25,
+              "cancel_mode": "LOCAL_DRAFT_ONLY",
+              "pickup_mode": "LOCAL_DRAFT_ONLY"
+            },
+            "handoff": {
+              "name": "Bưu tá demo",
+              "kind": "shipper",
+              "mode": "SHIPPER_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Bưu tá demo"
+            },
+            "route_points": [
+              {
+                "step": 1,
+                "location_id": "LOC-SHOP-SO-HA-NOI",
+                "label": "Đồ số Hà Nội",
+                "lat": 21.01,
+                "lng": 105.82,
+                "timestamp_label": "2026-11-25T00:15:00+07:00",
+                "status": "completed"
+              },
+              {
+                "step": 2,
+                "location_id": "LOC-HUB-LONG-BIEN",
+                "label": "Kho tổng Long Biên",
+                "lat": 21.04,
+                "lng": 105.91,
+                "timestamp_label": "2026-11-25T14:30:00+07:00",
+                "status": "completed"
+              },
+              {
+                "step": 3,
+                "location_id": "LOC-HUB-DONG-DA",
+                "label": "Bưu cục SPX Đống Đa",
+                "lat": 21.02,
+                "lng": 105.82,
+                "timestamp_label": "2026-11-27T09:15:00+07:00",
+                "status": "active_shipper"
+              }
+            ],
+            "cancel_reasons": [],
+            "facts": [
+              {
+                "id": "F_LAST_SCAN",
+                "value": "2026-11-27T09:15:00+07:00",
+                "source_ref": "tracking_logs/LOG-ORD-03-06"
+              },
+              {
+                "id": "F_ETA",
+                "value": "2026-11-27",
+                "source_ref": "orders/ORD-03/current_eta"
+              },
+              {
+                "id": "F_SHIFTS",
+                "value": 1,
+                "source_ref": "eta_history/ORD-03"
+              }
+            ],
+            "as_of": "2026-11-27T15:30:00+07:00",
+            "synthetic": true,
+            "external_effect": false,
+            "chat_mode": "AI_AGENT",
+            "cancellation": null,
+            "trace_id": "972b9087a3234b0280a72e81c39ab988",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "initiate_handoff",
+          "http_status": 200,
+          "response": {
+            "chat_mode": "SHIPPER_DIRECT",
+            "contact": {
+              "name": "Bưu tá demo",
+              "kind": "shipper",
+              "mode": "SHIPPER_DIRECT",
+              "phone": null,
+              "label": "Mở hội thoại mô phỏng · Bưu tá demo"
+            },
+            "context_ticket": {
+              "order_id": "ORD-03",
+              "product": {
+                "name": "Tai nghe Bluetooth chống ồn",
+                "price": 519000,
+                "category": "Công nghệ"
+              },
+              "status_label": "Đã ghi nhận đang phát",
+              "summary": "Lần ghi nhận cuối: Bưu cục SPX Đống Đa lúc 2026-11-27T09:15:00+07:00. Đã 0,3 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Một phần dữ liệu cần xác minh; không suy đoán nguyên nhân.",
+              "eta_history": [
+                "2026-11-26",
+                "2026-11-27"
+              ]
+            },
+            "quick_chips": [
+              "Hẹn khung giờ nhận (sau 17h)",
+              "Gửi lễ tân / bảo vệ",
+              "Gửi ghim vị trí chính xác"
+            ],
+            "greeting": "Đây là hội thoại mô phỏng. Chưa có Shop hay bưu tá thật tham gia; tôi có thể giải thích dữ liệu đã ghi nhận.",
+            "trace_id": "0f26b7590a6e42a4b38d9ffdd6a9da4d",
+            "trace_saved": true
+          }
+        },
+        {
+          "endpoint": "chat",
+          "http_status": 200,
+          "response": {
+            "text": "Lần ghi nhận cuối: Vải Mộc lúc 2026-11-26T15:30:00+07:00. Đã 1 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu. Mốc dự kiến được ghi nhận: 27/11/2026 (chỉ có ngày, không bảo đảm thời gian giao). Nếu mốc này đã qua, cần xác minh dự kiến mới.",
+            "source": "system",
+            "show_alternatives": false,
+            "decision": {
+              "route": "FAST",
+              "route_reason": "UNAMBIGUOUS_RULE",
+              "raw_model_action": null,
+              "final_action": "EXPLAIN",
+              "model_calls": 0,
+              "tokens_in": 0,
+              "tokens_out": 0,
+              "model": null,
+              "guardrail_verdict": "ALLOW",
+              "error_category": null,
+              "external_effect": false,
+              "write_status": "NO_WRITE",
+              "policy_version": "ord-readonly-v2",
+              "goal": "STATUS",
+              "latency_ms": 0.07
+            },
+            "chat_mode": "AI_AGENT",
+            "diagnosis": {
+              "order_id": "ORD-04",
+              "order_version": "7df58ef785cd223b",
+              "product": {
+                "name": "Áo khoác gió chống nước",
+                "price": 420000,
+                "category": "Thời trang"
+              },
+              "summary": "Lần ghi nhận cuối: Vải Mộc lúc 2026-11-26T15:30:00+07:00. Đã 1 ngày từ cập nhật này; chưa xác nhận vị trí hiện tại. Lịch dự kiến đã dời muộn 1 lần. Chưa có sự kiện bàn giao cho vận chuyển trong dữ liệu.",
+              "status_label": "Chưa ghi nhận bàn giao",
+              "shop_name": "Vải Mộc",
+              "current_eta": "2026-11-27",
+              "current_eta_display": "27/11/2026",
+              "eta_history": [
+                "2026-11-26",
+                "2026-11-27"
+              ],
+              "last_scan_at": "2026-11-26T15:30:00+07:00",
+              "rules": {
+                "order_id": "ORD-04",
+                "root_cause": "SHOP_DELAY_HANDOVER",
+                "delay_count": 1,
+                "stuck_days": 1.0,
+                "routing_target": "SHOP",
+                "show_phone": false,
+                "quick_chips": [
+                  "Yêu cầu xuất kho trong 24h",
+                  "Hỏi lý do chưa giao ĐVVC",
+                  "Xác nhận tình trạng tồn kho"
+                ],
+                "hub_pickup_eligible": false,
+                "hub_distance_km": null,
+                "instant_cancel_eligible": false,
+                "alternative_shops": [],
+                "data_quality_flags": [],
+                "matched_rule_ids": [
+                  "R1.2"
+                ],
+                "policy_version": "ord-readonly-v2",
+                "external_effect": false,
+                "tracking_age_hours": 24.0,
+                "cancel_mode": "LOCAL_DRAFT_ONLY",
+                "pickup_mode": "LOCAL_DRAFT_ONLY"
+              },
+              "handoff": {
+                "name": "Vải Mộc",
+                "kind": "shop",
+                "mode": "SHOP_DIRECT",
+                "phone": null,
+                "label": "Mở hội thoại mô phỏng · Vải Mộc"
+              },
+              "route_points": [
+                {
+                  "step": 1,
+                  "location_id": "LOC-SHOP-VAI-MOC",
+                  "label": "Vải Mộc",
+                  "lat": 21.02,
+                  "lng": 105.86,
+                  "timestamp_label": "2026-11-26T15:30:00+07:00",
+                  "status": "stuck"
+                }
+              ],
+              "cancel_reasons": [],
+              "facts": [
+                {
+                  "id": "F_LAST_SCAN",
+                  "value": "2026-11-26T15:30:00+07:00",
+                  "source_ref": "tracking_logs/LOG-ORD-04-04"
+                },
+                {
+                  "id": "F_ETA",
+                  "value": "2026-11-27",
+                  "source_ref": "orders/ORD-04/current_eta"
+                },
+                {
+                  "id": "F_SHIFTS",
+                  "value": 1,
+                  "source_ref": "eta_history/ORD-04"
+                }
+              ],
+              "as_of": "2026-11-27T15:30:00+07:00",
+              "synthetic": true,
+              "external_effect": false,
+              "chat_mode": "AI_AGENT",
+              "cancellation": null
+            },
+            "trace_id": "09dc72dcc0d847f0920ce40949cf472d",
+            "trace_saved": true
+          }
+        }
+      ]
+    }
+  ]
+}

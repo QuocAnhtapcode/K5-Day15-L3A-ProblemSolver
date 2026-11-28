@@ -1,21 +1,21 @@
 export type ChatMode = 'AI_AGENT' | 'SHOP_DIRECT' | 'SHIPPER_DIRECT'
 export type Coordinates = [number, number]
-type Cause = 'ON_TRACK' | 'SHOP_DELAY_HANDOVER' | 'TRANSIT_HUB_STUCK' | 'LOCAL_HUB_BACKLOG' | 'OUT_FOR_DELIVERY' | 'UNKNOWN' | 'TERMINAL'
+type Cause = 'ON_TRACK' | 'SHOP_DELAY_HANDOVER' | 'TRANSIT_HUB_STUCK' | 'LOCAL_HUB_BACKLOG' | 'OUT_FOR_DELIVERY' | 'CARRIER_EXCEPTION' | 'UNKNOWN' | 'TERMINAL'
 
 export type Product = { name: string; price: number; category: string }
 export type Shop = { shop_id: string; name: string; address: string; lat: number; lng: number; rating: number; distance_km: number; product: Product }
 export type OrderListItem = {
   order_id: string; product: Product; shop_name: string; status_label: string; root_cause: Cause;
-  delay_count: number; stuck_days: number; instant_cancel_eligible: boolean; cancelled: boolean;
+  delay_count: number | null; stuck_days: number | null; instant_cancel_eligible: boolean; cancelled: boolean;
 }
 export type RoutePoint = {
   step: number; location_id: string; label: string; lat: number; lng: number; timestamp_label: string;
   status: 'completed' | 'stuck' | 'pending' | 'active_shipper' | 'assigned';
 }
 type Rules = {
-  root_cause: Cause; routing_target: string; show_phone: boolean; quick_chips: string[]; delay_count: number;
-  stuck_days: number; hub_pickup_eligible: boolean; hub_distance_km: number | null;
-  instant_cancel_eligible: boolean; alternative_shops: Shop[];
+  root_cause: Cause; routing_target: string; show_phone: boolean; quick_chips: string[]; delay_count: number | null;
+  stuck_days: number | null; hub_pickup_eligible: boolean; hub_inquiry_eligible: boolean; hub_distance_km: number | null;
+  instant_cancel_eligible: boolean; alternative_shops: Shop[]; browse_shops: Shop[];
   data_quality_flags: string[]; matched_rule_ids: string[]; policy_version: string;
 }
 type Contact = { name: string; label: string; kind: 'shop' | 'hub' | 'shipper'; mode: ChatMode; phone: string | null }
@@ -24,10 +24,10 @@ export type Cancellation = {
   alternative_shops: Shop[]; reorder_shop_id: string | null;
 }
 export type Diagnosis = {
-  order_id: string; assessment_id: string; order_version: string; product: Product; shop_name: string; status_label: string; summary: string; last_scan_at: string;
-  current_eta_display: string; eta_history: string[]; rules: Rules; route_points: RoutePoint[]; handoff: Contact | null;
+  order_id: string; assessment_id: string; order_version: string; product: Product; shop_name: string; status_label: string; summary: string; last_scan_at: string | null;
+  current_eta_display: string | null; eta_history: string[]; rules: Rules; route_points: RoutePoint[]; handoff: Contact | null;
   cancel_reasons: string[]; cancellation: Cancellation | null;
-  facts: { id: string; value: string | number; source_ref: string }[]; as_of: string;
+  facts: { id: string; value: string | number | null; source_ref: string }[]; as_of: string;
 }
 export type Handoff = {
   chat_mode: ChatMode; contact: Contact; context_ticket: Pick<Diagnosis, 'order_id' | 'product' | 'status_label' | 'summary' | 'eta_history'>;

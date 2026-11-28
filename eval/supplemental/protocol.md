@@ -1,5 +1,7 @@
 # Protocol CMP-01 · frozen before first local execution, 28/11/2026
 
+`--suite demo` tiếp tục dùng protocol checkpoint bên dưới. `--suite balanced` dùng [protocol cân đối](../../docs/specs/BALANCED_ROUTING_SPEC.md), bộ 14 ca dev riêng và tác động mô phỏng cho cả ba variant.
+
 - Same 24 official inputs, DEMO fixtures, fixed policy clock and existing metrics. Their files are read-only.
 - B0 = strong deterministic intent parser + same existing facts/hard gates/renderer/store. Zero model calls is asserted. No IDs or exact benchmark strings in routing code.
 - B1 = basic structured LLM, authorized raw snapshot + full demo policy. Does not receive B2 allowlists/expected. Offline proposal only, no write tools; proposal errors are still recorded.
@@ -14,7 +16,7 @@
 Commands after implementation:
 
 ```powershell
-python -m eval.supplemental.run_comparison --variants B0 B1 B2
+python -m eval.supplemental.run_comparison --suite demo --variants B0 B1 B2
 ```
 
 The official human grading and CP4 backup video are independent remaining requirements. Do not use this experiment to overwrite run-1/2 or claim rubric completed.

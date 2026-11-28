@@ -42,7 +42,7 @@ class RuleEngineTests(unittest.TestCase):
         self.assertFalse(result['show_phone'])
 
     def test_unknown_is_not_on_track(self):
-        for status in ('DRIVER_ASSIGNED','CARRIER_EXCEPTION','NOT_SUPPORTED'):
+        for status in ('DRIVER_ASSIGNED','NOT_SUPPORTED'):
             with self.subTest(status=status):
                 result=self.evaluate(self.order(status,'UNKNOWN',1))
                 self.assertEqual(result['root_cause'],'UNKNOWN')
@@ -99,9 +99,34 @@ class RuleEngineTests(unittest.TestCase):
             "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-25", "2026-11-27",
         ])
 
-    def test_missing_tracking_is_explicit_error(self):
+    def test_missing_or_invalid_tracking_preserves_known_eta(self):
         order=self.order();order['tracking_logs']=[]
-        with self.assertRaises(ValueError):self.evaluate(order)
+        for logs in ([], [{"timestamp": "invalid", "status": "DELIVERED"}]):
+            order['tracking_logs'] = logs
+            result = self.evaluate(order)
+            self.assertIsNone(result['stuck_days'])
+            self.assertIn('TRACKING_MISSING', result['data_quality_flags'])
+            self.assertEqual(result['observed_state'], 'UNKNOWN')
+            self.assertFalse(result['instant_cancel_eligible'])
+
+    def test_missing_shipper_and_stale_carrier_exception_do_not_change_observed_state(self):
+        outgoing = self.evaluate(self.order('OUT_FOR_DELIVERY', 'SORTING_HUB', 144))
+        self.assertEqual(outgoing['observed_state'], 'OUT_FOR_DELIVERY')
+        self.assertEqual(outgoing['routing_target'], 'NONE')
+        exception = self.evaluate(self.order('CARRIER_EXCEPTION', 'SORTING_HUB', 144))
+        self.assertEqual(exception['verified_exception'], 'CARRIER_EXCEPTION_RECORDED')
+        self.assertIn('STALE_SCAN', exception['signals'])
+        self.assertFalse(exception['instant_cancel_eligible'])
+
+    def test_terminal_tracking_is_preserved_when_eta_is_invalid(self):
+        order = self.order('DELIVERED')
+        order['current_eta'] = 'invalid'
+        result = self.evaluate(order)
+        self.assertEqual(result['root_cause'], 'TERMINAL')
+        self.assertEqual(result['observed_state'], 'DELIVERED')
+        self.assertEqual(result['sla_state'], 'NOT_APPLICABLE')
+        self.assertIsNone(result['delay_count'])
+        self.assertIn('ETA_INVALID', result['data_quality_flags'])
 
     def test_all_raw_records_accounted_for_and_labels_cannot_change_rules(self):
         data=OrderData()

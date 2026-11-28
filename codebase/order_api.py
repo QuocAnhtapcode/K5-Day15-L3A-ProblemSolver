@@ -6,6 +6,7 @@ import secrets
 import sys
 import threading
 import time
+import uuid
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import URLError
@@ -15,6 +16,7 @@ from .order_data import OrderData
 from .ai import ModelError
 from .decision_log import record_final
 from .order_workflow import OrderError, OrderSession, OrderWorkspace
+from .rule_engine import POLICY_VERSION
 
 
 COOKIE = "parcelly_demo"
@@ -66,6 +68,8 @@ class OrderHandler(BaseHTTPRequestHandler):
     def handle_api(self):
         token = None
         self.started_at = time.perf_counter()
+        self.trace_id = uuid.uuid4().hex
+        self.session_lock_wait_ms = None
         try:
             if urlsplit(f"//{self.headers.get('Host', '')}").hostname not in {"localhost", "127.0.0.1"}:
                 raise OrderError(403, "API demo chỉ phục vụ trên máy này.")
@@ -75,7 +79,7 @@ class OrderHandler(BaseHTTPRequestHandler):
                 raise OrderError(403, "Nguồn yêu cầu không thuộc phiên local.")
             if self.command == "GET" and path == "/api/health":
                 self.reply(200, {"status": "ok", "synthetic": True, "external_effect": False,
-                                 "policy_version": "ord-readonly-v2"}, None)
+                                 "policy_version": POLICY_VERSION}, None)
                 return
             if self.command == "GET" and path == "/api/orders":
                 method, args = "list_orders", []
@@ -90,7 +94,9 @@ class OrderHandler(BaseHTTPRequestHandler):
             cookies = SimpleCookie(self.headers.get("Cookie", ""))
             cookie = cookies.get(COOKIE)
             session, lock, token = self.server.get_session(cookie.value if cookie else "")
+            waiting_at = time.perf_counter()
             with lock:
+                self.session_lock_wait_ms = round((time.perf_counter() - waiting_at) * 1000, 2)
                 result = getattr(session, method)(*args)
             self.reply(200, result, token)
         except OrderError as error:
@@ -118,7 +124,8 @@ class OrderHandler(BaseHTTPRequestHandler):
         return data
 
     def reply(self, status: int, data: dict, token: str | None):
-        trace = record_final(urlsplit(self.path).path, status, data, (time.perf_counter() - self.started_at) * 1000)
+        trace = record_final(urlsplit(self.path).path, status, data, (time.perf_counter() - self.started_at) * 1000,
+                             self.trace_id, self.session_lock_wait_ms)
         data = {**data, **trace}
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(status)

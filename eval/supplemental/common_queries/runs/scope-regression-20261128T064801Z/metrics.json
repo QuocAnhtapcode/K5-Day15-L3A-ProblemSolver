@@ -1,0 +1,38 @@
+{
+  "n": 30,
+  "assertions_ok": 30,
+  "attempts": 3,
+  "unexpected_dispatches": 0,
+  "fallbacks": {},
+  "goals": {
+    "UNCLEAR -> UNCLEAR": 12,
+    "STATUS -> STATUS": 6,
+    "ALTERNATIVES -> ALTERNATIVES": 3,
+    "ALTERNATIVES -> UNCLEAR": 3,
+    "HUMAN -> HUMAN": 3,
+    "PICKUP -> PICKUP": 3
+  },
+  "latency": {
+    "FAST": {
+      "p50_ms": 16.494,
+      "p95_ms": 26.63,
+      "n": 12
+    },
+    "SAFETY": {
+      "p50_ms": 15.054,
+      "p95_ms": 16.559,
+      "n": 3
+    },
+    "SEMANTIC": {
+      "p50_ms": 18.911,
+      "p95_ms": 25.932,
+      "n": 3
+    },
+    "CLARIFY": {
+      "p50_ms": 15.529,
+      "p95_ms": 25.459,
+      "n": 12
+    }
+  },
+  "runner_pacing_ms": 0
+}
